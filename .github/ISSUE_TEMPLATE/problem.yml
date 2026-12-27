@@ -1,0 +1,46 @@
+name: Report a problem
+description: Something in DDevExtensions does not work, or Delphi misbehaves with it
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look first whether the problem is already listed, and at "When something goes wrong" in the user guide
+        ( Tools > DDevExtensions > User Guide ).  Everybody can read this: leave out passwords and code you may not show.
+  - type: input
+    id: version
+    attributes:
+      label: DDevExtensions version
+      description: All four numbers, from Tools > DDevExtensions > About...
+      placeholder: 4.0.0.1
+    validations:
+      required: true
+  - type: dropdown
+    id: ide
+    attributes:
+      label: Which IDE?
+      options:
+        - 32-bit
+        - 64-bit
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: delphi
+    attributes:
+      label: Delphi version
+      description: From Help > About in Delphi
+      placeholder: Delphi 13.2
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what happened, and what did you expect?
+      description: Step by step, with the text of any message.  A small project that shows it helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Other plug-ins you use ( CnPack, GExperts, MMX, ... ).  If the 64-bit Delphi fails as it closes, the last lines of %APPDATA%\DDevExtensions\Win64Shutdown.log.

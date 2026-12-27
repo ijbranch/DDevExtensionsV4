@@ -1,0 +1,668 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{13bb5c7c-bee9-44e9-863a-a43268dc0228}</ProjectGuid>
+        <MainSource>DDevExtensions.dpr</MainSource>
+        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+        <DCC_DCCCompiler>DCC32</DCC_DCCCompiler>
+        <DCC_DependencyCheckOutputName>..\bin\DDevExtensionsD130.dll</DCC_DependencyCheckOutputName>
+        <ProjectVersion>20.5</ProjectVersion>
+        <Config Condition="'$(Config)'==''">Release</Config>
+        <Basis>True</Basis>
+        <AppType>Library</AppType>
+        <FrameworkType>VCL</FrameworkType>
+        <Base>True</Base>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+        <TargetedPlatforms>3</TargetedPlatforms>
+        <ProjectName Condition="'$(ProjectName)'==''">DDevExtensions</ProjectName>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win32)'!=''">
+        <Cfg_1_Win32>true</Cfg_1_Win32>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win64)'!=''">
+        <Cfg_1_Win64>true</Cfg_1_Win64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win32)'!=''">
+        <Cfg_2_Win32>true</Cfg_2_Win32>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win64)'!=''">
+        <Cfg_2_Win64>true</Cfg_2_Win64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <SanitizedProjectName>DDevExtensions</SanitizedProjectName>
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
+        <VerInfo_DLL>true</VerInfo_DLL>
+        <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <Manifest_File>None</Manifest_File>
+        <DllSuffix>D130</DllSuffix>
+        <DCC_StringChecks>off</DCC_StringChecks>
+        <DCC_SYMBOL_PLATFORM>false</DCC_SYMBOL_PLATFORM>
+        <DCC_ExeOutput>..\bin</DCC_ExeOutput>
+        <DCC_ImageBase>53900000</DCC_ImageBase>
+        <DCC_DcuOutput>lib\$(Platform)</DCC_DcuOutput>
+        <UsePackages>true</UsePackages>
+        <DCC_WIDECHAR_REDUCED>false</DCC_WIDECHAR_REDUCED>
+        <DCC_DependencyCheckOutputName>..\bin\DDevExtensionsD130.dll</DCC_DependencyCheckOutputName>
+        <GenDll>true</GenDll>
+        <DCC_UsePackage>vcl;rtl;designide;$(DCC_UsePackage)</DCC_UsePackage>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <Debugger_RunParams>-rBDSPlain -pDelphi</Debugger_RunParams>
+        <Debugger_LoadUnspecifiedSymbols>true</Debugger_LoadUnspecifiedSymbols>
+        <DCC_Namespace>Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <PreBuildEvent><![CDATA[copy /Y "$(PROJECTDIR)\..\CompileInterceptor\Bin\CompileInterceptorW.dll" "$(OUTPUTDIR)"
+$(PreBuildEvent)]]></PreBuildEvent>
+        <Debugger_LoadAllSymbols>false</Debugger_LoadAllSymbols>
+        <Debugger_HostApplication>$(BDS)\Bin\bds.exe</Debugger_HostApplication>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <AppDPIAwarenessMode>none</AppDPIAwarenessMode>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <PreBuildEvent><![CDATA[copy /Y "$(MSBuildProjectDirectory)\..\CompileInterceptor\Bin\CompileInterceptorWx64.dll" "$(MSBuildProjectDirectory)\..\bin"
+$(PreBuildEvent)]]></PreBuildEvent>
+        <DCC_Namespace>Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_DependencyCheckOutputName>..\bin\DDevExtensionsD130x64.dll</DCC_DependencyCheckOutputName>
+        <Debugger_HostApplication>C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\bds.exe</Debugger_HostApplication>
+        <Debugger_RunParams>-rBDSPlain -pDelphi</Debugger_RunParams>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <Version>7.0</Version>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_LocalDebugSymbols>False</DCC_LocalDebugSymbols>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+        <DCC_ObjOutput>lib</DCC_ObjOutput>
+        <DCC_HppOutput>lib</DCC_HppOutput>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
+        <VerInfo_Release>0</VerInfo_Release>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_DcuOutput>lib\$(Platform)\debug</DCC_DcuOutput>
+        <MapFile>3</MapFile>
+        <ILINK_MapFileType>DetailedSegments</ILINK_MapFileType>
+        <DCC_DebugDCUs>true</DCC_DebugDCUs>
+        <DCC_Optimize>false</DCC_Optimize>
+        <Version>7.0</Version>
+        <DCC_MapFile>3</DCC_MapFile>
+        <DCC_ObjOutput>lib</DCC_ObjOutput>
+        <DCC_HppOutput>lib</DCC_HppOutput>
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_IntegerOverflowCheck>true</DCC_IntegerOverflowCheck>
+        <DCC_RangeChecking>true</DCC_RangeChecking>
+        <VerInfo_Debug>true</VerInfo_Debug>
+        <DCC_GenerateStackFrames>True</DCC_GenerateStackFrames>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+    </PropertyGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType>VCLApplication</Borland.ProjectType>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Parameters>
+                    <Parameters Name="HostApplication">$(BDS)\Bin\bds.exe</Parameters>
+                    <Parameters Name="LoadAllSymbols">False</Parameters>
+                    <Parameters Name="LoadUnspecifiedSymbols">True</Parameters>
+                    <Parameters Name="RunParams">-rBDSPlain</Parameters>
+                </Parameters>
+                <VersionInfo>
+                    <VersionInfo Name="IncludeVerInfo">True</VersionInfo>
+                    <VersionInfo Name="AutoIncBuild">True</VersionInfo>
+                    <VersionInfo Name="MajorVer">2</VersionInfo>
+                    <VersionInfo Name="MinorVer">5</VersionInfo>
+                    <VersionInfo Name="Release">0</VersionInfo>
+                    <VersionInfo Name="Build">584</VersionInfo>
+                    <VersionInfo Name="Debug">False</VersionInfo>
+                    <VersionInfo Name="PreRelease">False</VersionInfo>
+                    <VersionInfo Name="Special">False</VersionInfo>
+                    <VersionInfo Name="Private">False</VersionInfo>
+                    <VersionInfo Name="DLL">True</VersionInfo>
+                    <VersionInfo Name="Locale">1033</VersionInfo>
+                    <VersionInfo Name="CodePage">1252</VersionInfo>
+                </VersionInfo>
+                <VersionInfoKeys>
+                    <VersionInfoKeys Name="CompanyName">Andreas Hausladen</VersionInfoKeys>
+                    <VersionInfoKeys Name="FileDescription"/>
+                    <VersionInfoKeys Name="FileVersion">2.5.0.584</VersionInfoKeys>
+                    <VersionInfoKeys Name="InternalName"/>
+                    <VersionInfoKeys Name="LegalCopyright">(C) 2006-2013 Andreas Hausladen</VersionInfoKeys>
+                    <VersionInfoKeys Name="LegalTrademarks"/>
+                    <VersionInfoKeys Name="OriginalFilename">DDevExtensions.dll</VersionInfoKeys>
+                    <VersionInfoKeys Name="ProductName">DDevExtensions</VersionInfoKeys>
+                    <VersionInfoKeys Name="ProductVersion">2.5</VersionInfoKeys>
+                    <VersionInfoKeys Name="Comments"/>
+                </VersionInfoKeys>
+                <Source>
+                    <Source Name="MainSource">DDevExtensions.dpr</Source>
+                </Source>
+                <Excluded_Packages>
+                    <Excluded_Packages Name="C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl\TextEditor.Delphi.Designtime370.bpl">TTextEditor control package - designtime</Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\dcloffice2k370.bpl">Microsoft Office 2000 Sample Automation Server Wrapper Components</Excluded_Packages>
+                </Excluded_Packages>
+            </Delphi.Personality>
+            <ModelSupport>False</ModelSupport>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="..\Source\Main.pas"/>
+        <DCCReference Include="..\Source\MenuGroups.pas"/>
+        <DCCReference Include="..\Source\MenuIcons.pas"/>
+        <DCCReference Include="..\Source\UserGuide.pas"/>
+        <DCCReference Include="..\Source\UserGuideTopics.pas"/>
+        <DCCReference Include="..\Source\GuideForms.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ThemedDialogs.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ToolsMenuGuard.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\PaletteIconGuard.pas"/>
+        <DCCReference Include="..\Source\AppConsts.pas"/>
+        <DCCReference Include="..\Source\Splash.pas"/>
+        <DCCReference Include="..\Source\StartupNotices.pas"/>
+        <DCCReference Include="..\Source\FeatureLoaders.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\KeyFaultGuard.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\NativeProgressForm.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\BuildStatisticsCore.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\CompileProgress.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\UnitMetrics.pas"/>
+        <DCCReference Include="..\Source\ProjectSettings\FrmProjectSettingsSetVersioninfo.pas">
+            <Form>FormProjectSettingsSetVersioninfo</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnitSelector\IDEMenuHandler.pas"/>
+        <DCCReference Include="..\Source\DtmImages.pas">
+            <Form>DataModuleImages</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CompileProgress\FrmeOptionPageCompilerProgress.pas">
+            <Form>FrameOptionPageCompilerProgress</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\ExcelExport\FrmExcelExport.pas">
+            <Form>FormExcelExport</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnitSelector\FrmeOptionPageUnitSelector.pas">
+            <Form>FrameOptionPageUnitSelector</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Keybindings\FrmeOptionPageKeybindings.pas">
+            <Form>FrameOptionPageKeybindings</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\PluginConfig.pas"/>
+        <DCCReference Include="..\Source\FileCleaner\FrmeOptionPageFileCleaner.pas">
+            <Form>FrameOptionPageFileCleaner</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CompileBackup\CompileBackupStore.pas"/>
+        <DCCReference Include="..\Source\CompileBackup\FrmeOptionPageCompileBackup.pas">
+            <Form>FrameOptionPageCompileBackup</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\RegisterPlugins.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\LabelMarginHelper.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\FrmeOptionPageFormDesigner.pas">
+            <Form>FrameOptionPageFormDesigner</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\FrmeBase.pas">
+            <Form>FrameBase</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\FileSelector\UseUnitCore.pas"/>
+        <DCCReference Include="..\Source\FileSelector\FrmFileSelector.pas">
+            <Form>FormFileSelector</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\FormDesignerHelpers\RemoveExplicitProperty.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\RemoveTextHeightProperty.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\DesignerSizeGuides.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\SizeGuideSettings.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\SizeGuideDialogs.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\DSUFeatures.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\FrmeOptionPageDSUFeatures.pas">
+            <Form>FrameOptionPageDSUFeatures</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\ComponentSelector\ComponentSelector.pas"/>
+        <DCCReference Include="..\Source\ComponentSelector\FrmeOptionPageComponentSelector.pas">
+            <Form>FrameOptionPageComponentSelector</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\CompileInterceptor\Source\InterceptIntf.pas"/>
+        <DCCReference Include="..\CompileInterceptor\Source\InterceptLoader.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiDesignerParser.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiExpr.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiLexer.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiParserContainers.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiPreproc.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDENotifiers.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ModuleData.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ProjectResource.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEHooks.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlDoc.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlIntf.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlImport.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\UnitVersionInfo.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEUtils.pas"/>
+        <DCCReference Include="..\Source\Shared\Hooking.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\TreePageOptionsSlot.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\TopSearchBarSetting.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\VclAtomSweepCore.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\VclAtomSweep.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\CleanupDebuggeeAtoms.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\DDevExtOptionsPages.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\OptionsPageGroups.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\OptionsListHelp.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\TreePages.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\FrmBase.pas">
+            <Form>FormBase</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\Shared\IDE\HtHint.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ToolsAPIHelpers.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEDialogs.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEModules.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\FrmSwitchToModuleProject.pas">
+            <Form>FormSwitchToModuleProject</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\Editor\FocusEditor.pas"/>
+        <DCCReference Include="..\Source\EditPopupCtrl.pas"/>
+        <DCCReference Include="..\Source\VirtTreeHandler.pas"/>
+        <DCCReference Include="..\Source\StartParameterManager\StartParameterClasses.pas"/>
+        <DCCReference Include="..\Source\StartParameterManager\StartParameterRun64.pas"/>
+        <DCCReference Include="..\Source\StartParameterManager\StartParameterCtrl.pas"/>
+        <DCCReference Include="..\Source\StartParameterManager\StartParameterManagerReg.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\CompilerClearOtherStates.pas"/>
+        <DCCReference Include="..\Source\TaskbarIntf.pas"/>
+        <DCCReference Include="..\Source\Editor\FrmReloadFiles.pas">
+            <Form>FormReloadFiles</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\Editor\DocModuleHandler.pas"/>
+        <DCCReference Include="..\Source\Editor\ReloadFilesCore.pas"/>
+        <DCCReference Include="..\Source\Editor\CodeInsightHandling.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\DisableAlphaSortClassCompletion.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\FrmBuildStatistics.pas">
+            <Form>FormBuildStatistics</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\DependencyViewer\DependencyViewer.pas"/>
+        <DCCReference Include="..\Source\DependencyViewer\FrmDependencyViewer.pas">
+            <Form>FormDependencyViewer</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\DependencyViewer\FrmeOptionPageDependencyViewer.pas">
+            <Form>FrameOptionPageDependencyViewer</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\DependencyViewer\FrmLayerConfig.pas">
+            <Form>FormLayerConfig</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnusedUnitDetector\UnusedUnitDetector.pas"/>
+        <DCCReference Include="..\Source\UnusedUnitDetector\FrmUnusedUnitDetector.pas">
+            <Form>FormUnusedUnitDetector</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnusedUnitDetector\FrmeOptionPageUnusedUnitDetector.pas">
+            <Form>FrameOptionPageUnusedUnitDetector</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\TodoAggregator\TodoAggregator.pas"/>
+        <DCCReference Include="..\Source\TodoAggregator\FrmTodoAggregator.pas">
+            <Form>FormTodoAggregator</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\TodoAggregator\FrmeOptionPageTodoAggregator.pas">
+            <Form>FrameOptionPageTodoAggregator</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeStyleChecker\CodeStyleCore.pas"/>
+        <DCCReference Include="..\Source\CodeStyleChecker\CodeStyleChecker.pas"/>
+        <DCCReference Include="..\Source\CodeStyleChecker\FrmCodeStyleChecker.pas">
+            <Form>FormCodeStyleChecker</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeStyleChecker\FrmeOptionPageCodeStyle.pas">
+            <Form>FrameOptionPageCodeStyle</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeStyleChecker\FrmTypePrefixEditor.pas">
+            <Form>FormTypePrefixEditor</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\DeadCodeDetector\DeadCodeDetector.pas"/>
+        <DCCReference Include="..\Source\DeadCodeDetector\FrmDeadCodeDetector.pas">
+            <Form>FormDeadCodeDetector</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\DeadCodeDetector\FrmeOptionPageDeadCode.pas">
+            <Form>FrameOptionPageDeadCode</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnreachableCodeDetector\UnreachableCodeDetector.pas"/>
+        <DCCReference Include="..\Source\UnreachableCodeDetector\FrmUnreachableCodeDetector.pas">
+            <Form>FormUnreachableCodeDetector</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UnreachableCodeDetector\FrmeOptionPageUnreachableCode.pas">
+            <Form>FrameOptionPageUnreachableCode</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\UsesClauseManager\UsesClauseManagerCore.pas"/>
+        <DCCReference Include="..\Source\Decirculariser\DecirculariserCore.pas"/>
+        <DCCReference Include="..\Source\Decirculariser\Decirculariser.pas"/>
+        <DCCReference Include="..\Source\Decirculariser\FrmDecirculariser.pas">
+            <Form>FormDecirculariser</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\Decirculariser\FrmeOptionPageDecirculariser.pas">
+            <Form>FrameOptionPageDecirculariser</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\UsesClauseManager\UsesClauseManager.pas"/>
+        <DCCReference Include="..\Source\UsesClauseManager\FrmUsesClauseManager.pas">
+            <Form>FormUsesClauseManager</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\UsesClauseManager\FrmeOptionPageUsesClause.pas">
+            <Form>FrameOptionPageUsesClause</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\EmptyEventHandlerDetector\EmptyEventHandlerCore.pas"/>
+        <DCCReference Include="..\Source\EmptyEventHandlerDetector\EmptyEventHandlerDetector.pas"/>
+        <DCCReference Include="..\Source\EmptyEventHandlerDetector\FrmEmptyEventHandlerDetector.pas">
+            <Form>FormEmptyEventHandlerDetector</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\EmptyEventHandlerDetector\FrmeOptionPageEmptyHandler.pas">
+            <Form>FrameOptionPageEmptyHandler</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\DfmPasConsistency\DfmPasConsistency.pas"/>
+        <DCCReference Include="..\Source\DfmPasConsistency\FrmDfmPasConsistency.pas">
+            <Form>FormDfmPasConsistency</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\DfmPasConsistency\FrmeOptionPageDfmPas.pas">
+            <Form>FrameOptionPageDfmPas</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeQualityAnalyzer\CodeQualityCore.pas"/>
+        <DCCReference Include="..\Source\CodeQualityAnalyzer\CodeQualityAnalyzer.pas"/>
+        <DCCReference Include="..\Source\CodeQualityAnalyzer\FrmCodeQualityAnalyzer.pas">
+            <Form>FormCodeQualityAnalyzer</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeQualityAnalyzer\FrmeOptionPageCodeQuality.pas">
+            <Form>FrameOptionPageCodeQuality</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\PathCompactor\PathCompactorCore.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\FolderProbe.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\LibraryPathSorter.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\FrmLibraryPathSorter.pas">
+            <Form>FormLibraryPathSorter</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\PathCompactor\PathCompactorEnvVars.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\CreatedVariables.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\PathCompactor.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\FrmPathCompactor.pas">
+            <Form>FormPathCompactor</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\ProjectGroupSorter\ProjectGroupSorterCore.pas"/>
+        <DCCReference Include="..\Source\ProjectGroupSorter\ProjectGroupSorter.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\ParallelBuildCore.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\ParallelBuildRunner.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\ParallelBuild.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\FrmeOptionPageParallelBuild.pas">
+            <Form>FrameOptionPageParallelBuild</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Shared\FileWatcher.pas"/>
+        <DCCReference Include="..\Source\Shared\ModulePin.pas"/>
+        <DCCReference Include="..\Source\ExternalModMonitor\ExternalModMonitor.pas"/>
+        <DCCReference Include="..\Source\ExternalModMonitor\ExternalModMonitorCore.pas"/>
+        <DCCReference Include="..\Source\ExternalModMonitor\FrmeOptionPageExternalModMonitor.pas">
+            <Form>FrameOptionPageExternalModMonitor</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Editor\CodeEditorFanOut.pas"/>
+        <DCCReference Include="..\Source\Editor\CodeEditorEventsHub.pas"/>
+        <DCCReference Include="..\Source\MethodSeparators\MethodSeparatorsCore.pas"/>
+        <DCCReference Include="..\Source\MethodSeparators\MethodSeparators.pas"/>
+        <DCCReference Include="..\Source\MethodSeparators\FrmeOptionPageMethodSeparators.pas">
+            <Form>FrameOptionPageMethodSeparators</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\FormMouseScroll\FormWheelScroll.pas"/>
+        <DCCReference Include="..\Source\FormMouseScroll\FormMouseScroll.pas"/>
+        <DCCReference Include="..\Source\FormMouseScroll\FrmeOptionPageFormMouseScroll.pas">
+            <Form>FrameOptionPageFormMouseScroll</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\StructureView\StructureViewCollapseCore.pas"/>
+        <DCCReference Include="..\Source\StructureView\StructureViewCollapse.pas"/>
+        <DCCReference Include="..\Source\StructureView\FrmeOptionPageStructureView.pas">
+            <Form>FrameOptionPageStructureView</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\SmartDesktop\SmartDesktopCore.pas"/>
+        <DCCReference Include="..\Source\SmartDesktop\SmartDesktop.pas"/>
+        <DCCReference Include="..\Source\SmartDesktop\FrmeOptionPageSmartDesktop.pas">
+            <Form>FrameOptionPageSmartDesktop</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\ActivateProject\ActivateProjectCore.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\ActivateProjectViews.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\ProjectActivation.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\ActivateProject.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\FrmeOptionPageProjects.pas">
+            <Form>FrameOptionPageProjects</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\FileActions\FileActionsCore.pas"/>
+        <DCCReference Include="..\Source\FileActions\FileActionsShell.pas"/>
+        <DCCReference Include="..\Source\FileActions\FileActions.pas"/>
+        <DCCReference Include="..\Source\FileActions\FrmeOptionPageFileActions.pas">
+            <Form>FrameOptionPageFileActions</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\CodeTemplateWizard\CodeTemplateCore.pas"/>
+        <DCCReference Include="..\Source\CodeTemplateWizard\CodeTemplateViews.pas"/>
+        <DCCReference Include="..\Source\CodeTemplateWizard\CodeTemplateWizard.pas"/>
+        <DCCReference Include="..\Source\WatchPropertyGroups\WatchPropertyGroupsCore.pas"/>
+        <DCCReference Include="..\Source\WatchPropertyGroups\WatchPropertyGroupsViews.pas">
+            <Form>WatchPropertyGroupsFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\WatchPropertyGroups\WatchPropertyGroups.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsCore.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsPicture.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsViews.pas">
+            <Form>VisualFormsFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsFeature.pas"/>
+        <DCCReference Include="..\Source\VisualForms\FrmeOptionPageVisualForms.pas">
+            <Form>FrameOptionPageVisualForms</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\DebugVisualizerWizard\DebugVisualizerCore.pas"/>
+        <DCCReference Include="..\Source\DebugVisualizerWizard\DebugVisualizerViews.pas"/>
+        <DCCReference Include="..\Source\DebugVisualizerWizard\DebugVisualizerWizard.pas"/>
+        <DCCReference Include="..\Source\Console\ConsoleCore.pas"/>
+        <DCCReference Include="..\Source\Console\ConsoleViews.pas">
+            <Form>ConsoleFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Console\ConsoleFeature.pas"/>
+        <DCCReference Include="..\Source\Console\FrmeOptionPageConsole.pas">
+            <Form>FrameOptionPageConsole</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\BookmarkGuide\BookmarkGuideCore.pas"/>
+        <DCCReference Include="..\Source\BookmarkGuide\BookmarkGuideViews.pas"/>
+        <DCCReference Include="..\Source\BookmarkGuide\BookmarkGuideFeature.pas"/>
+        <DCCReference Include="..\Source\BookmarkGuide\FrmeOptionPageBookmarkGuide.pas">
+            <Form>FrameOptionPageBookmarkGuide</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Hints\ActionHintsCore.pas"/>
+        <DCCReference Include="..\Source\Hints\ActionHintsViews.pas"/>
+        <DCCReference Include="..\Source\Hints\ActionHintsFeature.pas"/>
+        <DCCReference Include="..\Source\Hints\FrmeOptionPageActionHints.pas">
+            <Form>FrameOptionPageActionHints</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\SettingsTransfer\SettingsTransferCore.pas"/>
+        <DCCReference Include="..\Source\SettingsTransfer\SettingsTransfer.pas"/>
+        <DCCReference Include="..\Source\SettingsTransfer\FrmeOptionPageSettingsTransfer.pas">
+            <Form>FrameOptionPageSettingsTransfer</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\Shared\PascalParser\gllDelphiDFMParser.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\gllDfmCompare.pas"/>
+        <DCCReference Include="..\Source\DfmLinkGuard\DfmLinkGuardCore.pas"/>
+        <DCCReference Include="..\Source\DfmLinkGuard\DfmLinkGuard.pas"/>
+        <DCCReference Include="..\Source\DfmLinkGuard\FrmeOptionPageDfmLinkGuard.pas">
+            <Form>FrameOptionPageDfmLinkGuard</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\PluginConfigCore.pas"/>
+        <DCCReference Include="..\Source\Shared\AtomicFileReplace.pas"/>
+        <DCCReference Include="..\Source\Shared\TypedNumber.pas"/>
+        <DCCReference Include="..\Source\Shared\ChildProcessJob.pas"/>
+        <DCCReference Include="..\Source\SettingsDocument.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DirectiveRules.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\ConditionalTokens.pas"/>
+        <DCCReference Include="..\Source\Shared\TextDecoding.pas"/>
+        <DCCReference Include="..\Source\Shared\FaultRules.pas"/>
+        <DCCReference Include="..\Source\Shared\VariantDefaults.pas"/>
+        <DCCReference Include="..\Source\Shared\ShortCutUses.pas"/>
+        <DCCReference Include="..\Source\FeatureSwitches.pas"/>
+        <DCCReference Include="..\Source\Shared\IndexedLifetime.pas"/>
+        <DCCReference Include="..\Source\Shared\TeardownSteps.pas"/>
+        <DCCReference Include="..\Source\Shared\IntervalTimer.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IdeDockableWindow.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\GalleryItem.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\InheritedFormCreator.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEHashLists.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\DirMacros.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\VersionInfoKeys.pas"/>
+        <DCCReference Include="..\Source\Shared\IconData.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IdeFolders.pas"/>
+        <DCCReference Include="..\Source\DependencyViewer\DependencyViewerCore.pas"/>
+        <DCCReference Include="..\Source\TodoAggregator\TodoAggregatorCore.pas"/>
+        <DCCReference Include="..\Source\Decirculariser\IdeUnitSource.pas"/>
+        <DCCReference Include="..\Source\DfmPasConsistency\DfmPasConsistencyCore.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\LibraryPathBackups.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\LibraryPathRegistry.pas"/>
+        <DCCReference Include="..\Source\Shared\ImportHooking.pas"/>
+        <DCCReference Include="..\Source\UnusedUnitDetector\UnusedUnitCore.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\ProjectSources.pas"/>
+        <DCCReference Include="..\Source\Shared\CsvFormat.pas"/>
+        <DCCReference Include="..\Source\Shared\ScannedLines.pas"/>
+        <DCCReference Include="..\Source\Shared\ResultRows.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\FrmScanResults.pas">
+            <Form>FormScanResults</Form>
+        </DCCReference>
+        <DCCReference Include="..\Source\LibraryPathSorter\PathListMoves.pas"/>
+        <DCCReference Include="..\Source\DeadCodeDetector\DeadCodeCore.pas"/>
+        <DCCReference Include="..\Source\UnreachableCodeDetector\UnreachableCodeCore.pas"/>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <Import Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')" Project="$(BDS)\Bin\CodeGear.Delphi.Targets"/>
+    <Import Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')" Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj"/>
+    <Import Project="$(MSBuildProjectName).deployproj" Condition="Exists('$(MSBuildProjectName).deployproj')"/>
+    <PropertyGroup Condition="'$(Config)'=='Release' And '$(Platform)'=='Win32'">
+        <PreBuildEvent>copy /Y &quot;$(PROJECTDIR)\..\CompileInterceptor\Bin\CompileInterceptorW.dll&quot; &quot;$(OUTPUTDIR)&quot;</PreBuildEvent>
+        <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
+        <PreLinkEvent/>
+        <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
+        <PostBuildEvent/>
+        <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' And '$(Platform)'=='Win32'">
+        <PreBuildEvent>copy /Y &quot;$(PROJECTDIR)\..\CompileInterceptor\Bin\CompileInterceptorW.dll&quot; &quot;$(OUTPUTDIR)&quot;</PreBuildEvent>
+        <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
+        <PreLinkEvent/>
+        <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
+        <PostBuildEvent/>
+        <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
+    </PropertyGroup>
+</Project>

@@ -1,0 +1,275 @@
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2006-2024 Andreas Hausladen                                            *}
+{* (C) 2026 Ian Branch, Claude code                                           *}
+{*                                                                            *}
+{******************************************************************************}
+
+unit FrmeOptionPageFileCleaner;
+
+/// <summary>
+/// Plugin that listens for module-save notifications and removes IDE-generated artefacts
+/// the user does not want to keep: legacy .ddp files, empty Together "Model"/"Modell"
+/// folders and empty __history folders. Settings are exposed via an IDE Options page.
+/// </summary>
+
+{$I ..\DelphiExtension.inc}
+
+interface
+
+uses
+  System.SysUtils, System.Classes, Vcl.Controls, TreePages, PluginConfig, Vcl.StdCtrls,
+  ModuleData, FrmeBase, Vcl.ExtCtrls;
+
+type
+  /// <summary>
+  /// Persistent plugin configuration that drives the post-save cleanup logic.
+  /// </summary>
+  TFileCleaner = class( TPluginConfig )
+  private
+    /// <summary>Module-save notifier registered with the IDE.</summary>
+    FModuleNotifier: TModuleDataNotifier;
+    /// <summary>Backing field for the Active property.</summary>
+    FActive: Boolean;
+    /// <summary>Backing field for RemoveEmptyHistory.</summary>
+    FRemoveEmptyHistory: Boolean;
+    /// <summary>Backing field for DeleteDdp.</summary>
+    FDeleteDdp: Boolean;
+    /// <summary>Backing field for RemoveEmptyModel.</summary>
+    FRemoveEmptyModel: Boolean;
+    /// <summary>The files and folders the user has been told about, so that a leftover that cannot be removed is told once, not at each save.
+    /// </summary>
+    FTold: TStringList;
+    /// <summary>Says in Messages what could not be cleaned up, once a session.</summary>
+    /// <param name="ASubject">The file or folder; a second problem with the same one is not told.</param>
+    /// <param name="AProblem">What and why.</param>
+    procedure Tell( const ASubject, AProblem: string );
+  protected
+    /// <summary>Returns the configuration page for the IDE Options dialog.</summary>
+    /// <returns>A TTreePage describing the File Cleaner settings.</returns>
+    function GetOptionPages: TTreePage; override;
+    /// <summary>Sets default values for all options.</summary>
+    procedure Init; override;
+    /// <summary>Module-save callback that performs the configured cleanup actions.</summary>
+    /// <param name="Data">Module data describing the file just saved.</param>
+    procedure DoModuleAfterSave( Data: TModuleData ); virtual;
+  public
+    /// <summary>Creates the configuration object and registers the module-save notifier.</summary>
+    constructor Create;
+    /// <summary>Releases the notifier and disables the cleaner.</summary>
+    destructor Destroy; override;
+  published
+    /// <summary>Master switch enabling all post-save cleanup actions.</summary>
+    property Active: Boolean read FActive write FActive;
+    /// <summary>When True, sends the corresponding .ddp file to the Recycle Bin after a source module is saved.</summary>
+    property DeleteDdp: Boolean read FDeleteDdp write FDeleteDdp;
+    /// <summary>When True, removes empty __history folders left behind by the IDE backup feature.</summary>
+    property RemoveEmptyHistory: Boolean read FRemoveEmptyHistory write FRemoveEmptyHistory;
+    /// <summary>When True, removes empty Together Model/Modell folders.</summary>
+    property RemoveEmptyModel: Boolean read FRemoveEmptyModel write FRemoveEmptyModel;
+  end;
+
+  /// <summary>
+  /// VCL frame that hosts the File Cleaner options page in the IDE Options tree.
+  /// </summary>
+  TFrameOptionPageFileCleaner = class( TFrameBase, ITreePageComponent )
+    /// <summary>Master enable check box.</summary>
+    cbxActive: TCheckBox;
+    /// <summary>Toggles the DeleteDdp option.</summary>
+    cbxDeleteDdp: TCheckBox;
+    /// <summary>Toggles the RemoveEmptyModel option.</summary>
+    cbxRemoveEmptyModel: TCheckBox;
+    /// <summary>Toggles the RemoveEmptyHistory option.</summary>
+    cbxRemoveEmptyHistory: TCheckBox;
+    /// <summary>Enables or disables the dependent check boxes when Active changes.</summary>
+    /// <param name="Sender">The "Active" check box.</param>
+    procedure cbxActiveClick( Sender: TObject );
+  private
+    /// <summary>Backing configuration object supplied via SetUserData.</summary>
+    FFileCleaner: TFileCleaner;
+  public
+    /// <summary>Stores the supplied configuration object for later Load/Save calls.</summary>
+    /// <param name="UserData">The TFileCleaner to edit.</param>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">It is not one.</exception>
+    procedure SetUserData( UserData: TObject );
+    /// <summary>Loads configuration values into the frame controls.</summary>
+    procedure LoadData;
+    /// <summary>Reads frame controls back into the configuration and persists.</summary>
+    procedure SaveData;
+    /// <summary>Called when the page becomes visible; no-op.</summary>
+    procedure Selected;
+    /// <summary>Called when the page is hidden; no-op.</summary>
+    procedure Unselected;
+  end;
+
+/// <summary>
+/// Creates or destroys the singleton FileCleaner instance and its module notifier.
+/// </summary>
+/// <param name="Unload">True to shut down, False to start up.</param>
+procedure InitPlugin( Unload: Boolean );
+
+implementation
+
+uses
+  Main, ToolsAPIHelpers, FileActionsCore, FileActionsShell;
+
+{$R *.dfm}
+
+var
+  FileCleaner       : TFileCleaner;
+
+procedure InitPlugin( Unload: Boolean );
+begin
+  if not Unload then
+    FileCleaner     := TFileCleaner.Create
+  else
+    FreeAndNil( FileCleaner );
+end;
+
+{ TFrameOptionPageFileCleaner }
+
+procedure TFrameOptionPageFileCleaner.cbxActiveClick( Sender: TObject );
+begin
+  cbxDeleteDdp.Enabled := cbxActive.Checked;
+  cbxRemoveEmptyModel.Enabled := cbxActive.Checked;
+  cbxRemoveEmptyHistory.Enabled := cbxActive.Checked;
+end;
+
+procedure TFrameOptionPageFileCleaner.SetUserData( UserData: TObject );
+begin
+  if UserData is not TFileCleaner then
+    raise EProgrammerNotFound.Create( 'TFrameOptionPageFileCleaner: no TFileCleaner to edit' );
+  FFileCleaner      := TFileCleaner( UserData );
+end;
+
+procedure TFrameOptionPageFileCleaner.LoadData;
+begin
+  cbxActive.Checked := FFileCleaner.Active;
+  cbxDeleteDdp.Checked := FFileCleaner.DeleteDdp;
+  cbxRemoveEmptyModel.Checked := FFileCleaner.RemoveEmptyModel;
+  cbxRemoveEmptyHistory.Checked := FFileCleaner.RemoveEmptyHistory;
+
+  cbxActiveClick( cbxActive );
+end;
+
+procedure TFrameOptionPageFileCleaner.SaveData;
+begin
+  FFileCleaner.DeleteDdp := cbxDeleteDdp.Checked;
+  FFileCleaner.RemoveEmptyHistory := cbxRemoveEmptyHistory.Checked;
+  FFileCleaner.RemoveEmptyModel := cbxRemoveEmptyModel.Checked;
+
+  FFileCleaner.Active := cbxActive.Checked;
+  FFileCleaner.Save;
+end;
+
+procedure TFrameOptionPageFileCleaner.Selected;
+begin
+end;
+
+procedure TFrameOptionPageFileCleaner.Unselected;
+begin
+end;
+
+{ TFileCleaner }
+
+constructor TFileCleaner.Create;
+begin
+  FTold             := TStringList.Create;
+  inherited Create( AppDataDirectory + '\FileCleaner.xml', 'FileCleaner' );
+
+  FModuleNotifier   := TModuleDataNotifier.Create;
+  FModuleNotifier.AfterSave := DoModuleAfterSave;
+end;
+
+destructor TFileCleaner.Destroy;
+begin
+  // Stop AfterSave processing before tearing down the notifier (the old
+  // Active := False after the Free was a no-op on an object being destroyed).
+  Active            := False;
+  FreeAndNil( FModuleNotifier );
+  FTold.Free;
+  inherited Destroy;
+end;
+
+procedure TFileCleaner.Tell( const ASubject, AProblem: string );
+begin
+  if FTold.IndexOf( ASubject ) >= 0 then
+    Exit;
+  FTold.Add( ASubject );
+  NoteInMessages( 'File Cleaner: ' + AProblem );
+end;
+
+procedure TFileCleaner.Init;
+begin
+  inherited Init;
+  DeleteDdp         := False;
+  RemoveEmptyHistory := True;
+  // Off by default: Together (whose "Model"/"Modell" folders this cleans up) is gone from
+  // current IDEs, and an empty "Model" folder is now usually a deliberate project folder.
+  RemoveEmptyModel  := False;
+  Active            := True;
+end;
+
+function TFileCleaner.GetOptionPages: TTreePage;
+begin
+  Result            := TTreePage.Create( 'File Cleaner', TFrameOptionPageFileCleaner, Self );
+end;
+
+procedure TFileCleaner.DoModuleAfterSave( Data: TModuleData );
+var
+  Ext               : string;
+  Filename          : string;
+  IsProjectExt      : Boolean;
+
+  // Removes an empty folder beside the saved file
+  procedure CleanFolder( const AName: string );
+  begin
+    var Folder      := ExtractFilePath( Filename ) + AName;
+    var Reason      : string;
+    if not RemoveEmptyFolder( Folder, Reason ) then
+      Tell( Folder, Reason );
+  end;
+
+begin
+  if Active then
+  begin
+    Filename        := Data.Module.FileName;
+    // A module without a folder in its name (never saved to disk) would make every
+    // relative RemoveDir/DeleteFile below act on the IDE's current directory.
+    if ( ExtractFilePath( Filename ) = '' ) then
+      Exit;
+    // Use the Unicode-safe LowerCase rather than the legacy ANSI round-trip,
+    // which can corrupt non-ASCII path characters on non-Latin code pages.
+    Ext             := LowerCase( ExtractFileExt( FileName ) );
+    // A project module's file name is its .dproj, so .dproj is a project too ( it was missing, so a project
+    // save never cleaned its folder; review 2026-12-10, paths L20 review ).
+    IsProjectExt    := ( Ext = '.dproj' ) or ( Ext = '.dpr' ) or ( Ext = '.dpk' );
+    if ( Ext = '.pas' ) or ( Ext = '.dfm' ) or IsProjectExt then
+    begin
+      try
+        if DeleteDdp and not IsProjectExt then
+        begin
+          var Reason: string;
+          if not RecycleLeftover( WindowsFileActionsShell( nil ), ChangeFileExt( FileName, '.ddp' ), Reason ) then
+            Tell( ChangeFileExt( FileName, '.ddp' ), Reason );
+        end;
+        if RemoveEmptyModel then
+        begin
+          CleanFolder( 'Modell' );
+          CleanFolder( 'Model' );
+        end;
+        if RemoveEmptyHistory then
+          CleanFolder( '__history' );
+      except
+        on E: Exception do
+          // Best-effort cleanup must never disrupt the IDE save pipeline: say so and go on
+          Tell( FileName, 'cleaning up after the save of ' + FileName + ' failed: ' + E.ClassName + ': ' + E.Message );
+      end;
+    end;
+  end;
+end;
+
+end.
+

@@ -1,0 +1,412 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{7150B71F-82D5-4102-B49C-CB030DF3747D}</ProjectGuid>
+        <MainSource>DDevExtUnitTestsDUnitX.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <ProjectName Condition="'$(ProjectName)'==''">DDevExtUnitTestsDUnitX</ProjectName>
+        <TargetedPlatforms>2</TargetedPlatforms>
+        <AppType>Application</AppType>
+        <FrameworkType>VCL</FrameworkType>
+        <ProjectVersion>20.4</ProjectVersion>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_1)'=='true') or '$(Cfg_1_Win64)'!=''">
+        <Cfg_1_Win64>true</Cfg_1_Win64>
+        <CfgParent>Cfg_1</CfgParent>
+        <Cfg_1>true</Cfg_1>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win32)'!=''">
+        <Cfg_2_Win32>true</Cfg_2_Win32>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Cfg_2)'=='true') or '$(Cfg_2_Win64)'!=''">
+        <Cfg_2_Win64>true</Cfg_2_Win64>
+        <CfgParent>Cfg_2</CfgParent>
+        <Cfg_2>true</Cfg_2>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_MajorVer>4</VerInfo_MajorVer>
+        <DCC_E>false</DCC_E>
+        <DCC_F>false</DCC_F>
+        <DCC_K>false</DCC_K>
+        <DCC_N>false</DCC_N>
+        <DCC_S>false</DCC_S>
+        <DCC_ImageBase>00400000</DCC_ImageBase>
+        <SanitizedProjectName>DDevExtUnitTestsDUnitX</SanitizedProjectName>
+        <DCC_UnitSearchPath>..\Libs\DUnitX\Source;..\Libs\DUnitX\Source\Gll;..\Libs\VSoft.AnsiConsole\source;..\Libs\VSoft.AnsiConsole\source\Borders;..\Libs\VSoft.AnsiConsole\source\Console;..\Libs\VSoft.AnsiConsole\source\Core;..\Libs\VSoft.AnsiConsole\source\Internal;..\Libs\VSoft.AnsiConsole\source\Live;..\Libs\VSoft.AnsiConsole\source\Markup;..\Libs\VSoft.AnsiConsole\source\Profile;..\Libs\VSoft.AnsiConsole\source\Prompts;..\Libs\VSoft.AnsiConsole\source\Rendering;..\Libs\VSoft.AnsiConsole\source\Widgets;..\Libs\VSoft.System.Console\src;..\Libs\FastMM5;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <VerInfo_Locale>3081</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=;FileDescription=;FileVersion=4.0.0.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProductName=;ProductVersion=4.0.0.1;Comments=;CFBundleName=</VerInfo_Keys>
+        <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;$(DCC_Namespace)</DCC_Namespace>
+        <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
+        <Icns_MainIcns>$(BDS)\bin\delphi_PROJECTICNS.icns</Icns_MainIcns>
+        <Custom_Styles>&quot;Aqua Light Slate|VCLSTYLE|$(BDSCOMMONDIR)\Styles\AquaLightSlate.vsf&quot;</Custom_Styles>
+        <Defines>EUREKALOG_VER7;$(Defines)</Defines>
+        <DCC_Define>EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
+        <DCC_ExeOutput>..\bin</DCC_ExeOutput>
+        <DCC_DcuOutput>.\lib\$(Platform)\$(Config)</DCC_DcuOutput>
+        <DCC_MapFile>3</DCC_MapFile>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
+        <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
+        <BT_BuildType>Debug</BT_BuildType>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=4.0.0.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <Defines>EUREKALOG;$(Defines)</Defines>
+        <DCC_Define>EUREKALOG;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
+        <BT_BuildType>Debug</BT_BuildType>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=4.0.0.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+        <Defines>EUREKALOG;$(Defines)</Defines>
+        <DCC_Define>EUREKALOG;$(DCC_Define)</DCC_Define>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
+        <AppDPIAwarenessMode>unaware</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_Define>DEBUG;DEBUG_EL_CODE;$(DCC_Define)</DCC_Define>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+        <DCC_RangeChecking>true</DCC_RangeChecking>
+        <DCC_IntegerOverflowCheck>true</DCC_IntegerOverflowCheck>
+        <Defines>DEBUG_EL_CODE;$(Defines)</Defines>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=4.0.0.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+        <AppDPIAwarenessMode>unaware</AppDPIAwarenessMode>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
+        <AppDPIAwarenessMode>unaware</AppDPIAwarenessMode>
+        <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
+        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=4.0.0.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="..\Source\Shared\PascalParser\gllDelphiDFMParser.pas"/>
+        <DCCReference Include="TestDfmParserDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\gllDfmCompare.pas"/>
+        <DCCReference Include="TestDfmCompareDUnitX.pas"/>
+        <DCCReference Include="..\Source\DfmLinkGuard\DfmLinkGuardCore.pas"/>
+        <DCCReference Include="TestDfmLinkGuardCoreDUnitX.pas"/>
+        <DCCReference Include="..\Tools\DfmNoiseMeasure\DfmLinkCheck.pas"/>
+        <DCCReference Include="TestDfmLinkCheckDUnitX.pas"/>
+        <DCCReference Include="..\Source\ProjectGroupSorter\ProjectGroupSorterCore.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\ParallelBuildCore.pas"/>
+        <DCCReference Include="..\Source\ParallelBuild\ParallelBuildRunner.pas"/>
+        <DCCReference Include="TestParallelBuildCoreDUnitX.pas"/>
+        <DCCReference Include="TestParallelBuildRunnerDUnitX.pas"/>
+        <DCCReference Include="TestProjectGroupSorterDUnitX.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\PathCompactorCore.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\FolderProbe.pas"/>
+        <DCCReference Include="TestPathCompactorDUnitX.pas"/>
+        <DCCReference Include="TestFolderProbeDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlIntf.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlDoc.pas"/>
+        <DCCReference Include="..\Source\Shared\Xml\SimpleXmlImport.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\LibraryPathBackups.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\LibraryPathRegistry.pas"/>
+        <DCCReference Include="TestLibraryPathBackupsDUnitX.pas"/>
+        <DCCReference Include="TestLibraryPathRegistryDUnitX.pas"/>
+        <DCCReference Include="..\Source\UsesClauseManager\UsesClauseManagerCore.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiLexer.pas"/>
+        <DCCReference Include="..\Source\FileSelector\UseUnitCore.pas"/>
+        <DCCReference Include="UsesClauseShapes.pas"/>
+        <DCCReference Include="TestUseUnitCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\LibraryPathSorter\PathListMoves.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\PathCompactorEnvVars.pas"/>
+        <DCCReference Include="..\Source\PathCompactor\CreatedVariables.pas"/>
+        <DCCReference Include="TestCreatedVariablesDUnitX.pas"/>
+        <DCCReference Include="TestPathVariablesDUnitX.pas"/>
+        <DCCReference Include="TestPathListMovesDUnitX.pas"/>
+        <DCCReference Include="TestUsesClauseManagerCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\Decirculariser\DecirculariserCore.pas"/>
+        <DCCReference Include="TestDecirculariserCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\MethodSeparators\MethodSeparatorsCore.pas"/>
+        <DCCReference Include="TestMethodSeparatorsCoreDUnitX.pas"/>
+        <DCCReference Include="TestDelphiLexerDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiParserContainers.pas"/>
+        <DCCReference Include="TestDelphiParserContainersDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiExpr.pas"/>
+        <DCCReference Include="TestDelphiExprDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiPreproc.pas"/>
+        <DCCReference Include="TestDelphiPreprocDUnitX.pas"/>
+        <DCCReference Include="..\Source\CompileBackup\CompileBackupStore.pas"/>
+        <DCCReference Include="TestCompileBackupStoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\BuildStatisticsCore.pas"/>
+        <DCCReference Include="TestBuildStatisticsCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CompileProgress\UnitMetrics.pas"/>
+        <DCCReference Include="TestUnitMetricsDUnitX.pas"/>
+        <DCCReference Include="..\Source\ExcelExport\FrmExcelExport.pas">
+            <Form>FormExcelExport</Form>
+        </DCCReference>
+        <DCCReference Include="TestExcelExportDUnitX.pas"/>
+        <DCCReference Include="..\CompileInterceptor\Source\InterceptIntf.pas"/>
+        <DCCReference Include="..\CompileInterceptor\Source\InterceptDispatch.pas"/>
+        <DCCReference Include="TestInterceptDispatchDUnitX.pas"/>
+        <DCCReference Include="..\Source\PluginConfigCore.pas"/>
+        <DCCReference Include="..\Source\Shared\AtomicFileReplace.pas"/>
+        <DCCReference Include="..\Source\Shared\TypedNumber.pas"/>
+        <DCCReference Include="..\Source\Shared\ChildProcessJob.pas"/>
+        <DCCReference Include="TestChildProcessJobDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DirectiveRules.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\ConditionalTokens.pas"/>
+        <DCCReference Include="TestDirectiveRulesDUnitX.pas"/>
+        <DCCReference Include="TestConditionalTokensDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\TextDecoding.pas"/>
+        <DCCReference Include="TestTextDecodingDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\FaultRules.pas"/>
+        <DCCReference Include="..\Source\Shared\VariantDefaults.pas"/>
+        <DCCReference Include="TestFaultRulesDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\ShortCutUses.pas"/>
+        <DCCReference Include="TestShortCutUsesDUnitX.pas"/>
+        <DCCReference Include="TestPluginConfigCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\FeatureSwitches.pas"/>
+        <DCCReference Include="TestFeatureSwitchesDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IndexedLifetime.pas"/>
+        <DCCReference Include="TestIndexedLifetimeDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\TeardownSteps.pas"/>
+        <DCCReference Include="TestTeardownDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\TreePages.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\TreePageOptionsSlot.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\OptionsPageGroups.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\Options\OptionsListHelp.pas"/>
+        <DCCReference Include="TestOptionsListHelpDUnitX.pas"/>
+        <DCCReference Include="TestOptionsPageGroupsDUnitX.pas"/>
+        <DCCReference Include="TestTreePageOptionsSlotDUnitX.pas">
+            <Form>FakeTreePageFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\Source\DSUFeatures\TopSearchBarSetting.pas"/>
+        <DCCReference Include="TestTopSearchBarSettingDUnitX.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\VclAtomSweepCore.pas"/>
+        <DCCReference Include="..\Source\DSUFeatures\VclAtomSweep.pas"/>
+        <DCCReference Include="TestVclAtomSweepDUnitX.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\SizeGuideSettings.pas"/>
+        <DCCReference Include="TestSizeGuideSettingsDUnitX.pas"/>
+        <DCCReference Include="..\Source\FormMouseScroll\FormWheelScroll.pas"/>
+        <DCCReference Include="TestFormWheelScrollDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IntervalTimer.pas"/>
+        <DCCReference Include="TestIntervalTimerDUnitX.pas"/>
+        <DCCReference Include="..\Source\StructureView\StructureViewCollapseCore.pas"/>
+        <DCCReference Include="TestStructureViewCollapseDUnitX.pas"/>
+        <DCCReference Include="..\Source\SmartDesktop\SmartDesktopCore.pas"/>
+        <DCCReference Include="TestSmartDesktopCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\ActivateProjectCore.pas"/>
+        <DCCReference Include="..\Source\ActivateProject\ActivateProjectViews.pas"/>
+        <DCCReference Include="TestActivateProjectCoreDUnitX.pas"/>
+        <DCCReference Include="TestActivateProjectViewsDUnitX.pas"/>
+        <DCCReference Include="..\Source\FileActions\FileActionsCore.pas"/>
+        <DCCReference Include="TestFileActionsCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CodeTemplateWizard\CodeTemplateCore.pas"/>
+        <DCCReference Include="TestCodeTemplateCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CodeTemplateWizard\CodeTemplateViews.pas"/>
+        <DCCReference Include="TestCodeTemplateViewsDUnitX.pas"/>
+        <DCCReference Include="..\Source\WatchPropertyGroups\WatchPropertyGroupsCore.pas"/>
+        <DCCReference Include="TestWatchPropertyGroupsCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\Console\ConsoleCore.pas"/>
+        <DCCReference Include="TestConsoleCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\Console\ConsoleViews.pas">
+            <Form>ConsoleFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="TestConsoleViewsDUnitX.pas"/>
+        <DCCReference Include="..\Source\WatchPropertyGroups\WatchPropertyGroupsViews.pas">
+            <Form>WatchPropertyGroupsFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="TestWatchPropertyGroupsViewsDUnitX.pas"/>
+        <DCCReference Include="..\Source\Editor\CodeEditorFanOut.pas"/>
+        <DCCReference Include="TestCodeEditorFanOutDUnitX.pas"/>
+        <DCCReference Include="..\Source\BookmarkGuide\BookmarkGuideCore.pas"/>
+        <DCCReference Include="TestBookmarkGuideCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsCore.pas"/>
+        <DCCReference Include="TestVisualFormsCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsPicture.pas"/>
+        <DCCReference Include="TestVisualFormsPictureDUnitX.pas"/>
+        <DCCReference Include="..\Source\VisualForms\VisualFormsViews.pas">
+            <Form>VisualFormsFrame</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="TestVisualFormsViewsDUnitX.pas"/>
+        <DCCReference Include="..\Source\Hints\ActionHintsCore.pas"/>
+        <DCCReference Include="..\Source\Hints\ActionHintsViews.pas"/>
+        <DCCReference Include="TestActionHintsDUnitX.pas"/>
+        <DCCReference Include="..\Source\SettingsTransfer\SettingsTransferCore.pas"/>
+        <DCCReference Include="TestSettingsTransferDUnitX.pas"/>
+        <DCCReference Include="..\Source\DebugVisualizerWizard\DebugVisualizerCore.pas"/>
+        <DCCReference Include="TestDebugVisualizerWizardCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEHashLists.pas"/>
+        <DCCReference Include="TestIDEHashListsDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\VersionInfoKeys.pas"/>
+        <DCCReference Include="..\Source\Shared\IconData.pas"/>
+        <DCCReference Include="..\Source\DebugVisualizerWizard\DebugVisualizerViews.pas"/>
+        <DCCReference Include="TestDebugVisualizerViewsDUnitX.pas"/>
+        <DCCReference Include="TestVersionInfoKeysDUnitX.pas"/>
+        <DCCReference Include="TestSimpleXmlDocDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\FileWatcher.pas"/>
+        <DCCReference Include="..\Source\Shared\ModulePin.pas"/>
+        <DCCReference Include="TestFileWatcherDUnitX.pas"/>
+        <DCCReference Include="..\Source\Editor\ReloadFilesCore.pas"/>
+        <DCCReference Include="TestReloadFilesCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\ExternalModMonitor\ExternalModMonitorCore.pas"/>
+        <DCCReference Include="TestExternalModMonitorCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\LabelMarginHelper.pas"/>
+        <DCCReference Include="TestLabelMarginHelperDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\Hooking.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\RemoveExplicitProperty.pas"/>
+        <DCCReference Include="..\Source\FormDesignerHelpers\RemoveTextHeightProperty.pas"/>
+        <DCCReference Include="TestHookingDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\DirMacros.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IdeFolders.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\HtHint.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\FrmBase.pas">
+            <Form>FormBase</Form>
+        </DCCReference>
+        <DCCReference Include="TestDirMacrosDUnitX.pas"/>
+        <DCCReference Include="..\Source\TodoAggregator\TodoAggregatorCore.pas"/>
+        <DCCReference Include="TestTodoAggregatorCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\DfmPasConsistency\DfmPasConsistencyCore.pas"/>
+        <DCCReference Include="TestDfmPasConsistencyCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\DependencyViewer\DependencyViewerCore.pas"/>
+        <DCCReference Include="TestDependencyViewerCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\ImportHooking.pas"/>
+        <DCCReference Include="TestImportHookingDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\IDEHooks.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\PaletteIconGuard.pas"/>
+        <DCCReference Include="TestPaletteIconGuardDUnitX.pas"/>
+        <DCCReference Include="..\Source\StartParameterManager\StartParameterClasses.pas"/>
+        <DCCReference Include="TestStartParameterClassesDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\PascalParser\DelphiDesignerParser.pas"/>
+        <DCCReference Include="TestDelphiDesignerParserDUnitX.pas"/>
+        <DCCReference Include="..\Source\DeadCodeDetector\DeadCodeCore.pas"/>
+        <DCCReference Include="TestDeadCodeCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CodeQualityAnalyzer\CodeQualityCore.pas"/>
+        <DCCReference Include="TestCodeQualityCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\CodeStyleChecker\CodeStyleCore.pas"/>
+        <DCCReference Include="TestCodeStyleCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\UnreachableCodeDetector\UnreachableCodeCore.pas"/>
+        <DCCReference Include="TestUnreachableCodeCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\UnusedUnitDetector\UnusedUnitCore.pas"/>
+        <DCCReference Include="TestUnusedUnitCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\EmptyEventHandlerDetector\EmptyEventHandlerCore.pas"/>
+        <DCCReference Include="TestEmptyEventHandlerCoreDUnitX.pas"/>
+        <DCCReference Include="..\Source\MenuGroups.pas"/>
+        <DCCReference Include="..\Source\UserGuide.pas"/>
+        <DCCReference Include="..\Source\UserGuideTopics.pas"/>
+        <DCCReference Include="..\Source\GuideForms.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\ThemedDialogs.pas"/>
+        <DCCReference Include="TestMenuGroupsDUnitX.pas"/>
+        <DCCReference Include="..\Source\MenuIcons.pas"/>
+        <DCCReference Include="TestMenuIconsDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\CsvFormat.pas"/>
+        <DCCReference Include="..\Source\Shared\ScannedLines.pas"/>
+        <DCCReference Include="TestScannedLinesDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\ResultRows.pas"/>
+        <DCCReference Include="TestCsvFormatDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\FrmScanResults.pas">
+            <Form>FormScanResults</Form>
+        </DCCReference>
+        <DCCReference Include="TestFrmScanResultsDUnitX.pas"/>
+        <DCCReference Include="..\Source\SettingsDocument.pas"/>
+        <DCCReference Include="TestSettingsDocumentDUnitX.pas"/>
+        <DCCReference Include="..\Source\StartupNotices.pas"/>
+        <DCCReference Include="..\Source\FeatureLoaders.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\KeyFaultGuard.pas"/>
+        <DCCReference Include="TestFeatureLoadersDUnitX.pas"/>
+        <DCCReference Include="TestKeyFaultGuardDUnitX.pas"/>
+        <DCCReference Include="..\Installer\InstallSteps.pas"/>
+        <DCCReference Include="TestInstallStepsDUnitX.pas"/>
+        <DCCReference Include="TestStartupNoticesDUnitX.pas"/>
+        <DCCReference Include="TestIconDataDUnitX.pas"/>
+        <DCCReference Include="..\Source\Shared\IDE\UnitVersionInfo.pas"/>
+        <DCCReference Include="..\Source\AppConsts.pas"/>
+        <DCCReference Include="TestPluginVersionDUnitX.pas"/>
+        <DCCReference Include="TestUserGuideDUnitX.pas"/>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">DDevExtUnitTestsDUnitX.dpr</Source>
+                </Source>
+                <Excluded_Packages>
+                    <Excluded_Packages Name="C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl\addict5_d37.bpl">File C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl\addict5_d37.bpl not found</Excluded_Packages>
+                    <Excluded_Packages Name="C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl\addict5db_d37.bpl">File C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl\addict5db_d37.bpl not found</Excluded_Packages>
+                    <Excluded_Packages Name="$(BDSBIN)\dcloffice2k370.bpl">Microsoft Office 2000 Sample Automation Server Wrapper Components</Excluded_Packages>
+                </Excluded_Packages>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Win32">False</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+    <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
+</Project>

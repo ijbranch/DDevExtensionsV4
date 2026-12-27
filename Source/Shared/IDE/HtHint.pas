@@ -1,0 +1,273 @@
+﻿unit HtHint;
+
+/// <summary>
+/// Hint window descendant that renders simple inline mark-up (b, i, u, c:colour) inside hint
+/// text. Recognises HTML-like tags such as &lt;b&gt;...&lt;/b&gt;, &lt;i&gt;, &lt;u&gt; and &lt;c:Red&gt;
+/// for colour overrides; line breaks (#13/#10) start a new line.
+/// </summary>
+
+{$DEFINE VCL}
+
+{$A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N+,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
+{$WARN UNSAFE_TYPE OFF}
+{$WARN UNSAFE_CODE OFF}
+{$WARN UNSAFE_CAST OFF}
+
+interface
+
+uses
+  Winapi.Windows, System.SysUtils, System.Classes, System.UITypes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  /// <summary>THintWindow descendant that paints AHint via the inline mark-up parser used by ItemHtDraw.</summary>
+  THtHintWindow = class( THintWindow )
+  protected
+    /// <summary>Paints the hint contents using ItemHtDraw to interpret formatting tags.</summary>
+    procedure Paint; override;
+  public
+{$IFDEF VCL}
+    /// <summary>Computes the bounding rectangle required to render AHint with the inline mark-up taken into account.</summary>
+    /// <param name="MaxWidth">Maximum hint width in pixels.</param>
+    /// <param name="AHint">Hint text, possibly containing mark-up tags.</param>
+    /// <param name="AData">Passed to the inherited CalcHintRect.</param>
+    /// <returns>The hint rectangle: the inherited height, and a width wide enough for the widest rendered line.</returns>
+    function CalcHintRect( MaxWidth: Integer; const AHint: string; AData: Pointer ): TRect; override;
+{$ENDIF VCL}
+  end;
+
+implementation
+
+function SubStr( const S: string; const Index: Integer; const Separator: string ): string;
+{ Returns a substring. Substrings are divided by Sep character [translated] }
+var
+  I                 : Integer;
+  pB, pE            : PChar;
+begin
+  Result            := '';
+  if ( ( Index < 0 ) or ( ( Index = 0 ) and ( Length( S ) > 0 ) and ( S[ 1 ] = Separator ) ) ) or
+    ( Length( S ) = 0 ) then
+    Exit;
+  pB                := PChar( S );
+  for I := 1 to Index do
+  begin
+    pB              := StrPos( pB, PChar( Separator ) );
+    if pB = nil then
+      Exit;
+    pB              := pB + Length( Separator );
+    if pB[ 0 ] = #0 then
+      Exit;
+  end;
+  pE                := StrPos( pB + 1, PChar( Separator ) );
+  if pE = nil then
+    pE              := PChar( S ) + Length( S );
+  if not ( AnsiStrLIComp( pB, PChar( Separator ), Length( Separator ) ) = 0 ) then
+    SetString( Result, pB, pE - pB );
+end;
+
+procedure ItemHtDrawEx( Canvas: TCanvas; Rect: TRect;
+  const State: TOwnerDrawState; const Text: string;
+  const HideSelColor: Boolean; var PlainItem: string;
+  var Width: Integer; CalcWidth: Boolean );
+var
+  CL                : string;
+  I                 : Integer;
+  M1                : string;
+  OriRect           : TRect; // it's added
+  LastFontStyle     : TFontStyles;
+  LastFontColor     : TColor;
+
+  function Cmp( M1: string ): Boolean;
+  begin
+    Result          := AnsiStrLIComp( PChar( Text ) + I, PChar( M1 ), Length( M1 ) ) = 0;
+  end;
+
+  function Cmp1( M1: string ): Boolean;
+  begin
+    Result          := AnsiStrLIComp( PChar( Text ) + I, PChar( M1 ), Length( M1 ) ) = 0;
+    if Result then
+      Inc( I, Length( M1 ) );
+  end;
+
+  function CmpL( M1: string ): Boolean;
+  begin
+    Result          := Cmp( M1 + '>' );
+  end;
+
+  function CmpL1( M1: string ): Boolean;
+  begin
+    Result          := Cmp1( M1 + '>' );
+  end;
+
+  procedure Draw( const M: string );
+  begin
+    if not Assigned( Canvas ) then
+      Exit;
+    if not CalcWidth then
+      Canvas.TextOut( Rect.Left, Rect.Top, M );
+    Rect.Left       := Rect.Left + Canvas.TextWidth( M );
+  end;
+
+  procedure Style( const Style: TFontStyle; const Include: Boolean );
+  begin
+    if not Assigned( Canvas ) then
+      Exit;
+    if Include then
+      Canvas.Font.Style := Canvas.Font.Style + [ Style ]
+    else
+      Canvas.Font.Style := Canvas.Font.Style - [ Style ];
+  end;
+
+begin
+  PlainItem         := '';
+  LastFontColor     := 0; { satisfy compiler }
+  if Canvas <> nil then
+  begin
+    LastFontStyle   := Canvas.Font.Style;
+    LastFontColor   := Canvas.Font.Color;
+  end;
+  try
+    if HideSelColor and Assigned( Canvas ) then
+    begin
+      Canvas.Brush.Color := clWindow;
+      Canvas.Font.Color := clWindowText;
+    end;
+    if Assigned( Canvas ) then
+      Canvas.FillRect( Rect );
+
+    Width           := Rect.Left;
+    Rect.Left       := Rect.Left + 2;
+
+    OriRect         := Rect; //save origin rectangle
+
+    M1              := '';
+    I               := 1;
+    while I <= Length( Text ) do
+    begin
+      if ( Text[ I ] = '<' ) and
+        ( CmpL( 'b' ) or CmpL( '/b' ) or
+        CmpL( 'i' ) or CmpL( '/i' ) or
+        CmpL( 'u' ) or CmpL( '/u' ) or
+        Cmp( 'c:' ) ) then
+      begin
+        Draw( M1 );
+        PlainItem   := PlainItem + M1;
+
+        if CmpL1( 'b' ) then
+          Style( fsBold, True )
+        else if CmpL1( '/b' ) then
+          Style( fsBold, False )
+        else if CmpL1( 'i' ) then
+          Style( fsItalic, True )
+        else if CmpL1( '/i' ) then
+          Style( fsItalic, False )
+        else if CmpL1( 'u' ) then
+          Style( fsUnderline, True )
+        else if CmpL1( '/u' ) then
+          Style( fsUnderline, False )
+        else if Cmp1( 'c:' ) then
+        begin
+          CL        := SubStr( PChar( Text ) + I, 0, '>' );
+          if ( HideSelColor or ( odSelected not in State ) ) and Assigned( Canvas ) then
+            try
+              if ( Length( CL ) > 0 ) and ( CL[ 1 ] <> '$' ) then
+                Canvas.Font.Color := StringToColor( 'cl' + CL )
+              else
+                Canvas.Font.Color := StringToColor( CL );
+            except
+              on EConvertError do ; // no such colour: the text keeps the one it has
+            end;
+          Inc( I, Length( CL ) + 1 {'>'} );
+        end;
+        Inc( I );
+        if ( Text[ I ] = Chr( 13 ) ) and Cmp1( string( Chr( 10 ) ) ) then
+        begin
+          Rect.Left := OriRect.Left;
+          Rect.Top  := Rect.Top + Canvas.TextHeight( M1 + 'W' );
+          Inc( I );
+        end;
+        Dec( I );
+        M1          := '';
+      end
+      else
+        {// next lines were added} if ( Text[ I ] = #13 ) or ( Text[ I ] = #10 ) then
+        begin
+          if Text[ i ] = #13 then
+            Cmp1( string( #10 ) );
+          // new line
+          Draw( M1 );
+          PlainItem := PlainItem + M1;
+          Rect.Left := OriRect.Left;
+          Rect.Top  := Rect.Top + Canvas.TextHeight( M1 + 'W' );
+          M1        := '';
+        end
+        else
+          M1        := M1 + Text[ I ]; // add text
+      Inc( I );
+    end; { for }
+    Draw( M1 );
+    PlainItem       := PlainItem + M1;
+  finally
+    if Canvas <> nil then
+    begin
+      Canvas.Font.Style := LastFontStyle;
+      Canvas.Font.Color := LastFontColor;
+    end;
+  end;
+  Width             := Rect.Left - Width + 2;
+end;
+
+procedure ItemHtDraw( Canvas: TCanvas; Rect: TRect;
+  const State: TOwnerDrawState; const Text: string;
+  const HideSelColor: Boolean );
+var
+  S                 : string;
+  W                 : Integer;
+begin
+  ItemHtDrawEx( Canvas, Rect, State, Text, HideSelColor, S, W, False );
+end;
+
+{$IFDEF VCL}
+function THtHintWindow.CalcHintRect( MaxWidth: Integer; const AHint: string; AData: Pointer ): TRect;
+{$ENDIF VCL}
+
+  var
+    S               : string;
+    R               : TRect;
+    W               : Integer;
+    i               : Integer;
+    Lines           : TStrings;
+  begin
+    Result          := inherited CalcHintRect( MaxWidth, AHint, AData );
+
+    R               := Rect( 2, 2, MaxWidth - 2, MaxInt );
+    Lines           := TStringList.Create;
+    try
+      Lines.Text    := AHint;
+      W             := Result.Right;
+      Result.Right  := 0;
+      for i := 0 to Lines.Count - 1 do
+      begin
+        ItemHTDrawEx( Canvas, R, [ odDefault ], Lines[ i ], False, S, W, True );
+        if W > Result.Right then
+          Result.Right := W;
+      end;
+    finally
+      Lines.Free;
+    end;
+    Inc( Result.Right, 6 );
+  end;
+
+  procedure THtHintWindow.Paint;
+  var
+    R               : TRect;
+  begin
+    R               := ClientRect;
+    Inc( R.Left, 2 );
+    Inc( R.Top, 2 );
+    Canvas.Font.Color := Screen.HintFont.Color;
+
+    ItemHtDraw( Canvas, R, [ odDefault ], Text, False );
+  end;
+
+end.
+
