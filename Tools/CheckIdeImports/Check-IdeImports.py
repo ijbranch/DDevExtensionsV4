@@ -18,6 +18,10 @@ it ( every generic interface parameter has one ) without a word.
 A name a DLL looks up by itself ( GetProcAddress ) is no import.  Those are found as text in the DLL and
 looked for in every package of the IDE; a missing one is a warning too: that feature stays off.
 
+It also fails when a DLL needs the start-up routine of a designide unit that Delphi 13.0 is not known to have: that
+DLL loads here and not in an older Delphi 13 ( issue 1 of the public repository ).  Set-OlderIdeImports.ps1 takes such
+a unit out after the link; add the new one there.
+
 Needs the pefile package ( pip install pefile ).
 """
 import glob
@@ -42,6 +46,24 @@ DEFAULT_DLLS = [os.path.join(BIN, 'DDevExtensionsD130.dll'), os.path.join(BIN, '
 MAX_EXPORTS = 1000000
 # The longest symbol name read; the longest one in use has a few hundred characters
 MAX_NAME = 4096
+
+# The units of designide370.bpl whose start-up routine the packages of Delphi 13.0 ( build 57242 ) import, so 13.0 has them
+UNITS_OF_13_0 = set("""
+    actioneditors basedock baseideframe bccstrs brandingapi brccstrs clangstrs classstructureviewapi
+    codequeryapi codetemplateapi colnedit commonoptionstrs componentdesigner cppcommonstrs cppsym dccstrs
+    debugapi deploymentapi designconst designeditors designer designertypes designinterfaces designintf
+    designmenus designwindows deskform deskstrs deskutil dlgform dmform dockform docktoolform dsnconst
+    editintf editortabstypes editorviewapi editorviewsupport embeddeddesignerform embeddedformdesigner events
+    expertfilter exptintf filehistoryapi fileintf firecov formread frmprint idecreators idecustomframe
+    idedockpanel idedocktabset idehelp ideimageresources idemenuaction idemessages identityapi idetheme.utils
+    ilinkstrs internalapi.gallery internalapi.getit internalapi.recentfiles istreams joindock libconst libhelp
+    linkredr lspinsightapi metasupport paletteapi passym percentagedocktree personalityconst
+    personalityfiletraitsapi picedit pipeutil platformapi platformconst processutil propertycategories
+    propinspapi proxies stfilsys stredit stringsedit structureviewapi surface symbols tabdock tasmstrs
+    templspadjust tlibstrs toolintf toolsapi toolsapi.ai toolsapi.editor toolsapi.ui toolsapi.welcomepage
+    toolutils toolwnds toplevels treeintf update valueedit vcleditors vclsprigs viewselector virtintf
+    waitdialog wctlform wizardapi
+""".split())
 
 _export_cache = {}
 
@@ -109,6 +131,30 @@ def check(dll):
     return missing_static, missing_delayed, checked
 
 
+def started_unit(name):
+    """The unit, in lower case, whose start-up or shut-down routine a mangled name is; None for any other name."""
+    match = re.fullmatch(r'@(.+)@(?:initialization|Finalization)[$]qqrv', name)
+    if match:
+        return match.group(1).replace('@', '.').lower()
+    match = re.fullmatch(r'_ZN(.+)(?:14initialization|12Finalization)Ev', name)
+    if not match:
+        return None
+    rest, parts = match.group(1), []
+    while rest:
+        digits = re.match('[0-9]+', rest).group()
+        end = len(digits) + int(digits)
+        parts.append(rest[len(digits):end])
+        rest = rest[end:]
+    return '.'.join(parts).lower()
+
+
+def newer_units(dll):
+    """The designide units a DLL starts that Delphi 13.0 is not known to have."""
+    units = {started_unit(name) for _, module, names in package_imports(pefile.PE(dll))
+             if module.lower() == 'designide370.bpl' for name in names}
+    return sorted(units - UNITS_OF_13_0 - {None})
+
+
 def counted_texts(data, start, whole):
     """The texts beginning with start that have their length in the two bytes before them, as an attribute's text has:
     nothing marks the end of one, so it is found by its length only."""
@@ -166,12 +212,15 @@ def main(argv):
             print('  FAIL static  %s' % name)
         for name in missing_delayed:
             print('  WARN delayed %s' % name)
-        failed = failed or bool(missing_static)
+        newer = newer_units(dll)
+        for name in newer:
+            print('  FAIL start-up of %s: an older Delphi 13 may not have this unit' % name)
+        failed = failed or bool(missing_static or newer)
         missing, looked_up = check_looked_up(dll)
         print('  %d names looked up at run time, %d missing' % (looked_up, len(missing)))
         for name in missing:
             print('  WARN looked up %s' % name)
-    print('RESULT: %s' % ('FAIL - a DLL above will not load into its IDE' if failed else 'PASS'))
+    print('RESULT: %s' % ('FAIL - a DLL above will not load into its IDE, or not into an older one' if failed else 'PASS'))
     return 1 if failed else 0
 
 

@@ -337,16 +337,7 @@ uses
 
 function sPluginVersion: string;
 begin
-  var oInfo         := TVersionInfo.Create( HInstance );
-  try
-    var pFixed      := oInfo.FixedFileInfo;
-    if pFixed = nil then
-      raise EInvalidVersionResource.Create( 'The version resource of DDevExtensions cannot be read.' );
-    Result          := Format( '%d.%d.%d.%d %s', [ HiWord( pFixed.dwFileVersionMS ), LoWord( pFixed.dwFileVersionMS ),
-      HiWord( pFixed.dwFileVersionLS ), LoWord( pFixed.dwFileVersionLS ), VersionStage ] ).TrimRight;
-  finally
-    oInfo.Free;
-  end;
+  Result            := ( FileVersionOf( HInstance ) + ' ' + VersionStage ).TrimRight;
 end;
 
 function sPluginName: string;

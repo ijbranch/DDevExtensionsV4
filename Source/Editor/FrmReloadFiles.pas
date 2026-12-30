@@ -237,6 +237,43 @@ begin
   end;
 end;
 
+/// <summary>The IDE's option to ask before it reloads a file that has no unsaved changes.</summary>
+/// <returns>True also when the IDE gives no value: asking is the safe side.</returns>
+function AsksForUnmodified: Boolean;
+begin
+  var vValue: Variant := ( BorlandIDEServices as IOTAServices ).GetEnvironmentOptions.Values[ 'AskToReloadModifiedFiles' ];
+  Result            := VarIsClear( vValue ) or VarIsNull( vValue ) or Boolean( vValue );
+end;
+
+/// <summary>What happens to a module whose file has changed on disk.</summary>
+/// <param name="Module">The module; it must be open.</param>
+/// <param name="NoPrompt">The IDE asks for no question.</param>
+/// <param name="AskForUnmodified">The IDE's option, see <c>AsksForUnmodified</c>.</param>
+/// <returns>The choice.</returns>
+function ChoiceFor( Module: TDocModule; NoPrompt, AskForUnmodified: Boolean ): TReloadChoice;
+begin
+  var bCanReload    := False;
+  var bDependents   := True; // when the IDE fails here, the window lists the file as one that cannot be reloaded
+  try
+    bCanReload      := Module.CanReloadFile;
+    if not bCanReload then
+    begin
+      var oDependents := TList.Create;
+      try
+        Module.GetDependentModules( oDependents );
+        bDependents := oDependents.Count > 0;
+      finally
+        oDependents.Free;
+      end;
+    end;
+  except
+    // Every class: the calls are the IDE's, and so are its exceptions
+    on E: Exception do
+      OutputDebugString( PChar( 'DDevExtensions ReloadFiles: ' + E.ClassName + ': ' + E.Message ) );
+  end;
+  Result            := ChooseReload( bCanReload, bDependents, Module.IsModified, NoPrompt, AskForUnmodified );
+end;
+
 procedure CheckFileDates( NoPrompt: Boolean );
 var
   I                 : Integer;
@@ -259,15 +296,20 @@ begin
           ReloadModules.Add( Module );
       end;
 
-      // The IDE can ask for no prompt, but never at the price of unsaved changes: those modules are asked about
+      if ReloadModules.Count = 0 then
+        Exit;
+
+      var bAskForUnmodified := AsksForUnmodified;
       AskModules    := TList.Create;
       try
         for I := ReloadModules.Count - 1 downto 0 do
-          if not NoPrompt or TDocModule( ReloadModules[ I ] ).IsModified then
-          begin
+        begin
+          var eChoice := ChoiceFor( ReloadModules[ I ], NoPrompt, bAskForUnmodified );
+          if eChoice = rcAsk then
             AskModules.Insert( 0, ReloadModules[ I ] );
+          if eChoice <> rcReload then
             ReloadModules.Delete( I );
-          end;
+        end;
         if ( AskModules.Count > 0 ) and AskWhichToReload( AskModules ) then
           ReloadModules.Assign( AskModules, laOr );
       finally

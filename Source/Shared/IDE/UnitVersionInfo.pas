@@ -107,6 +107,12 @@ type
     property KeyValue[ const idx: string ]: string read GetKeyValue;
   end;
 
+/// <summary>The file version of a loaded module, from its version resource.</summary>
+/// <param name="AModule">The module.</param>
+/// <returns>All four numbers, <c>4.0.1.7</c>.</returns>
+/// <exception cref="EInvalidVersionResource">The module has no version resource, or it cannot be read.</exception>
+function FileVersionOf( AModule: THandle ): string;
+
 implementation
 
 { TVersionInfo }
@@ -346,6 +352,20 @@ begin
   end
   else
     raise EInvalidVersionResource.Create( 'Key not found' )
+end;
+
+function FileVersionOf( AModule: THandle ): string;
+begin
+  var oInfo         := TVersionInfo.Create( AModule );
+  try
+    var pFixed      := oInfo.FixedFileInfo;
+    if pFixed = nil then
+      raise EInvalidVersionResource.CreateFmt( 'The version resource of %s cannot be read.', [ ExtractFileName( GetModuleName( AModule ) ) ] );
+    Result          := Format( '%d.%d.%d.%d', [ HiWord( pFixed.dwFileVersionMS ), LoWord( pFixed.dwFileVersionMS ),
+      HiWord( pFixed.dwFileVersionLS ), LoWord( pFixed.dwFileVersionLS ) ] );
+  finally
+    oInfo.Free;
+  end;
 end;
 
 { TVersionStringValue }

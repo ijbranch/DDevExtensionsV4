@@ -6,7 +6,7 @@ debugger windows and wizards.  It works in both the 32-bit and the 64-bit IDE.
 This guide is for anyone using it.  For how it is built, its settings files and its code, see `Help.md`.  For what
 changed in each version, see `CHANGELOG.md`.
 
-The IDE's start-up screen and Help > About show the version you have, such as **DDevExtensions 4.0.0.1**.  The last number
+The IDE's start-up screen and Help > About show the version you have, such as **DDevExtensions 4.1.2.1**.  The last number
 tells one build from the next, so give all four when you report a problem.  Most of DDevExtensions is well tried, but some
 features are new; if something looks wrong, see
 [When something goes wrong](#when-something-goes-wrong).
@@ -60,7 +60,8 @@ Most tools are in the **Tools > DDevExtensions** menu, in five groups:
 - **Debugger:** Watch Property Groups and the Debug Visualizer Wizard.
 - **Shell:** the Console, and running a project in it.
 
-Below the groups are **Options...**, **User Guide** ( this guide ) and **About...**.  A group whose tools are all switched off is not shown.
+Below the groups are **Options...**, **User Guide** ( this guide ), **Copy Diagnostic Report**
+( [for a problem report](#reporting-a-fault) ) and **About...**.  A group whose tools are all switched off is not shown.
 
 **Press F1** in any DDevExtensions window or options page to open this guide at the section about it.  In the IDE's Options
 dialog it also works in the list on the left: on one of our pages it opens that page's section, and on DDevExtensions or
@@ -160,6 +161,7 @@ the 64-bit IDE their settings are greyed out, with a hint that says so; they kee
 | [Export Options](#export-options) | Saves and restores your DDevExtensions options | On | Options |
 | [Key Bindings](#key-bindings) | Extra editor keys | On | Options |
 | [Smart Desktop](#smart-desktop) | Picks a desktop by the number of monitors | On, nothing chosen | By itself at start-up |
+| [Copy Diagnostic Report](#reporting-a-fault) | Puts the facts for a problem report on the clipboard | Always | DDevExtensions menu |
 | [User Guide](#opening-the-tools) | Opens this guide | Always | DDevExtensions menu; F1 in our windows and options pages |
 | [Extended IDE Settings](#extended-ide-settings) | Small switches for the IDE | Mostly off | Options |
 | [Delete the global atoms a killed program left behind](#extended-ide-settings) | Keeps a Windows table from filling up with what killed programs leave | On | By itself |
@@ -227,7 +229,7 @@ Scans your project for common code quality problems: commented-out code, bad exc
 
 A handler that only does some clean-up and then re-raises the error is not reported as a catch-all.
 
-A variable declared as an interface (its type starts with `I` and another capital letter, such as `IStream`) needs no clean-up, so it is not reported as Missing Try/Finally.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
+A variable declared as an interface (its type starts with `I` and another capital letter, such as `IStream`) needs no clean-up, so it is not reported as Missing Try/Finally.  Nor does a record: the types your project declares are read first, and Delphi's common ones are known.  A record from a library that is not part of your project can still be reported.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
 
 The names in an `external` declaration, the text of `deprecated` and the number that identifies an interface are not reported as hard-coded strings, because nothing else can stand there.
 
@@ -1420,7 +1422,7 @@ Adds a progress bar to the IDE's compile window, and shows the progress of the c
 
 ### Release Compiler Unit Cache
 
-Clears the compiler's memory of units from other projects before each compile.  It helps with the rare case where the compiler goes on using out-of-date information about a unit.
+Clears the compiler's memory of units from other projects, and of the other platforms of the project you compile, before each compile.  It helps with the rare case where the compiler goes on using out-of-date information about a unit.
 
 **Where to find it:** `Tools > Options > Third Party > DDevExtensions > Build > Compilation`.  Off until you switch it on.  32-bit IDE only: in the 64-bit IDE it is greyed, with the hint "Not available on the 64-bit IDE".
 
@@ -1753,6 +1755,8 @@ When files you have open were changed by another program, shows one window for a
 2. Tick the files to reload.  Right-click for quick choices: select the unmodified files, the modified files, all or none, invert the selection, or **Show in Explorer**.
 3. To see what changed first, choose a file and click **Diff**, or double-click it.  This uses Beyond Compare if you have it, then the Beyond Compare Lite that comes with Delphi, then the compare tool of TortoiseSVN, TortoiseGit or TortoiseHg.  The button is there only when one of them is found.
 4. Click **Reload**, or **Cancel** to keep what is in the editor.
+
+If you have switched off Delphi's own option to ask before it reloads changed files, files without unsaved changes are reloaded without this window.  A changed project group is not listed, because Delphi cannot reload one: open it again yourself.
 
 **Take care:** reloading a file that has unsaved changes throws those changes away, so Delphi asks you first.
 
@@ -2435,12 +2439,22 @@ other Delphi, open the Options dialog and press **Save** again.
 ### Reporting a fault
 
 Report it at https://github.com/ijbranch/DDevExtensionsV4/issues ( you need a free GitHub account ).  Look first whether it is
-already there.  Say what you did, what happened and what you expected, whether it was the 32-bit or the 64-bit IDE, and the
-version from **Tools > DDevExtensions > About...**, all four numbers.  Add the text of any message.  Everybody can read a
-report: leave out passwords and code you may not show.
+already there.  Say what you did, what happened and what you expected, and add the text of any message.
 
-If the 64-bit Delphi shows an error as it closes, look at the end of `%APPDATA%\DDevExtensions\Win64Shutdown.log`.  New
-lines there name the step that failed; include them in your report.
+Then choose **Tools > DDevExtensions > Copy Diagnostic Report** and paste the text into your report.  It holds:
+
+- the versions of DDevExtensions, Delphi and Windows, and whether it is the 32-bit or the 64-bit IDE
+- the features you switched off by name, and the names of your other plug-ins
+- the start-up and fault messages DDevExtensions has given since Delphi started ( not its lines in the Messages window: copy
+  those yourself )
+- in the 64-bit IDE, what DDevExtensions noted when Delphi last closed with an error
+
+File paths, e-mail addresses, your user name and the computer's name are taken out as far as they can be recognised, and
+nothing is sent anywhere.  Everybody can read a report, so look through the text before you post it: a message can name a project or a unit.  Leave out passwords and code you may
+not show.
+
+If Delphi does not start, or DDevExtensions does not load, give the version from the file's properties in Windows Explorer
+( `%APPDATA%\DDevExtensions` ) and the Delphi version instead.
 
 ### Licence and source code
 

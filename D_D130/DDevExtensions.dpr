@@ -36,6 +36,8 @@ uses
   Main in '..\Source\Main.pas',
   MenuGroups in '..\Source\MenuGroups.pas',
   MenuIcons in '..\Source\MenuIcons.pas',
+  DiagnosticReport in '..\Source\DiagnosticReport.pas',
+  DiagnosticCommand in '..\Source\DiagnosticCommand.pas',
   UserGuide in '..\Source\UserGuide.pas',
   UserGuideTopics in '..\Source\UserGuideTopics.pas',
   GuideForms in '..\Source\GuideForms.pas',

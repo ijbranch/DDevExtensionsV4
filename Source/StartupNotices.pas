@@ -39,6 +39,8 @@ type
     FReleased: Boolean;
     /// <summary>True from <see cref="Drop"/> on: a new notice is only written to the debugger output.</summary>
     FDropped: Boolean;
+    /// <summary>The text of every notice added, oldest first.</summary>
+    FGiven: TArray<string>;
   public
     /// <summary>Starts keeping notices.</summary>
     /// <param name="AShow">Shows one notice.</param>
@@ -56,6 +58,8 @@ type
     /// <summary>The wizard is going: forgets the notices kept, and shows no later one: a box would hold up the
     /// IDE's close, and could stay open after the wizard has gone.</summary>
     procedure Drop;
+    /// <summary>The text of every notice added since the start, oldest first, for the diagnostic report.</summary>
+    property Given: TArray<string> read FGiven;
   end;
 
 /// <summary>The plug-in's notices, shown in a message box over the IDE.</summary>
@@ -106,6 +110,7 @@ end;
 procedure TStartupNotices.Add( const AText: string; AKind: TNoticeKind );
 begin
   OutputDebugString( PChar( 'DDevExtensions: ' + AText ) );
+  FGiven            := FGiven + [ AText ];
   if FDropped then
     Exit;
   if FReleased then

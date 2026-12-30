@@ -38,6 +38,24 @@ type
     procedure TestEmpty;
   end;
 
+  /// <summary>DUnitX test fixture exercising <c>ChooseReload</c>.</summary>
+  [ TestFixture ]
+  TTestChooseReload = class
+  public
+    /// <summary>Proves a file the IDE never reloads, a project group, is left alone whatever else holds, so the window does
+    /// not come back at every switch to the IDE; and that one held up only by dependents is still listed.</summary>
+    [ Test ]
+    procedure TestNeverReloadableIsIgnored;
+    /// <summary>Proves a file without unsaved changes is asked about only when the IDE's option says so and the IDE
+    /// allows a question.</summary>
+    [ Test ]
+    procedure TestUnmodifiedFollowsTheOption;
+    /// <summary>Proves unsaved changes are always asked about, also with the option off and with no question
+    /// wanted.</summary>
+    [ Test ]
+    procedure TestUnsavedChangesAreAlwaysAskedAbout;
+  end;
+
 implementation
 
 uses
@@ -46,6 +64,32 @@ uses
 const
   /// <summary>Text with an accented letter every Western ANSI code page has too.</summary>
   cText             = 'caf'#$00E9#13#10;
+
+{ TTestChooseReload }
+
+procedure TTestChooseReload.TestNeverReloadableIsIgnored;
+begin
+  for var bModified in [ False, True ] do
+    for var bNoPrompt in [ False, True ] do
+      for var bAsk in [ False, True ] do
+        Assert.AreEqual( rcIgnore, ChooseReload( False, False, bModified, bNoPrompt, bAsk ) );
+  Assert.AreEqual( rcAsk, ChooseReload( False, True, False, False, True ), 'held up by dependents' );
+end;
+
+procedure TTestChooseReload.TestUnmodifiedFollowsTheOption;
+begin
+  Assert.AreEqual( rcAsk, ChooseReload( True, False, False, False, True ), 'option on' );
+  Assert.AreEqual( rcReload, ChooseReload( True, False, False, False, False ), 'option off' );
+  Assert.AreEqual( rcReload, ChooseReload( True, False, False, True, True ), 'no question wanted' );
+end;
+
+procedure TTestChooseReload.TestUnsavedChangesAreAlwaysAskedAbout;
+begin
+  Assert.AreEqual( rcAsk, ChooseReload( True, False, True, False, False ), 'option off' );
+  Assert.AreEqual( rcAsk, ChooseReload( True, False, True, True, False ), 'no question wanted' );
+end;
+
+{ TTestEncodeLikeDisk }
 
 procedure TTestEncodeLikeDisk.CheckSame( const ADisk: TBytes; const AMessage: string );
 begin
@@ -70,5 +114,6 @@ end;
 
 initialization
   TDUnitX.RegisterTestFixture( TTestEncodeLikeDisk );
+  TDUnitX.RegisterTestFixture( TTestChooseReload );
 
 end.

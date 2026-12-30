@@ -6,6 +6,17 @@ The betas had higher numbers than the release 4.0.0, which holds everything in t
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [4.1.2] - 2026-12-30
+
+### Added
+- (2026-12-29) Tools > DDevExtensions > Copy Diagnostic Report puts the facts a problem report needs on the clipboard, without file paths, your user name or the computer's name.  Nothing is sent.
+
+### Fixed
+- (2026-12-30) Code Quality Analyser: creating a record that your project declares was reported as missing a try/finally.
+- (2026-12-30) Reload Changed Files kept coming back for a changed project group, and asked even with Delphi's option to ask switched off ( 32-bit IDE ).
+- (2026-12-30) Release Compiler Unit Cache also releases the other platforms of the project you compile ( 32-bit IDE ).
+- (2026-12-29) DDevExtensions did not load into a Delphi 13 older than 13.2: Windows said "Entry Point Not Found" and named `IDEEditorControlBridge`.
+
 ## [4.0.0] - 2026-12-27
 
 The first formal release of version 4, and the first with its source.  If you have a beta, install this over it: the number is lower,

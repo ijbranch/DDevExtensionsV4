@@ -23,7 +23,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestDelphiPreprocDUnitX.pas` | `DelphiPreproc` - conditional branch selection | 15 |
 | `TestDelphiDesignerParserDUnitX.pas` | `DelphiDesignerParser` - `ParseError` reporting, package clauses at end of input, absolute includes | 11 |
 | `TestDeadCodeCoreDUnitX.pas` | `DeadCodeCore` - Dead Code Detector analysis, include files found through the search path, declaration shapes | 48 |
-| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 35 |
+| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 37 |
 | `TestCodeStyleCoreDUnitX.pas` | `CodeStyleCore` - Code Style Checker: nesting, long methods, field and variable prefixes, unit scope names, parameter-list length, file order, rule conflicts | 48 |
 | `TestUnreachableCodeCoreDUnitX.pas` | `UnreachableCodeCore` - Unreachable Code Detector scan | 29 |
 | `TestUnusedUnitCoreDUnitX.pas` | `UnusedUnitCore` - Unused Unit Detector analysis, form words, the ignore list | 37 |
@@ -96,16 +96,17 @@ VCL and the IDE so they can be tested outside it.
 | `TestLabelMarginHelperDUnitX.pas` | `LabelMarginHelper` - label margins through the form streaming | 8 |
 | `TestPathListMovesDUnitX.pas` | `PathListMoves` - the selected rows of a list moved together | 14 |
 | `TestPathVariablesDUnitX.pas` | `PathCompactorEnvVars`, `IdeFolders` - the IDE's variables and folders, read and removed | 17 |
-| `TestReloadFilesCoreDUnitX.pas` | `ReloadFilesCore` - the Diff copy in the file's own encoding | 2 |
+| `TestReloadFilesCoreDUnitX.pas` | `ReloadFilesCore` - the Diff copy in the file's own encoding, and which changed files are asked about | 5 |
 | `TestSettingsDocumentDUnitX.pas` | `SettingsDocument` - property streaming, damaged and locked files, one save for many pages, two IDEs | 42 |
-| `TestStartupNoticesDUnitX.pas` | `StartupNotices` - messages kept until the IDE is up | 7 |
+| `TestDiagnosticReportDUnitX.pas` | `DiagnosticReport` - what the diagnostic report says, and that no path or private name is left in it | 34 |
+| `TestStartupNoticesDUnitX.pas` | `StartupNotices` - messages kept until the IDE is up, and all of them kept for the diagnostic report | 8 |
 | `TestFeatureLoadersDUnitX.pas` | `FeatureLoaders` - a feature that cannot start is named, the others start | 2 |
 | `TestKeyFaultGuardDUnitX.pas` | `KeyFaultGuard` - no exception leaves a shortcut's handler, shown once per feature | 5 |
 | `TestInstallStepsDUnitX.pas` | `InstallSteps` - the installer's file copy and registry removal | 16 |
 | `TestUseUnitCoreDUnitX.pas` | `UseUnitCore` - every move of a uses clause in both directions, refusals, wildcards | 37 |
 | `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 15 |
 | `TestVclAtomSweepDUnitX.pas` | `VclAtomSweepCore` - which global atoms no living program owns | 76 |
-| | **Total** | **2085 on Win64, 2095 on Win32 ( 2026-12-27 )** |
+| | **Total** | **2125 on Win64, 2135 on Win32 ( 2026-12-30 )** |
 
 Some of these units are not RTL-only cores (`FrmExcelExport`, `Hooking`, `ImportHooking`, `FileWatcher`):
 the fixtures test them in-process without the IDE.
@@ -271,7 +272,7 @@ One test per file below, plus a sweep that round-trips every `.dfm` in `TestData
 
 ## Test Results
 
-**✅ All 39 DFM-parser tests passing** (2085 tests across the whole suite on Win64: 2084 passing and 1 that ignores itself in a service, 2026-12-27):
+**✅ All 39 DFM-parser tests passing** (2125 tests across the whole suite on Win64: 2124 passing and 1 that ignores itself in a service, 2026-12-30):
 - Synthetic test cases covering all DFM features
 - Five sample forms the size of real ones
 

@@ -39,6 +39,10 @@ type
     /// <summary>True if the module owns a form/datamodule.</summary>
     /// <returns>True if the module has a form or data module.</returns>
     function HasForm: Boolean;
+    /// <summary>Adds the open modules that depend on this one, such as the forms that inherit from its form: while there
+    /// are any, the IDE does not reload it.</summary>
+    /// <param name="AModules">The list the TDocModule items are added to.</param>
+    procedure GetDependentModules( AModules: TList );
     /// <summary>Returns the IDE's internal "code IDocModule" interface implementation.</summary>
     /// <returns>The IDE object that implements the module's code IDocModule.</returns>
     function GetCodeIDocModule: TInterfacedObject;
@@ -79,7 +83,8 @@ type
     mReloadFile,
     mGetFileName,
     mHasForm,
-    mGetFormName
+    mGetFormName,
+    mGetDependentModules
     );
 
   TDocModuleVirtMethodRec = record
@@ -102,7 +107,8 @@ const
     ( Import: '@Docmodul@TDocModule@ReloadFile$qqrv' ),
     ( Import: '@Docmodul@TDocModule@GetFileName$qqrv' ),
     ( Import: '@Docmodul@TDocModule@HasForm$qqrv' ),
-    ( Import: '@Docmodul@TDocModule@GetFormName$qqrv' )
+    ( Import: '@Docmodul@TDocModule@GetFormName$qqrv' ),
+    ( Import: '@Docmodul@TDocModule@GetDependentModules$qqrp20System@Classes@TList' )
     );
 {$J-}
 
@@ -142,6 +148,11 @@ end;
 function TDocModule.HasForm: Boolean;
 begin
   Result            := DocModuleVirtMethods[ mHasForm ].CallBoolean( Self );
+end;
+
+procedure TDocModule.GetDependentModules( AModules: TList );
+begin
+  DocModuleVirtMethods[ mGetDependentModules ].Call1( Self, AModules );
 end;
 
 procedure TDocModule.ReloadFile;
@@ -275,6 +286,10 @@ end;
 function TDocModule.HasForm: Boolean;
 begin
   Result            := False;
+end;
+
+procedure TDocModule.GetDependentModules( AModules: TList );
+begin
 end;
 
 function TDocModule.GetCodeIDocModule: TInterfacedObject;

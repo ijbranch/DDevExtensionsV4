@@ -50,6 +50,10 @@ type
     /// <summary>Proves a missing way to show a notice is refused when it is made, not at the first notice.</summary>
     [ Test ]
     procedure NoShow_Raises;
+    /// <summary>Proves the diagnostic report gets every notice, in order: those shown, one added later and one that was
+    /// never shown because the wizard was going.</summary>
+    [ Test ]
+    procedure Given_HoldsEveryNotice;
   end;
 
 implementation
@@ -122,6 +126,16 @@ begin
     begin
       TStartupNotices.Create( nil ).Free;
     end, EArgumentNilException );
+end;
+
+procedure TTestStartupNotices.Given_HoldsEveryNotice;
+begin
+  FNotices.Add( 'one', nkWarning );
+  FNotices.Release;
+  FNotices.Add( 'two', nkError );
+  FNotices.Drop;
+  FNotices.Add( 'three', nkError );
+  Assert.AreEqual( 'one,two,three', string.Join( ',', FNotices.Given ) );
 end;
 
 initialization

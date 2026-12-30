@@ -91,10 +91,11 @@ type
     /// <param name="Source">UTF-8 source text to analyse.</param>
     /// <param name="FileName">Absolute path of the source file (used for report metadata).</param>
     /// <param name="Plugin">Configuration container that controls which checks run.</param>
+    /// <param name="ProjectTypes">The types the project's units declare; it stays the caller's.</param>
     /// <returns>Array of <see cref="TCodeQualityIssue"/> values; empty when no issues are found.</returns>
     /// <exception cref="EArgumentNilException"><paramref name="Plugin"/> is nil.</exception>
     class function AnalyzeUnit( const Source: UTF8String; const FileName: string;
-      Plugin: TCodeQualityAnalyzerPlugin ): TArray<TCodeQualityIssue>;
+      Plugin: TCodeQualityAnalyzerPlugin; ProjectTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
 
     /// <summary>Splits <see cref="MagicNumberWhitelist"/> into its individual values.</summary>
     /// <returns>The comma-separated values, each trimmed.</returns>
@@ -242,7 +243,7 @@ begin
 end;
 
 class function TCodeQualityAnalyzerPlugin.AnalyzeUnit( const Source: UTF8String;
-  const FileName: string; Plugin: TCodeQualityAnalyzerPlugin ): TArray<TCodeQualityIssue>;
+  const FileName: string; Plugin: TCodeQualityAnalyzerPlugin; ProjectTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
 begin
   if Plugin = nil then
     raise EArgumentNilException.Create( 'AnalyzeUnit needs the plug-in whose options it uses' );
@@ -260,7 +261,7 @@ begin
   Options.CheckEmptyExcept := Plugin.CheckEmptyExcept;
   Options.CheckCatchAllException := Plugin.CheckCatchAllException;
   Options.CheckMissingTryFinally := Plugin.CheckMissingTryFinally;
-  Result            := AnalyzeCodeQuality( Source, FileName, Options );
+  Result            := AnalyzeCodeQuality( Source, FileName, Options, ProjectTypes );
 end;
 
 end.

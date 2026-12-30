@@ -76,10 +76,10 @@
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_Locale>3081</VerInfo_Locale>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.0.0.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.0.0.1</VerInfo_Keys>
+        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.1.2.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.1.2.1</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
@@ -98,18 +98,18 @@
     <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.0.0.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.0.0.1</VerInfo_Keys>
+        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.1.2.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.1.2.1</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.0.0.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.0.0.1</VerInfo_Keys>
+        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.1.2.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.1.2.1</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <DCC_DebugInformation>0</DCC_DebugInformation>
@@ -120,18 +120,18 @@
     <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.0.0.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.0.0.1</VerInfo_Keys>
+        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.1.2.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.1.2.1</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.0.0.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.0.0.1</VerInfo_Keys>
+        <VerInfo_Keys>FileDescription=DFM noise measurement;FileVersion=4.1.2.1;ProgramID=com.gitlak.DfmNoiseMeasure;ProductName=DfmNoiseMeasure;ProductVersion=4.1.2.1</VerInfo_Keys>
     </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">

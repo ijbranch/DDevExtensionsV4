@@ -70,6 +70,19 @@ type
     [ Test ]
     procedure TestRecordCreationIsNotMissingTryFinally;
     /// <summary>
+    /// Proves creating a record the unit declares itself is not reported ( public issue 2 ): plain, packed, generic,
+    /// nested, and declared with <c>&gt;=</c> run together.  A class declared the same ways still is, and so is a name
+    /// that is a record and a class in one unit.
+    /// </summary>
+    [ Test ]
+    procedure TestOwnRecordCreationIsNotMissingTryFinally;
+    /// <summary>
+    /// Proves a record another unit of the project declares is not reported either, that a name which is a class in any
+    /// of those units, or another name for one, still is, and that the unit's own declaration counts before the project's.
+    /// </summary>
+    [ Test ]
+    procedure TestProjectRecordCreationIsNotMissingTryFinally;
+    /// <summary>
     /// Proves prose comments are not reported as commented-out code: "beginning" used to match
     /// <c>begin</c> and a DocInsight line's "function" the routine keyword, each scoring the
     /// default threshold alone.
@@ -553,6 +566,79 @@ begin
   Assert.AreEqual( 1, Run( 'var L := TShape.Create( TRect.Create( 0, 0, 1, 1 ) );' ), 'an object given a record' );
   Assert.AreEqual( 1, Run( 'var L := TList<TPoint>.Create;' ), 'a record as type argument' );
   Assert.AreEqual( 1, Run( 'var R := TRect.Create( 0, 0, 1, 1 ); var L := TList.Create;' ), 'an object after a record' );
+end;
+
+procedure TTestCodeQualityCore.TestOwnRecordCreationIsNotMissingTryFinally;
+
+  function Run( const ATypes, AStatement: string ): Integer;
+  begin
+    Result          := CountIssues( 'unit Sample;' + CRLF + 'interface' + CRLF + 'type' + CRLF + ATypes + CRLF +
+      'implementation' + CRLF + 'procedure Run;' + CRLF + 'begin' + CRLF + '  ' + AStatement + CRLF + 'end;' + CRLF + 'end.',
+      icMissingTryFinally );
+  end;
+
+const
+  CMembers          = ' X: Integer; constructor Create( A: Integer ); end;';
+begin
+  Assert.AreEqual( 0, Run( 'TMoney = record' + CMembers, 'var M := TMoney.Create( 1 );' ), 'record' );
+  Assert.AreEqual( 0, Run( 'TMoney = record' + CMembers, 'var M := Sample.TMONEY.Create( 1 );' ), 'unit-qualified, other case' );
+  Assert.AreEqual( 0, Run( 'TMoney = packed record' + CMembers, 'var M := TMoney.Create( 1 );' ), 'packed record' );
+  Assert.AreEqual( 0, Run( 'TBox<T: class; U: record> = record' + CMembers, 'var M := TBox<TFoo, Integer>.Create( 1 );' ), 'generic record' );
+  Assert.AreEqual( 0, Run( 'TBox<T: IComparable<string>> = record' + CMembers, 'var M := TBox<TFoo>.Create( 1 );' ), 'string in a constraint' );
+  Assert.AreEqual( 0, Run( 'TBox<T>= record' + CMembers, 'var M := TBox<TFoo>.Create( 1 );' ), '">=" run together' );
+  Assert.AreEqual( 0, Run( 'TOuter = class type TInner = record' + CMembers + ' end;', 'var M := TOuter.TInner.Create( 1 );' ), 'nested record' );
+  Assert.AreEqual( 1, Run( 'TMoney = record' + CMembers, 'var L := TList.Create; var M := TMoney.Create( 1 );' ), 'an object before a record' );
+  Assert.AreEqual( 0, Run( 'TMoney = record' + CMembers,
+    'var L := TList.Create; var M := TMoney.Create( 1 ); try finally L.Free; end;' ), 'the try is the object''s, not the record''s' );
+
+  Assert.AreEqual( 1, Run( 'TMoney = class' + CMembers, 'var M := TMoney.Create( 1 );' ), 'class' );
+  Assert.AreEqual( 1, Run( 'TSize = class' + CMembers, 'var M := TSize.Create( 1 );' ), 'the unit''s own class with an RTL record''s name' );
+  Assert.AreEqual( 1, Run( 'TBox<T: record> = class' + CMembers, 'var M := TBox<Integer>.Create( 1 );' ), 'class with a record constraint' );
+  Assert.AreEqual( 1, Run( 'TBox = record' + CMembers + ' TBox<T> = class' + CMembers, 'var M := TBox<Integer>.Create( 1 );' ), 'both' );
+  Assert.AreEqual( 0, Run( 'TMoney = record' + CMembers,
+    'if A < B then Exit; var M := TMoney.Create( 1 );' ), 'a comparison opens no type arguments' );
+end;
+
+procedure TTestCodeQualityCore.TestProjectRecordCreationIsNotMissingTryFinally;
+var
+  oTypes            : TDeclaredTypes;
+
+  function Run( const AOwnTypes: string ): Integer;
+  begin
+    Result          := 0;
+    for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF + AOwnTypes + CRLF +
+      'implementation' + CRLF + 'procedure Run;' + CRLF + 'begin' + CRLF + '  var M := TMoney.Create( 1 );' + CRLF +
+      'end;' + CRLF + 'end.' ), 'C:\p\Sample.pas', TCodeQualityOptions.Defaults, oTypes ) do
+      if Issue.Category = icMissingTryFinally then
+        Inc( Result );
+  end;
+
+begin
+  oTypes            := TDeclaredTypes.Create;
+  try
+    Assert.AreEqual( 1, Run( '' ), 'nothing known of it' );
+    oTypes.Add( 'unit A; interface type TMoney = record X: Integer; end; implementation end.' );
+    Assert.AreEqual( 0, Run( '' ), 'a record of another unit' );
+    Assert.AreEqual( 1, Run( 'type TMoney = class end;' ), 'the unit''s own class' );
+    oTypes.Add( 'unit B; interface type TMoney = class end; implementation end.' );
+    Assert.AreEqual( 1, Run( '' ), 'a class in a third unit' );
+    Assert.AreEqual( 0, Run( 'type TMoney = record end;' ), 'the unit''s own record' );
+    oTypes.Add( 'unit C; interface type TMoney = record X: Integer; end; implementation end.' );
+    Assert.AreEqual( 1, Run( '' ), 'a record read after the class' );
+
+    oTypes.Free;
+    oTypes          := TDeclaredTypes.Create;
+    oTypes.Add( 'unit A; interface type TMoney = record X: Integer; end; implementation end.' );
+    Assert.AreEqual( 1, Run( 'type TMoney = Lib.TListItem;' ), 'the unit''s own name for a class' );
+    Assert.AreEqual( 1, Run( 'type TMoney = TObjectList<TFoo>;' ), 'its own name for a generic class' );
+    Assert.AreEqual( 0, Run( 'type TMoney = type System.Types.TPoint;' ), 'its own name for a well-known record' );
+    oTypes.Add( 'unit B; interface type TMoney = A.TMoney; implementation end.' );
+    Assert.AreEqual( 0, Run( '' ), 'passed on under its own name' );
+    oTypes.Add( 'unit C; interface type TMoney = A.TMoney deprecated; implementation end.' );
+    Assert.AreEqual( 0, Run( '' ), 'the same with a hint directive' );
+  finally
+    oTypes.Free;
+  end;
 end;
 
 procedure TTestCodeQualityCore.TestTypesWithoutOwnEndKeepTheCreationCheck;

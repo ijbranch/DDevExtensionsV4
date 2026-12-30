@@ -87,7 +87,7 @@ procedure LogWin64UnloadStep( const StepName: string; E: Exception );
 
 /// <summary>
 /// Finds a group of the Tools > DDevExtensions submenu, making it when it is not there yet: the groups sit above the
-/// separator over Options, User Guide and About, always in <see cref="TMenuGroup"/>'s order whatever order the features load in.
+/// separator over Options, User Guide, Copy Diagnostic Report and About, always in <see cref="TMenuGroup"/>'s order whatever order the features load in.
 /// A feature adds its item to the group with <c>Add</c>, owned by the group, and takes it away with
 /// <see cref="DDevExtensionsMenuRemove"/>.
 /// </summary>
@@ -113,7 +113,7 @@ var
 implementation
 
 uses
-  System.Math, UserGuide, UserGuideTopics, GuideForms, DtmImages, DDevExtOptionsPages, RegisterPlugins,
+  System.Math, DiagnosticCommand, UserGuide, UserGuideTopics, GuideForms, DtmImages, DDevExtOptionsPages, RegisterPlugins,
   ToolsAPIHelpers, MenuIcons, PluginConfig, IDENotifiers, ModuleData, TeardownSteps, StartupNotices;
 
 var
@@ -121,6 +121,7 @@ var
   ExpertLoaderList  : TArray<TFeatureLoader>;
   MenuItemOptions   : TMenuItem;
   MenuItemUserGuide : TMenuItem;
+  MenuItemReport    : TMenuItem;
   MenuItemAbout     : TMenuItem;
 
 type
@@ -191,6 +192,11 @@ end;
 procedure UserGuideClick( Data: TObject; Sender: TObject );
 begin
   ShowUserGuide( cGuideStart );
+end;
+
+procedure DiagnosticReportClick( Data: TObject; Sender: TObject );
+begin
+  CopyDiagnosticReport( AppDataDirectory );
 end;
 
 type
@@ -353,7 +359,7 @@ begin
     MenuFreeWatcher := TMenuFreeWatcher.Create( nil );
   DDevExtensionsMenu.FreeNotification( MenuFreeWatcher );
 
-  // The groups go above this separator as their first items arrive ( MenuGroupList ); Options, User Guide and About stay last
+  // The groups go above this separator as their first items arrive ( MenuGroupList ); Options, User Guide, the report and About stay last
   SeparatorItem     := TMenuItem.Create( DDevExtensionsMenu );
   SeparatorItem.Caption := '-';
   DDevExtensionsMenu.Add( SeparatorItem );
@@ -368,6 +374,12 @@ begin
   MenuItemUserGuide.OnClick := MakeNotifyEvent( nil, @UserGuideClick );
   MenuItemUserGuide.Caption := 'User &Guide';
   DDevExtensionsMenu.Add( MenuItemUserGuide );
+
+  // R: Code Analysis has the C and Debugger the D
+  MenuItemReport    := TMenuItem.Create( DDevExtensionsMenu );
+  MenuItemReport.OnClick := MakeNotifyEvent( nil, @DiagnosticReportClick );
+  MenuItemReport.Caption := 'Copy Diagnostic &Report';
+  DDevExtensionsMenu.Add( MenuItemReport );
 
   MenuItemAbout     := TMenuItem.Create( DDevExtensionsMenu );
   MenuItemAbout.OnClick := MakeNotifyEvent( nil, @ShowAboutDialog );

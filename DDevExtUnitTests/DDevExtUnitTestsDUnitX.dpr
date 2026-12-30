@@ -249,6 +249,8 @@ uses
   StartParameterClasses in '..\Source\StartParameterManager\StartParameterClasses.pas',
   TestStartParameterClassesDUnitX in 'TestStartParameterClassesDUnitX.pas',
   MenuGroups in '..\Source\MenuGroups.pas',
+  DiagnosticReport in '..\Source\DiagnosticReport.pas',
+  TestDiagnosticReportDUnitX in 'TestDiagnosticReportDUnitX.pas',
   UserGuide in '..\Source\UserGuide.pas',
   UserGuideTopics in '..\Source\UserGuideTopics.pas',
   GuideForms in '..\Source\GuideForms.pas',

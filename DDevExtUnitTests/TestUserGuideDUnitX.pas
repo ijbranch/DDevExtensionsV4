@@ -295,8 +295,8 @@ begin
       for var oRow in TRegEx.Matches( GuidePart( '## All features at a glance', #10'## ' ), '^\| \[([^\]]+)\]\(', [ roMultiLine ] ) do
       begin
         var sFeature := oRow.Groups[ 1 ].Value;
-        // The guide itself is no feature that can be switched off
-        if sFeature = 'User Guide' then
+        // The guide and the diagnostic report are no features that can be switched off: both are for when something is wrong
+        if ( sFeature = 'User Guide' ) or ( sFeature = 'Copy Diagnostic Report' ) then
           Continue;
         Inc( nFeatures );
         Assert.Contains( sTable, #10'| ' + sFeature + ' | `', 'no row for ' + sFeature );

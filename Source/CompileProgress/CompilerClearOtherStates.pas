@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Hooks the Delphi IDE compiler so that the cached compilation state ( CompState ) of
-/// projects other than the one being compiled is released. This frees memory held by the
+/// projects other than the one being compiled, and of its own other platforms, is released. This frees memory held by the
 /// compiler DLLs ( dcc32, dcc64, etc. ) for each supported platform and helps avoid
 /// out-of-memory situations when a project group contains many projects.
 /// </summary>
@@ -169,10 +169,14 @@ begin
             if GroupProject.ProjectType <> sPackage then
             begin
               OtherProject := DelphiInterfaceToObject( GroupProject );
-              if ( OtherProject <> CompileProject ) and InheritsFromClassName( OtherProject, 'TCustomCodeIProject' ) then
+              // Of the project being compiled only the platforms it is not compiled for now ( upstream PR 31 ): one built for
+              // Win32 and then for Win64 kept both in memory.  With no platform given, all of it stays.
+              if ( ( OtherProject <> CompileProject ) or ( BuildInfo.Platform <> '' ) ) and
+                InheritsFromClassName( OtherProject, 'TCustomCodeIProject' ) then
               begin
                 for PlatformName in GroupProject.SupportedPlatforms do
-                  ClearCompStatePlatform( TCustomCodeIProject_GetCompState( OtherProject, PlatformName ), PlatformName );
+                  if ( OtherProject <> CompileProject ) or not SameText( PlatformName, BuildInfo.Platform ) then
+                    ClearCompStatePlatform( TCustomCodeIProject_GetCompState( OtherProject, PlatformName ), PlatformName );
               end;
             end;
           end;

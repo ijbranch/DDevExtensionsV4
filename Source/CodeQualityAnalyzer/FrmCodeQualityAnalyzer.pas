@@ -276,6 +276,32 @@ var
   AllResults        : TList<TCodeQualityIssue>;
   ProjectName       : string;
   Unread            : TArray<string>;
+  ProjectTypes      : TDeclaredTypes;
+  Identity          : IInterface;
+
+  /// <summary>Shows how far the scan is, lets the window answer, and ends the scan when it has to.</summary>
+  /// <param name="AProgress">The progress text.</param>
+  /// <returns>False on Cancel Scan, when the IDE is closing ( the pump swallowed its WM_QUIT ), and when the scanned
+  /// project was closed or another made active; the window then says so.</returns>
+  function GoOn( const AProgress: string ): Boolean;
+  begin
+    Result          := not ( FCancelRequested or Application.Terminated or ( not IsActiveProject( Identity ) ) );
+    if Result then
+    begin
+      lblProgress.Caption := AProgress;
+      Application.ProcessMessages;
+    end
+    else
+    begin
+      FProjectName  := '';
+      PopulateList( nil );
+      lblProgress.Visible := False;
+      lblSummary.Caption := 'Scan cancelled.';
+      lblSummary.Hint := '';
+      lblSummary.Visible := True;
+    end;
+  end;
+
 begin
   Project           := GetActiveProject;
   if Project = nil then
@@ -291,11 +317,13 @@ begin
 
   { The file list and the project's identity are taken now, before the first message pump: the
     project can change or close while the scan runs. }
-  var Identity      := ProjectIdentity( Project );
+  Identity          := ProjectIdentity( Project );
   var Files         := GetProjectCodeFiles( Project, [ '.pas', '.pp' ] );
 
+  ProjectTypes      := nil;
   AllResults        := TList<TCodeQualityIssue>.Create;
   try
+    ProjectTypes    := TDeclaredTypes.Create;
     Screen.Cursor   := crHourGlass;
     btnScan.Visible := False;
     btnCancelScan.Visible := True;
@@ -308,24 +336,22 @@ begin
       lblSummary.Visible := False;
       Application.ProcessMessages;
 
+      // First the types of every unit: a unit can create a record that a later one declares.  A file that cannot be read
+      // is named by the second pass.
+      if CodeQualityAnalyzerPlugin.CheckMissingTryFinally then
+        for var sFile in Files do
+        begin
+          if not GoOn( 'Reading types: ' + ExtractFileName( sFile ) ) then
+            Exit;
+          if TryReadSource( sFile, Source ) then
+            ProjectTypes.Add( Source );
+        end;
+
       Unread        := nil;
       for var sFile in Files do
       begin
-        // Stop on Cancel Scan, when the IDE is closing ( the pump swallowed its WM_QUIT ), and when
-        // the scanned project was closed or another made active.
-        if FCancelRequested or Application.Terminated or ( not IsActiveProject( Identity ) ) then
-        begin
-          FProjectName := '';
-          PopulateList( nil );
-          lblProgress.Visible := False;
-          lblSummary.Caption := 'Scan cancelled.';
-          lblSummary.Hint := '';
-          lblSummary.Visible := True;
+        if not GoOn( 'Scanning: ' + ExtractFileName( sFile ) ) then
           Exit;
-        end;
-
-        lblProgress.Caption := 'Scanning: ' + ExtractFileName( sFile );
-        Application.ProcessMessages;
 
         // The editor buffer of an open unit, otherwise the file on disk ( decoded as the IDE decodes it ); a scan never
         // opens a module.  An empty unit was read: it has nothing to report.
@@ -335,7 +361,7 @@ begin
         begin
           FLines.Remember( sFile, Source );
           UnitResults := TCodeQualityAnalyzerPlugin.AnalyzeUnit( Source, sFile,
-            CodeQualityAnalyzerPlugin );
+            CodeQualityAnalyzerPlugin, ProjectTypes );
           for J := 0 to Length( UnitResults ) - 1 do
             AllResults.Add( UnitResults[ J ] );
         end;
@@ -355,6 +381,7 @@ begin
     end;
   finally
     AllResults.Free;
+    ProjectTypes.Free;
     // CloseInstance arrived during the scan: the form is no longer the singleton and must go.
     if FormCodeQualityAnalyzerInstance <> Self then
       Release;

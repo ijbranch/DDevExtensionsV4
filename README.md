@@ -26,7 +26,7 @@ This version has been extensively re-worked.  Version 4 supports Delphi 13 and l
 
 > **Note (2026-12-13):** V4 is Delphi 13 and later, Win32 and Win64 only.  4.0.0.0 removed the Delphi 10.2 project, and the `D_D103` to `D_D120` projects were deleted the same day.  The installer rows for Delphi 10.3 to 12 and the code compiled only for them were removed as well.  They are not supported.
 
-- Delphi 13 Florence, 32-bit and 64-bit IDE.  Built and tested with Delphi 13.2; 13.0 has not been tried.
+- Delphi 13 Florence, 32-bit and 64-bit IDE.  Built and tested with Delphi 13.2.  Since 4.0.1 it is made to load into older Delphi 13 versions too, but has not been tried there.
 
 For older Delphi versions, use V3 ( 3.28.47, the last release that has the 10.3 to 12 projects ), the original repository or the DelphiPraxis fork.
 
@@ -91,6 +91,12 @@ The product version lives in `Source/version.inc` and in every configuration of 
 ## Version History
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
+
+Version 4.1.2 stops the Code Quality Analyser reporting records as objects without a clean-up, and mends Reload Changed Files and Release Compiler Unit Cache.
+
+Version 4.1.1 adds Tools > DDevExtensions > Copy Diagnostic Report: the facts a problem report needs, on the clipboard.
+
+Version 4.0.1 fixes that DDevExtensions did not load into a Delphi 13 older than 13.2 ( "Entry Point Not Found" ).
 
 Version 4.0.0 ( 2026-12-27 ) is the first formal release of version 4, and the first with its source.  It holds everything below.
 
@@ -539,6 +545,8 @@ DDevExtensions/
 │   ├── MenuGroups.pas         # The groups of the DDevExtensions submenu, and the guard for an item in an IDE menu (tested)
 │   ├── MenuIcons.pas/.rc/.res  # The icons of our items in the Tools menu, drawn by Tools/MenuIcons (tested)
 │   ├── StartupNotices.pas     # Keeps start-up messages until the IDE is up (tested)
+│   ├── DiagnosticReport.pas   # The text of the diagnostic report, without paths and names (tested)
+│   ├── DiagnosticCommand.pas  # Copy Diagnostic Report: collects the facts from the running IDE
 │   ├── FeatureLoaders.pas     # Starts the features; names those that cannot start (tested)
 │   ├── ActivateProject/       # Activate Project, Switch Project and the Projects page
 │   │   ├── ActivateProject.pas           # The feature: menu, key binding, commands
@@ -627,7 +635,7 @@ DDevExtensions/
 │   │   ├── CodeInsightHandling.pas
 │   │   ├── DocModuleHandler.pas
 │   │   ├── FocusEditor.pas
-│   │   ├── ReloadFilesCore.pas        # RTL-only: the Diff copy in the file's own encoding (tested)
+│   │   ├── ReloadFilesCore.pas        # RTL-only: which changed files are asked about, the Diff copy in the file's own encoding (tested)
 │   │   └── FrmReloadFiles.pas/.dfm
 │   │
 │   ├── SettingsTransfer/      # Export Options: every DDevExtensions option to one file and back
@@ -896,7 +904,7 @@ DDevExtensions/
 ├── DDevExtUnitTests/              # The DUnitX test suite, with its own README.md
 │
 └── Tools/                         # Additional tools
-    ├── CheckIdeImports/           # Check-IdeImports.py, run by hand after every RAD Studio update: does each Bin DLL's IDE package import still exist?
+    ├── CheckIdeImports/           # Check-IdeImports.py, run by hand after every RAD Studio update: does each Bin DLL's IDE package import still exist?  Set-OlderIdeImports.ps1, run by every build: lets the DLLs load into an older Delphi 13
     ├── DfmNoiseMeasure/           # Console tool, run by hand: measures the IDE noise in saved .dfm files and checks the links between modules (Check-DfmLinks.ps1; Help.md)
     ├── LinkMapFile/
     └── MenuIcons/                 # make_icons.py: draws the Tools menu icons and compiles Source/MenuIcons.res
@@ -966,6 +974,7 @@ Tools
         ├── ─────────────
         ├── Options...
         ├── User Guide
+        ├── Copy Diagnostic Report  ( new in 4.1.1 )
         └── About...
   ├── IDE Path Sorter...       (new in 3.9.0 - moved from DDevExtensions submenu)
   ├── Sort Projects in Group...  (directly below IDE Path Sorter)

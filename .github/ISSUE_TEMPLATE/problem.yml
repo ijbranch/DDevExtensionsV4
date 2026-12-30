@@ -6,6 +6,11 @@ body:
       value: |
         Please look first whether the problem is already listed, and at "When something goes wrong" in the user guide
         ( Tools > DDevExtensions > User Guide ).  Everybody can read this: leave out passwords and code you may not show.
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: From 4.1.1 on, choose Tools > DDevExtensions > Copy Diagnostic Report and paste it here.  File paths and your name are taken out; please look through it before you post.
   - type: input
     id: version
     attributes:

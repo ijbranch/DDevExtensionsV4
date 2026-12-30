@@ -68,12 +68,12 @@
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_DLL>true</VerInfo_DLL>
         <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
-        <VerInfo_Release>0</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Release>2</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
         <Manifest_File>None</Manifest_File>
         <DllSuffix>D130</DllSuffix>
         <DCC_StringChecks>off</DCC_StringChecks>
@@ -97,22 +97,24 @@ $(PreBuildEvent)]]></PreBuildEvent>
         <Debugger_HostApplication>$(BDS)\Bin\bds.exe</Debugger_HostApplication>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
         <AppDPIAwarenessMode>none</AppDPIAwarenessMode>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win64)'!=''">
         <PreBuildEvent><![CDATA[copy /Y "$(MSBuildProjectDirectory)\..\CompileInterceptor\Bin\CompileInterceptorWx64.dll" "$(MSBuildProjectDirectory)\..\bin"
 $(PreBuildEvent)]]></PreBuildEvent>
+        <PostBuildEvent><![CDATA[powershell -NoProfile -ExecutionPolicy Bypass -File "$(MSBuildProjectDirectory)\..\Tools\CheckIdeImports\Set-OlderIdeImports.ps1" -Dll "$(MSBuildProjectDirectory)\..\bin\DDevExtensionsD130x64.dll"]]></PostBuildEvent>
+        <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
         <DCC_Namespace>Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
         <DCC_DependencyCheckOutputName>..\bin\DDevExtensionsD130x64.dll</DCC_DependencyCheckOutputName>
         <Debugger_HostApplication>C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\bds.exe</Debugger_HostApplication>
         <Debugger_RunParams>-rBDSPlain -pDelphi</Debugger_RunParams>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <Version>7.0</Version>
@@ -125,18 +127,18 @@ $(PreBuildEvent)]]></PreBuildEvent>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
         <VerInfo_Build>1</VerInfo_Build>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_Release>2</VerInfo_Release>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <VerInfo_Build>1</VerInfo_Build>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <DCC_DcuOutput>lib\$(Platform)\debug</DCC_DcuOutput>
@@ -155,20 +157,20 @@ $(PreBuildEvent)]]></PreBuildEvent>
         <DCC_GenerateStackFrames>True</DCC_GenerateStackFrames>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <VerInfo_Build>1</VerInfo_Build>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
         <VerInfo_Build>1</VerInfo_Build>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
-        <VerInfo_MinorVer>0</VerInfo_MinorVer>
-        <VerInfo_Release>0</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.0.0.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.0.0.1;Comments=</VerInfo_Keys>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
+        <VerInfo_Release>2</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions;FileVersion=4.1.2.1;InternalName=DDevExtensions;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=;ProductName=DDevExtensions;ProductVersion=4.1.2.1;Comments=</VerInfo_Keys>
     </PropertyGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>
@@ -231,6 +233,8 @@ $(PreBuildEvent)]]></PreBuildEvent>
         <DCCReference Include="..\Source\Main.pas"/>
         <DCCReference Include="..\Source\MenuGroups.pas"/>
         <DCCReference Include="..\Source\MenuIcons.pas"/>
+        <DCCReference Include="..\Source\DiagnosticReport.pas"/>
+        <DCCReference Include="..\Source\DiagnosticCommand.pas"/>
         <DCCReference Include="..\Source\UserGuide.pas"/>
         <DCCReference Include="..\Source\UserGuideTopics.pas"/>
         <DCCReference Include="..\Source\GuideForms.pas"/>
@@ -654,7 +658,7 @@ $(PreBuildEvent)]]></PreBuildEvent>
         <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
         <PreLinkEvent/>
         <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
-        <PostBuildEvent/>
+        <PostBuildEvent>powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\Tools\CheckIdeImports\Set-OlderIdeImports.ps1&quot; -Dll &quot;$(MSBuildProjectDirectory)\..\bin\DDevExtensionsD130.dll&quot;</PostBuildEvent>
         <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Debug' And '$(Platform)'=='Win32'">
@@ -662,7 +666,7 @@ $(PreBuildEvent)]]></PreBuildEvent>
         <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>
         <PreLinkEvent/>
         <PreLinkEventIgnoreExitCode>False</PreLinkEventIgnoreExitCode>
-        <PostBuildEvent/>
+        <PostBuildEvent>powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\Tools\CheckIdeImports\Set-OlderIdeImports.ps1&quot; -Dll &quot;$(MSBuildProjectDirectory)\..\bin\DDevExtensionsD130.dll&quot;</PostBuildEvent>
         <PostBuildEventIgnoreExitCode>False</PostBuildEventIgnoreExitCode>
     </PropertyGroup>
 </Project>
