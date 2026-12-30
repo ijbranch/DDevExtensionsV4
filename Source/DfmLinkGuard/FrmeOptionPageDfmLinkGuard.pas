@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDfmLinkGuard;
-
 /// <summary>Options page of the DFM Link Guard: one switch and what the guard does.</summary>
+unit FrmeOptionPageDfmLinkGuard;
 
 {$I ..\DelphiExtension.inc}
 

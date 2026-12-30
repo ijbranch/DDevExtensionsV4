@@ -10,12 +10,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CleanupDebuggeeAtoms;
-
 /// <summary>
 /// Runs the atom sweep ( <see cref="VclAtomSweep"/> ) while the IDE is open: soon after it starts, every few minutes, and
 /// moments after a debugged program ends, because Program Reset kills it before its VCL can delete its global atoms.
 /// </summary>
+unit CleanupDebuggeeAtoms;
 
 interface
 

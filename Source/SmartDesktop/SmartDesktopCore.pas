@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SmartDesktopCore;
-
 /// <summary>
 /// The rules of Smart Desktop, free of <c>ToolsAPI</c> so they are tested outside the IDE: which monitor-count row
 /// serves a start-up, the desktops chosen for each row and kind and how they are stored, which of the IDE's
 /// <c>Session</c> values a start-up writes, the desktops saved in a folder, and the value-scoped write itself.
 /// </summary>
+unit SmartDesktopCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -81,12 +80,12 @@ type
     /// <c>Monitors2.Debug=Two Screens Debug</c>.  A row and kind not listed, or listed empty, is Delphi's own; a name
     /// with spaces round it is trimmed; a line naming no row and kind is ignored.</summary>
     /// <param name="AStrings">The stored lines.</param>
-    /// <exception cref="EArgumentNilException">AStrings is nil.</exception>
+    /// <exception cref="System.SysUtils.EArgumentNilException">AStrings is nil.</exception>
     procedure LoadChoices( const AStrings: TStrings );
     /// <summary>Writes the choices in their stored form: one <c>Name=Value</c> line per chosen desktop, in row and kind
     /// order; the list is cleared first.</summary>
     /// <param name="AStrings">The list to fill.</param>
-    /// <exception cref="EArgumentNilException">AStrings is nil.</exception>
+    /// <exception cref="System.SysUtils.EArgumentNilException">AStrings is nil.</exception>
     procedure SaveChoices( const AStrings: TStrings );
     /// <summary>The Session values to write for this start-up: each chosen desktop of the row for
     /// <paramref name="AMonitorCount"/> whose file exists, under the value name Delphi 13 reads for its kind; then, as
@@ -97,12 +96,12 @@ type
     /// regard to case, and written as the file names it.</param>
     /// <returns>The values in the order Startup, Editing, Debug, then <c>DesktopName</c>; empty when switched off or
     /// nothing applies.</returns>
-    /// <exception cref="EArgumentOutOfRangeException">AMonitorCount is below 1.</exception>
+    /// <exception cref="System.SysUtils.EArgumentOutOfRangeException">AMonitorCount is below 1.</exception>
     function SessionWrites( const AMonitorCount: Integer; const AAvailable: TArray<string> ): TArray<TSessionWrite>;
     /// <summary>The row that serves a monitor count.</summary>
     /// <param name="AMonitorCount">The number of monitors.</param>
     /// <returns>The count itself up to <see cref="cMaxMonitorRow"/>, which serves every larger count.</returns>
-    /// <exception cref="EArgumentOutOfRangeException">AMonitorCount is below 1: Windows always reports one at least,
+    /// <exception cref="System.SysUtils.EArgumentOutOfRangeException">AMonitorCount is below 1: Windows always reports one at least,
     /// and the caller takes a 0 from a headless session as one.</exception>
     class function RowFor( const AMonitorCount: Integer ): TMonitorRow; static;
     /// <summary>The stored name of a row and kind, as in <c>Monitors2.Debug</c>.</summary>
@@ -113,7 +112,7 @@ type
     /// <summary>The desktops saved in a folder: the names of its <c>*.dst</c> files, without the extension.</summary>
     /// <param name="AFolder">The IDE's application-data folder.</param>
     /// <returns>The names, sorted without regard to case; empty when the folder does not exist.</returns>
-    /// <exception cref="EInOutError">The folder exists but cannot be listed.</exception>
+    /// <exception cref="System.SysUtils.EInOutError">The folder exists but cannot be listed.</exception>
     class function DesktopsIn( const AFolder: string ): TArray<string>; static;
     /// <summary>Switch the desktops at start-up.  Off, nothing is written.</summary>
     property Enabled: Boolean read FEnabled write FEnabled;

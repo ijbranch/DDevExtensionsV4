@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmDependencyViewer;
-
 /// <summary>
 /// Non-modal main form of the Dependency Viewer plugin. Hosts the dependency tree,
 /// circular-reference list, impact-analysis summary, layer-violation list and the
 /// Graphviz export action.
 /// </summary>
+unit FrmDependencyViewer;
 
 {$I ..\DelphiExtension.inc}
 

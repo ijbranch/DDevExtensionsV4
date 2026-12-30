@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UnreachableCodeDetector;
-
 /// <summary>
 /// Implements the Unreachable Code Detector DDevExtensions plugin: scans implementation
 /// sections looking for code that follows an unconditional control-flow terminator
@@ -17,6 +15,7 @@ unit UnreachableCodeDetector;
 /// Honours $IFDEF/$IFNDEF/$IF blocks and skips terminators that are conditional (e.g.
 /// "if X then Exit;"), assignments to variables named like keywords, and case labels.
 /// </remarks>
+unit UnreachableCodeDetector;
 
 {$I ..\DelphiExtension.inc}
 

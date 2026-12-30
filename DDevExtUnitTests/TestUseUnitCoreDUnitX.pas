@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestUseUnitCoreDUnitX;
-
 /// <summary>Tests UseUnitCore: the uses-clause edits of Find/Use Unit, and its filter.</summary>
+unit TestUseUnitCoreDUnitX;
 
 interface
 

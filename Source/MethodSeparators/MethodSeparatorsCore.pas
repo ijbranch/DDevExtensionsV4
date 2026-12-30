@@ -13,8 +13,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit MethodSeparatorsCore;
-
 /// <summary>
 /// IDE-free analysis behind the Method Separators feature.  Tokenises a Pascal
 /// source with <c>DelphiLexer</c> and returns the lines that start a top-level
@@ -29,6 +27,7 @@ unit MethodSeparatorsCore;
 /// attribute lines attached directly above it, so a DocInsight block stays
 /// with the routine it documents.
 /// </remarks>
+unit MethodSeparatorsCore;
 
 interface
 

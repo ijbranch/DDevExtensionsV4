@@ -1,12 +1,11 @@
-﻿unit FrmReloadFiles;
-
-/// <summary>
+﻿/// <summary>
 /// Replaces Delphi's built-in per-file CheckFileDates dialog with a single multi-file dialog
 /// that lists every externally modified module, lets the user pick which to reload, exposes a
 /// "Diff" button for any installed diff tool (Beyond Compare, TortoiseSVN/Git/Hg) and supports
 /// "Show in Explorer". The dialog also handles re-entrance: if more files change while the
 /// dialog is already shown, the new modules are appended to the existing list.
 /// </summary>
+unit FrmReloadFiles;
 
 {
   Replaces Delphi's CheckFileDates() function by a version that collects the changed files and

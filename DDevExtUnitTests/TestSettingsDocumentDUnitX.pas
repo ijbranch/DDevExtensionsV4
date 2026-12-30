@@ -1,9 +1,16 @@
-﻿unit TestSettingsDocumentDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>SettingsDocument</c>: the shared settings file on real files in a temporary folder, and the
 /// streaming of a feature's published properties, through the XML backend the plug-in uses.
 /// </summary>
+unit TestSettingsDocumentDUnitX;
 
 interface
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PathCompactor;
-
 /// <summary>
 /// Implements the IDE Path Compactor plugin: owns the Tools-menu item, the
 /// persisted settings, and the macro table that <c>PathCompactorCore</c> needs
@@ -20,6 +18,7 @@ unit PathCompactor;
 /// <c>TLibraryPathBackupManager</c> provides the entire backup and rollback
 /// story. This unit adds only what the compactor needs on top.
 /// </remarks>
+unit PathCompactor;
 
 {$I ..\DelphiExtension.inc}
 

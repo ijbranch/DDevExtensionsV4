@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmDfmPasConsistency;
-
 /// <summary>
 /// Singleton results form for the DFM/PAS Consistency plugin. Initiates project-wide scans,
 /// presents inconsistencies in a sortable, filterable list view, and supports navigation,
 /// clipboard copy, and CSV export.
 /// </summary>
+unit FrmDfmPasConsistency;
 
 {$I ..\DelphiExtension.inc}
 

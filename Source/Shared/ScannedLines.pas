@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ScannedLines;
-
 /// <summary>
 /// Remembers the lines of the units a scan read, so that a result can still be opened at the right line after the
 /// unit was edited: its results are worked through one by one, and each fix moves the lines below it.
 /// </summary>
+unit ScannedLines;
 
 {$I ..\DelphiExtension.inc}
 

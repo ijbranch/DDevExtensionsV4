@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit AppConsts;
-
 /// <summary>
 /// Centralised string constants and localisation helpers for DDevExtensions.
 /// Holds the plug-in version/copyright literals and the per-language captions
@@ -19,6 +17,7 @@ unit AppConsts;
 /// accessor function (e.g. <c>sMenuItemSetVersionInfo</c>) that picks
 /// the localised variant at run-time.
 /// </remarks>
+unit AppConsts;
 
 interface
 
@@ -47,11 +46,11 @@ const
 /// <summary>The version as shown to the user: major.feature.fix.build from the running file's own version resource, then
 /// the release stage when it has one ( <c>4.0.1.7 Beta</c> ).</summary>
 /// <returns>The version text.</returns>
-/// <exception cref="EInvalidVersionResource">The running file has no version resource, or it cannot be read.</exception>
+/// <exception cref="UnitVersionInfo.EInvalidVersionResource">The running file has no version resource, or it cannot be read.</exception>
 function sPluginVersion: string;
 /// <summary>The plug-in's name and version, as the splash screen and the About boxes show them.</summary>
 /// <returns><c>DDevExtensions</c> and <see cref="sPluginVersion"/>.</returns>
-/// <exception cref="EInvalidVersionResource">The running file has no version resource, or it cannot be read.</exception>
+/// <exception cref="UnitVersionInfo.EInvalidVersionResource">The running file has no version resource, or it cannot be read.</exception>
 function sPluginName: string;
 
 resourcestring

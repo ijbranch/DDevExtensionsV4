@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UnusedUnitCore;
-
 /// <summary>
 /// Pure analysis core of the Unused Unit Detector: decides which entries of a unit's uses clauses
 /// nothing in the unit (or its form) refers to.
@@ -28,6 +26,7 @@ unit UnusedUnitCore;
 /// directive or in the unit's form; and neither names the used unit's own form or data module.
 /// </para>
 /// </remarks>
+unit UnusedUnitCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -126,7 +125,7 @@ type
     /// followed.  A sorted, case-insensitive list; units are added.</param>
     /// <returns>True when the unit's entry may be what links that code in.</returns>
     /// <remarks>A unit the resolver cannot find is no reason, because nearly every unit lists some, except those of
-    /// <see cref="IsStartUpLibraryUnit"/>.</remarks>
+    /// <c>IsStartUpLibraryUnit</c>.</remarks>
     function BringsInStartUpCode( const UnitName: string; Seen: TStringList ): Boolean;
     /// <summary>True when an entry of a unit may be there for the start-up code the used unit brings in: code that the unit's
     /// other entries link anyway does not count.</summary>
@@ -323,7 +322,7 @@ end;
 /// <summary>Returns the next token of a declaration that is not a comment or directive.</summary>
 /// <param name="Lexer">The lexer.</param>
 /// <param name="Token">Receives the token; nil at the end of the interface.</param>
-/// <param name="SawKeep">Set to True when a directive that makes the unit necessary is passed over (see <see cref="IsKeepDirective"/>),
+/// <param name="SawKeep">Set to True when a directive that makes the unit necessary is passed over (see <c>IsKeepDirective</c>),
 /// and when the interface or the text ends in the middle of the declaration: what it declares is then not known.</param>
 /// <returns>True when a token was read; False at the end of the interface, where <c>implementation</c> is left for the caller.</returns>
 function NextCode( Lexer: TDelphiLexer; out Token: TToken; var SawKeep: Boolean ): Boolean;

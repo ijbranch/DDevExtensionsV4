@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ParallelBuildRunner;
-
 /// <summary>
 /// Runs a build plan: a co-ordinator thread starts one worker per project, as many at a time as the
 /// schedule allows, and each worker runs MSBuild ( and EurekaLog's <c>ecc32</c> where it applies ) as a
@@ -20,6 +18,7 @@ unit ParallelBuildRunner;
 /// unit-tested.  Every callback is made on the co-ordinator's thread; a caller that touches the UI
 /// marshals it to the main thread itself.
 /// </remarks>
+unit ParallelBuildRunner;
 
 interface
 

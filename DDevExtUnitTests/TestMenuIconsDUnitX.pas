@@ -1,9 +1,16 @@
-﻿unit TestMenuIconsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>MenuIcons</c>: every icon of the Tools menu items is in the resources, in every size, and is a
 /// picture with a transparent background.
 /// </summary>
+unit TestMenuIconsDUnitX;
 
 interface
 

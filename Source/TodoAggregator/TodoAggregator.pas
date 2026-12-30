@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TodoAggregator;
-
 /// <summary>
 /// Plugin that scans the current project's Pascal sources for TODO/FIXME-style comments
 /// and presents them in a sortable, filterable list. Provides a configurable comma-
 /// separated pattern list, optional priority parsing such as TODO(high), and integrates
 /// into the IDE through a DDevExtensions submenu entry.
 /// </summary>
+unit TodoAggregator;
 
 {$I ..\DelphiExtension.inc}
 

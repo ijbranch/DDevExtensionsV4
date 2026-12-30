@@ -5,13 +5,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SimpleXmlImport;
-
 /// <summary>
 /// Indirection layer that lets callers swap the LoadXmlDocument / NewXmlDocument factory
 /// functions at run time. By default the variables point to SimpleXmlDoc but applications can
 /// reassign them to load XML through an alternative implementation (such as a separate DLL).
 /// </summary>
+unit SimpleXmlImport;
 
 interface
 

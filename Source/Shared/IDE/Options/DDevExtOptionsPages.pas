@@ -9,13 +9,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DDevExtOptionsPages;
-
 /// <summary>
 /// Puts every DDevExtensions options page under Tools > Options > Third Party > DDevExtensions in the IDE's own
 /// Options dialog ( <c>INTAAddInOptions</c> ), in place of the plug-in's own dialog.  A feature hands over its page
 /// as before, through a <c>TOptionPagesEvent</c>; the page's frame is unchanged.
 /// </summary>
+unit DDevExtOptionsPages;
 
 interface
 
@@ -34,7 +33,7 @@ type
 /// <exception cref="EArgumentNilException">AOptionPages is not assigned.</exception>
 /// <exception cref="EArgumentException">The page's frame class is not a frame implementing
 /// <c>ITreePageComponent</c>.</exception>
-/// <exception cref="EInvalidOperation">The event's page is already added: removing it once would leave a second
+/// <exception cref="System.Classes.EInvalidOperation">The event's page is already added: removing it once would leave a second
 /// copy in the IDE.</exception>
 /// <remarks>The page goes into its group's node ( <see cref="OptionsPageGroups.OptionsPagePath"/> ); a page the
 /// group table does not name raises <c>EArgumentException</c> and is not added.</remarks>
@@ -54,7 +53,7 @@ procedure UnregisterAllOptionPages;
 /// <summary>Opens the IDE's Options dialog at the DDevExtensions page last opened, kept in the settings file across
 /// restarts ( Delphi 13 forgets its own place at a restart ), or at the first page by name ( group, then page ) when that page
 /// is not added now ( <see cref="OptionsPageGroups.OptionsPageToOpen"/> ).</summary>
-/// <exception cref="EInvalidOperation">No DDevExtensions page has been added.</exception>
+/// <exception cref="System.Classes.EInvalidOperation">No DDevExtensions page has been added.</exception>
 procedure ShowOptionPages;
 
 /// <summary>Opens the IDE's Options dialog at one DDevExtensions page, in its group.</summary>
@@ -173,7 +172,7 @@ var
   /// <summary>The shortcut check of the dialog now open.</summary>
   GShortCutCheck: TShortCutSaveCheck;
   /// <summary>True from the first page saved by the dialog now closing to the last: their settings wait for one save
-  /// ( <see cref="FinishSettingsSave"/> ).</summary>
+  /// ( <c>FinishSettingsSave</c> ).</summary>
   GSettingsSaveHeld : Boolean;
   /// <summary>What went wrong with the pages saved by the dialog now closing, a line for each; told with the last one.
   /// </summary>
@@ -221,7 +220,7 @@ begin
   GSettingsSaveHeld := True;
 end;
 
-/// <summary>Writes the settings file once for every page saved since <see cref="HoldSettingsSave"/>; does nothing when
+/// <summary>Writes the settings file once for every page saved since <c>HoldSettingsSave</c>; does nothing when
 /// none was.</summary>
 /// <returns>Why the file could not be written; empty when it was, or needed no save.</returns>
 function FinishSettingsSave: string;

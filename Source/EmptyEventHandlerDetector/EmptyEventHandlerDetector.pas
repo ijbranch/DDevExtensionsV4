@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit EmptyEventHandlerDetector;
-
 /// <summary>
 /// DDevExtensions plugin that scans Pascal sources for VCL/FMX event-handler methods whose body
 /// contains only <c>begin..end</c> with no real statements. Such handlers are typically left over
 /// from form designer experiments and clutter the codebase.
 /// </summary>
+unit EmptyEventHandlerDetector;
 
 {$I ..\DelphiExtension.inc}
 

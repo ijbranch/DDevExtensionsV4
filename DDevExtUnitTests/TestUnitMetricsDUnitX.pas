@@ -1,4 +1,10 @@
-﻿unit TestUnitMetricsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>UnitMetrics.CalculateUnitMetrics</c> - the lines-of-code
@@ -11,6 +17,7 @@
 /// API takes a file name, so each source is written to a temporary <c>.pas</c> file
 /// that is deleted again before the assertion runs.
 /// </remarks>
+unit TestUnitMetricsDUnitX;
 
 interface
 

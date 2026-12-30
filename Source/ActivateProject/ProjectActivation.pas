@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ProjectActivation;
-
 /// <summary>
 /// The one way DDevExtensions lists the projects of the open group and makes one of them active, shared by Activate
 /// Project ( its list and its Switch Project popup ) and Switch Project for File.  A list holds the projects' file
@@ -15,6 +13,7 @@ unit ProjectActivation;
 /// found again by its file name among the group's own projects as it is made active ( plan item 9: Plus Pack's way,
 /// which won the overlap ).
 /// </summary>
+unit ProjectActivation;
 
 {$I ..\DelphiExtension.inc}
 

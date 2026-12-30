@@ -1,4 +1,10 @@
-﻿unit TestDecirculariserCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixtures for <c>DecirculariserCore</c> - the RTL-only analysis behind the
@@ -14,6 +20,7 @@
 /// token inside a <c>type</c> block - including ancestors and member names - which is fine for
 /// its own purpose but makes a test's expected set hard to state precisely.
 /// </remarks>
+unit TestDecirculariserCoreDUnitX;
 
 interface
 

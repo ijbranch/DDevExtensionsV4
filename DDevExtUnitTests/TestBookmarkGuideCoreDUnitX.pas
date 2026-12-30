@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestBookmarkGuideCoreDUnitX;
-
 /// <summary>
 /// Tests for <c>BookmarkGuideCore</c>: Plus Pack's <c>PlusPack.Tests.BookmarkGuide</c> rule tests, ported with the
 /// unit, and new settings tests for <c>FromStored</c>, which replaced Plus Pack's options store.
 /// </summary>
+unit TestBookmarkGuideCoreDUnitX;
 
 interface
 

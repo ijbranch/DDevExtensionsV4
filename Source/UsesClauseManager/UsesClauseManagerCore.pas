@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UsesClauseManagerCore;
-
 /// <summary>
 /// Pure analysis core for the Uses Clause Manager: builds a database of what each unit exports
 /// from its interface section, records which identifiers a unit actually uses in its own interface
@@ -25,6 +23,7 @@ unit UsesClauseManagerCore;
 /// <see cref="TUnitExportsDatabase.ScanSource"/> taking source text rather than a file name, are
 /// what keep this unit free of the IDE.
 /// </remarks>
+unit UsesClauseManagerCore;
 
 {$I ..\DelphiExtension.inc}
 

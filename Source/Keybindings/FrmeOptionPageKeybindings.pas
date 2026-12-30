@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageKeybindings;
-
 /// <summary>
 /// Configuration class and options-page frame for the Key Bindings plug-in. Implements an
 /// IOTAKeyboardBinding that intercepts a configurable set of editor keystrokes (smart Tab,
 /// extended Home/Ctrl-Left/Ctrl-Right, Move-Line-Block, Find-Declaration on caret and
 /// Interface/Implementation Section Toggle) and persists user choices to KeyBindings.xml.
 /// </summary>
+unit FrmeOptionPageKeybindings;
 
 {$I ..\DelphiExtension.inc}
 //{$O-}

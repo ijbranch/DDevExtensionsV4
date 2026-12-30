@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageUnitSelector;
-
 /// <summary>
 /// Hosts the Find Unit / Use Unit configuration: persistent options, the hook of the
 /// IDE's File Use Unit command, and the matching IDE options page frame.
 /// </summary>
+unit FrmeOptionPageUnitSelector;
 
 {$I ..\DelphiExtension.inc}
 

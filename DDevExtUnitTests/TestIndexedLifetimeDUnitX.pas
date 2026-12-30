@@ -1,9 +1,16 @@
-﻿unit TestIndexedLifetimeDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>IndexedLifetime</c>, brought from Plus Pack's suite ( <c>PlusPack.Tests.IndexedLifetime</c>
 /// ) with the code, plus <c>Abandon</c>.
 /// </summary>
+unit TestIndexedLifetimeDUnitX;
 
 interface
 

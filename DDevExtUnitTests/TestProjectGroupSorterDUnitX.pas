@@ -1,4 +1,10 @@
-﻿unit TestProjectGroupSorterDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>ProjectGroupSorterCore.SortGroupProjectText</c> —
@@ -10,6 +16,7 @@
 /// transform is idempotent. The fixture is registered in this unit's
 /// initialization section.
 /// </summary>
+unit TestProjectGroupSorterDUnitX;
 
 interface
 

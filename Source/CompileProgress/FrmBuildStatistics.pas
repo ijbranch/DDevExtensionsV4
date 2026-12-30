@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmBuildStatistics;
-
 /// <summary>
 /// Non-modal dialog that presents the per-unit build timings, lines-of-code and complexity
 /// metrics gathered during the most recent compile, together with any style-check
 /// violations. Supports filtering, sorting, copying to clipboard, exporting to CSV and
 /// double-click navigation to source files in the IDE.
 /// </summary>
+unit FrmBuildStatistics;
 
 {$I ..\DelphiExtension.inc}
 

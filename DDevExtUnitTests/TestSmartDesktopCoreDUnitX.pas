@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestSmartDesktopCoreDUnitX;
-
 /// <summary>
 /// Tests for <c>SmartDesktopCore</c>, Smart Desktop's rules, taken from Plus Pack's
 /// <c>PlusPack.Tests.DesktopSettings</c> with it, plus the value-scoped Session write.
 /// </summary>
+unit TestSmartDesktopCoreDUnitX;
 
 interface
 

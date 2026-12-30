@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit LibraryPathRegistry;
-
 /// <summary>
 /// Reads, writes and sorts the IDE's library path values, for the IDE Path Sorter and the IDE Path Compactor.
 /// </summary>
 /// <remarks>Free of ToolsAPI, so the writing is tested under a registry key of the tests' own.</remarks>
+unit LibraryPathRegistry;
 
 interface
 

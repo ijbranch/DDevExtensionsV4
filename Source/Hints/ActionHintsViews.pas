@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActionHintsViews;
-
 /// <summary>The VCL side of Action Hints, free of the IDE: which hints become action hints, the change made to such
 /// a hint, and the hint window that draws it.</summary>
 /// <remarks>The application keeps the hint window it last created and frees it when a hint asks for another class.
 /// While the feature is on, that window can be a <see cref="TActionHintWindow"/>, whose code is in this DLL: before
 /// the DLL can go, <see cref="ReleaseActionHintWindow"/> makes the application free it and create a standard one.
 /// </remarks>
+unit ActionHintsViews;
 
 interface
 

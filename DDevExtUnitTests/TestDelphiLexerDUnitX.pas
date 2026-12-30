@@ -1,4 +1,10 @@
-﻿unit TestDelphiLexerDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DelphiLexer</c> - the hand-written Object Pascal
@@ -13,6 +19,7 @@
 /// sequence the lexer produced rather than the first differing element, and a token
 /// count mismatch fails the same assertion as a wrong kind.
 /// </remarks>
+unit TestDelphiLexerDUnitX;
 
 interface
 

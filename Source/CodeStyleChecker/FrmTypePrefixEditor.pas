@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmTypePrefixEditor;
-
 /// <summary>
 /// Modal editor that lets the user view, modify, and reset the variable-prefix rule list used by
 /// the Code Style Checker. Rules are entered as <c>TypePattern=Prefix</c> lines and persisted back
 /// onto the supplied <see cref="TCodeStyleCheckerPlugin"/>.
 /// </summary>
+unit FrmTypePrefixEditor;
 
 {$I ..\DelphiExtension.inc}
 

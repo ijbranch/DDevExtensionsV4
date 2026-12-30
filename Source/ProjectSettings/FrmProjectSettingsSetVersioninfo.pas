@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmProjectSettingsSetVersioninfo;
-
 /// <summary>
 /// Hosts the multi-page "Set Version Info" dialog used to view, set, increment and bulk-apply
 /// version-resource fields and the main icon across the projects of the active project group.
 /// </summary>
+unit FrmProjectSettingsSetVersioninfo;
 
 {$I ..\DelphiExtension.inc}
 

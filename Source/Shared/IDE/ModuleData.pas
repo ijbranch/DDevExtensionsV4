@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ModuleData;
-
 /// <summary>
 /// Per-module bookkeeping layer that tracks every IOTAModule open in the IDE, hangs an
 /// arbitrary key/value bucket off each one and broadcasts module lifecycle events (destroyed,
 /// before/after save, modified, renamed) to subscribed TModuleDataNotifier objects.
 /// Use ModuleDataList to access the singleton instance.
 /// </summary>
+unit ModuleData;
 
 interface
 

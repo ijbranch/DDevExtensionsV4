@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IdeFolders;
-
 /// <summary>
 /// The folders the IDE keeps for this user and this machine ( <c>$(BDSPROJECTSDIR)</c>, <c>$(BDSUSERDIR)</c>,
 /// <c>$(BDSCOMMONDIR)</c>, ... ) as the IDE itself has them.  They are never worked out from the installation or the
 /// Documents folder: the user can move either, and a wrong folder makes a live library path look missing.
 /// </summary>
+unit IdeFolders;
 
 interface
 

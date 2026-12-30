@@ -1,6 +1,13 @@
-﻿unit TestKeyFaultGuardDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>DUnitX tests for <c>KeyFaultGuard</c>: no exception leaves a shortcut's handler.</summary>
+unit TestKeyFaultGuardDUnitX;
 
 interface
 

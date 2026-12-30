@@ -1,4 +1,10 @@
-﻿unit TestImportHookingDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>ImportHooking</c>, which DSU Features uses to redirect coreide's
@@ -6,6 +12,7 @@
 /// ( kernel32's GetTickCount ) and proves the call is redirected and then restored, on Win32 and
 /// Win64.
 /// </summary>
+unit TestImportHookingDUnitX;
 
 interface
 

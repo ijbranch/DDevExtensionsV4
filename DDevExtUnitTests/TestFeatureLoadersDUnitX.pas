@@ -1,6 +1,13 @@
-﻿unit TestFeatureLoadersDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>DUnitX tests for <c>FeatureLoaders</c>: a feature that cannot start is named and holds up no other.</summary>
+unit TestFeatureLoadersDUnitX;
 
 interface
 

@@ -1,4 +1,10 @@
-﻿unit TestTodoAggregatorCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>TodoAggregatorCore</c> - recognising a tagged comment ( TODO, FIXME,
@@ -10,6 +16,7 @@
 /// comment, or is followed by a colon or a priority; a word that merely appears in prose ( "a bug
 /// in the parser" ) is not a tag.
 /// </remarks>
+unit TestTodoAggregatorCoreDUnitX;
 
 interface
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PathCompactorCore;
-
 /// <summary>
 /// Pure analysis core for the IDE Path Compactor: expands and normalises the
 /// entries of the IDE's per-platform library path values, proposes
@@ -30,6 +28,7 @@ unit PathCompactorCore;
 /// variable would make it longer. Scoring in expanded space silently inverts
 /// the feature.
 /// </remarks>
+unit PathCompactorCore;
 
 interface
 

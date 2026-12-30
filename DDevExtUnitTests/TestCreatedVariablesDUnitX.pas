@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestCreatedVariablesDUnitX;
-
 /// <summary>
 /// Tests for <c>CreatedVariables</c>, the Path Compactor's record of the IDE variables it created, which the 32-bit and the
 /// 64-bit IDE share.  Each test has a registry key of its own, so the real record is neither read nor written.
 /// </summary>
+unit TestCreatedVariablesDUnitX;
 
 interface
 

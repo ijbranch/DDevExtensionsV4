@@ -11,14 +11,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit WatchPropertyGroupsViews;
-
 /// <summary>
 /// The Watch Property Groups window's frame and the Modify Property Group dialog.  Plain VCL: the feature unit
 /// ( <c>WatchPropertyGroups</c> ) puts the frame in an IDE dockable form and does everything that needs the IDE.  Both
 /// are laid out from their font, measured, so nothing is clipped in the IDE's font: the frame again whenever its font
 /// changes ( the IDE gives the dockable form its own once the frame is in it ).
 /// </summary>
+unit WatchPropertyGroupsViews;
 
 interface
 

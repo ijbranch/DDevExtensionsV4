@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PaletteIconGuard;
-
 /// <summary>
 /// Stops the 64-bit IDE's search for component icons once the IDE is closing.  The IDE loads the Tool Palette's icons
 /// on a thread of its own ( <c>Comppalmgr.TDrawImageInMainThread</c> in <c>delphicoreide370.bpl</c> ), which looks
@@ -20,6 +18,7 @@ unit PaletteIconGuard;
 /// is pointed at a routine that does nothing, so the search finds no icon, which the IDE handles as it does for any
 /// component without one.  Proved with a debugger on 2026-12-23.
 /// </remarks>
+unit PaletteIconGuard;
 
 interface
 

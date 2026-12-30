@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ConsoleFeature;
-
 /// <summary>
 /// The Console: a dockable window running cmd, Windows PowerShell or pwsh hidden behind pipes ( <c>ConsoleCore</c> ),
 /// and Run > Run in Console, which makes the active project and runs it there with its Run Parameters.  View > Tool
@@ -24,6 +22,7 @@ unit ConsoleFeature;
 /// actions and their menu items.  At wizard shutdown the late loader takes out what it added; the expert loader then
 /// ends the shell and everything it started, and unregisters the form.</para>
 /// </summary>
+unit ConsoleFeature;
 
 {$I ..\DelphiExtension.inc}
 

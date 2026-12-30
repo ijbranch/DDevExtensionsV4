@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestPathVariablesDUnitX;
-
 /// <summary>
 /// Tests for <c>IdeFolders</c> and <c>PathCompactorEnvVars</c>: which values the IDE Path Compactor and the IDE Path
 /// Sorter give the IDE's variables, and how the variables the Compactor created are told from the user's.  Each test
 /// has its own registry key and its own <c>%APPDATA%</c>, so the real IDE settings are neither read nor written.
 /// </summary>
+unit TestPathVariablesDUnitX;
 
 interface
 

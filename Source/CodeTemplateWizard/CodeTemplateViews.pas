@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeTemplateViews;
-
 /// <summary>
 /// The Code Template Wizard's windows, free of <c>ToolsAPI</c>: the four-page wizard ( Details, Code, Scripts,
 /// Summary ) and its New Point dialog, built in code and laid out from the width and height of their own font, so
 /// nothing is clipped in whatever font they are given.  The feature unit ( <c>CodeTemplateWizard</c> ) hands in the
 /// template and the host services through <see cref="TCodeTemplateWizardContext"/>.
 /// </summary>
+unit CodeTemplateViews;
 
 {$I ..\DelphiExtension.inc}
 

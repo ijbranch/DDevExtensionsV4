@@ -12,8 +12,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FileWatcher;
-
 /// <summary>
 /// Lightweight ReadDirectoryChangesW wrapper. Watches one or more directories for file
 /// modifications and dispatches a callback on the main thread. Reference-counts each watched
@@ -30,6 +28,7 @@ unit FileWatcher;
 /// A folder that cannot be opened, is deleted, or is moved away stays on the worker's list and is tried again until
 /// it is there; it is then reported through OnOverflow, because changes made meanwhile were not seen.
 /// </remarks>
+unit FileWatcher;
 
 interface
 

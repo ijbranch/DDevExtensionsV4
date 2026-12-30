@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ToolsMenuGuard;
-
 /// <summary>
 /// Keeps LMD DialogPack's "Construct A Dialog" menu item alive.  When Delphi has finished loading it frees every item
 /// below <c>ToolsToolsItem</c> in its Tools menu and fills the place with the tools of Tools > Configure Tools
@@ -21,6 +19,7 @@ unit ToolsMenuGuard;
 /// The item is moved above the mark as soon as LMD's package is in, which is before the IDE clears the place.  LMD
 /// registers it in the 32-bit IDE only.  Proved with a debugger on 2026-12-17; CnPack makes no difference.
 /// </remarks>
+unit ToolsMenuGuard;
 
 interface
 

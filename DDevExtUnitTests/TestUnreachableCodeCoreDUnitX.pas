@@ -1,4 +1,10 @@
-﻿unit TestUnreachableCodeCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>UnreachableCodeCore</c>, the scanner behind the Unreachable Code Detector.
@@ -6,6 +12,7 @@
 /// NOT be reported; the rest prove genuinely unreachable code is still found where the scanner
 /// used to lose its place.
 /// </summary>
+unit TestUnreachableCodeCoreDUnitX;
 
 interface
 

@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageFormMouseScroll;
-
 /// <summary>
 /// Options page frame for Form Mouse Scroll ( its Active tick box ), shown under Tools > Options > Third Party >
 /// DDevExtensions.
 /// </summary>
+unit FrmeOptionPageFormMouseScroll;
 
 {$I ..\DelphiExtension.inc}
 
@@ -33,18 +32,18 @@ type
     FConfig: TObject;
     /// <summary>The configuration this page edits.</summary>
     /// <returns>The TFormMouseScrollConfig given to <see cref="SetUserData"/>.</returns>
-    /// <exception cref="EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
     function Config: TObject;
   public
     /// <summary>Receives the TFormMouseScrollConfig instance to edit.</summary>
     /// <param name="UserData">A TFormMouseScrollConfig instance.</param>
     procedure SetUserData( UserData: TObject );
     /// <summary>Loads the configuration into the tick box.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
     procedure LoadData;
     /// <summary>Saves the tick box into the configuration and installs or removes the hook at once.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
-    /// <exception cref="EOSError">Windows refuses to install or remove the hook.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TFormMouseScrollConfig.</exception>
+    /// <exception cref="System.SysUtils.EOSError">Windows refuses to install or remove the hook.</exception>
     procedure SaveData;
     /// <summary>Called when the page becomes the selected page.</summary>
     procedure Selected;

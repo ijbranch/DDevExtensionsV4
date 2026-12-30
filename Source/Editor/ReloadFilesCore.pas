@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ReloadFilesCore;
-
 /// <summary>
 /// The part of Reload Changed Files that needs no IDE: what happens to a changed file, and the copy of an editor's text a diff tool compares with the file
 /// on disk.
 /// </summary>
+unit ReloadFilesCore;
 
 interface
 

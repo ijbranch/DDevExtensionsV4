@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit InheritedFormCreator;
-
 /// <summary>Asks the IDE for a new module that inherits from a form of a project.  Written from the comments of
 /// <c>IOTACreator</c> and <c>IOTAModuleCreator</c> in ToolsAPI ( 4.4.17 ): every answer here is the one those comments
 /// give for "let the IDE do it", and the project is the one named when the request was made, not whichever is active
 /// when the IDE asks.</summary>
+unit InheritedFormCreator;
 
 interface
 

@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeEditorEventsHub;
-
 /// <summary>The one code-editor notifier the features share ( Method Separators, Bookmark Guide ): it is registered
 /// with the IDE when its first client is added and taken out when its last is removed, and it passes each event to
 /// its clients through a guarded fan-out, so a client that raises is dropped and told once while the others go on.
@@ -18,6 +16,7 @@ unit CodeEditorEventsHub;
 /// filters what it does not want.  A client needing another stage widens the union here.  It implements
 /// <c>INTACodeEditorEvents370</c> beside <c>INTACodeEditorEvents</c> for the keyboard events, the shape of Delphi 13's
 /// own <c>TNTACodeEditorNotifier</c>, which Plus Pack's Bookmark Guide ran in both IDEs.</remarks>
+unit CodeEditorEventsHub;
 
 interface
 

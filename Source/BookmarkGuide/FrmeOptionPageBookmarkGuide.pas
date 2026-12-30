@@ -9,10 +9,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageBookmarkGuide;
-
 /// <summary>The Bookmark Guide's options page: whether the column shows and where, how much code a preview shows,
 /// where a bookmark gone to is put, and how long the mouse rests before a preview.</summary>
+unit FrmeOptionPageBookmarkGuide;
 
 interface
 

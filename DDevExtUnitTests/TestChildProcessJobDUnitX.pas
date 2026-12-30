@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestChildProcessJobDUnitX;
-
 /// <summary>Tests of <c>ChildProcessJob</c>: the one way the Console and Parallel Build start a child process.
 /// </summary>
+unit TestChildProcessJobDUnitX;
 
 interface
 

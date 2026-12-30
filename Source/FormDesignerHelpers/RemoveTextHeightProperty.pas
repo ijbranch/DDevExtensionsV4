@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit RemoveTextHeightProperty;
-
 /// <summary>
 /// Replaces TCustomForm.DefineProperties so that the TextHeight, IgnoreFontProperty and
 /// OldCreateOrder DFM properties are read but not written.
 /// </summary>
+unit RemoveTextHeightProperty;
 
 {$I ..\DelphiExtension.inc}
 

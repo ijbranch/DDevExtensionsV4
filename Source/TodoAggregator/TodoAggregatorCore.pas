@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TodoAggregatorCore;
-
 /// <summary>
 /// Pure core of the TODO/FIXME Aggregator: recognising a tagged comment and collecting every
 /// one in a unit's source.  No ToolsAPI and no VCL, so it is unit-testable outside the IDE; the
 /// plugin unit decides where the source comes from.
 /// </summary>
+unit TodoAggregatorCore;
 
 {$I ..\DelphiExtension.inc}
 

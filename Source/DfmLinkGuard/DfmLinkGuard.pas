@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DfmLinkGuard;
-
 /// <summary>
 /// DFM Link Guard: compares a form's <c>.dfm</c> file before and after every IDE save and writes a
 /// warning to the Messages pane ( tab "DFM Link Guard" ) when the save removed a link to a component
@@ -16,6 +14,7 @@ unit DfmLinkGuard;
 /// save that causes it.  The decision is in <c>DfmLinkGuardCore</c>; this unit only
 /// snapshots the file, asks where the linked module lives and writes the message.
 /// </summary>
+unit DfmLinkGuard;
 
 {$I ..\DelphiExtension.inc}
 

@@ -1,10 +1,9 @@
-﻿unit HtHint;
-
-/// <summary>
+﻿/// <summary>
 /// Hint window descendant that renders simple inline mark-up (b, i, u, c:colour) inside hint
 /// text. Recognises HTML-like tags such as &lt;b&gt;...&lt;/b&gt;, &lt;i&gt;, &lt;u&gt; and &lt;c:Red&gt;
 /// for colour overrides; line breaks (#13/#10) start a new line.
 /// </summary>
+unit HtHint;
 
 {$DEFINE VCL}
 

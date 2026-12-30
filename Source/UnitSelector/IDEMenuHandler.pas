@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEMenuHandler;
-
 /// <summary>
 /// Adds the "Find Unit-File" item and its shortcut to the IDE's Search menu, and holds the editor key of an action
 /// ( <see cref="TEditorShortCut"/> ), which the Component Selector uses as well.
 /// </summary>
+unit IDEMenuHandler;
 
 {$I ..\DelphiExtension.inc}
 

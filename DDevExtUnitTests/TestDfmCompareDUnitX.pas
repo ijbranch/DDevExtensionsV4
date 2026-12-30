@@ -1,10 +1,17 @@
-﻿unit TestDfmCompareDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>gllDfmCompare</c>, the comparison behind the DFM noise
 /// measurement: each test feeds two hand-written DFM texts and asserts the exact changes and the
 /// category each is counted under, so the tool's report is proved, not assumed.
 /// </summary>
+unit TestDfmCompareDUnitX;
 
 interface
 

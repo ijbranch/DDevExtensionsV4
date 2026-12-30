@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UnreachableCodeCore;
-
 /// <summary>
 /// Pure analysis core of the Unreachable Code Detector: scans a unit's implementation for code that
 /// follows an unconditional control-flow terminator (Exit, Raise, Break, Continue, Halt, Abort).
@@ -22,6 +20,7 @@ unit UnreachableCodeCore;
 /// method of; every branch of a <c>$IF</c> the scanner cannot evaluate, from that condition on, and an <c>asm</c>
 /// block are skipped rather than scanned.  Symbols an include file defines are not seen.
 /// </remarks>
+unit UnreachableCodeCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -440,7 +439,7 @@ end;
 
 /// <summary>Returns the position of the last code character before Pos, past blanks, line breaks and comments.</summary>
 /// <param name="Source">The text.</param>
-/// <param name="Comments">Its comments ( <see cref="CommentsOf"/> ).</param>
+/// <param name="Comments">Its comments ( <c>CommentsOf</c> ).</param>
 /// <param name="Pos">The position to walk back from.</param>
 /// <returns>The position; 0 at the start of the text or when a compiler directive comes first: the text before a
 /// directive may be another configuration's, which a backward walk cannot tell apart from active code.</returns>
@@ -481,7 +480,7 @@ end;
 /// <c>procedure</c> ) it is a name, not a statement.
 /// </summary>
 /// <param name="Source">The text.</param>
-/// <param name="Comments">Its comments ( <see cref="CommentsOf"/> ).</param>
+/// <param name="Comments">Its comments ( <c>CommentsOf</c> ).</param>
 /// <param name="Pos">Position of the word.</param>
 /// <returns>False when the word is no statement or may be skipped.</returns>
 function IsUnconditionalStatement( const Source: string; const Comments: TArray<TTextSpan>; Pos: Integer ): Boolean;

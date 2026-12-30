@@ -1,9 +1,16 @@
-﻿unit TestMenuGroupsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>MenuGroups</c>, the groups of the Tools > DDevExtensions submenu, on plain <c>TMenuItem</c>s
 /// laid out as <c>Main.IDELoaded</c> lays out the submenu: a separator, Options and About.
 /// </summary>
+unit TestMenuGroupsDUnitX;
 
 interface
 

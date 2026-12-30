@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageUnreachableCode;
-
 /// <summary>
 /// IDE Tools options page frame for the Unreachable Code Detector plugin. Exposes
 /// the Enabled flag and a static description of what the detector identifies.
 /// </summary>
+unit FrmeOptionPageUnreachableCode;
 
 {$I ..\DelphiExtension.inc}
 

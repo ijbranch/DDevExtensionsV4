@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ConsoleCore;
-
 /// <summary>
 /// The Console's engine, free of the IDE so the test suite can link it: the shells it runs, the command that runs a
 /// program in each, the decoder for what a shell writes, the command history, the output buffer, the settings and a
@@ -24,6 +22,7 @@ unit ConsoleCore;
 /// purges it ) and the session's own guard drops what a pump already took out; a call already taken out by a pump that
 /// is running when the session is freed would still arrive, so a session is never freed inside one of its own callbacks.
 /// </summary>
+unit ConsoleCore;
 
 {$I ..\DelphiExtension.inc}
 

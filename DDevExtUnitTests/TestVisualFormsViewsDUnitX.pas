@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestVisualFormsViewsDUnitX;
-
 /// <summary>Tests for <c>VisualFormsViews</c>: the window's frame on a form of its own, with a stand-in for the feature.
 /// </summary>
+unit TestVisualFormsViewsDUnitX;
 
 interface
 

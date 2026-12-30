@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageFileCleaner;
-
 /// <summary>
 /// Plugin that listens for module-save notifications and removes IDE-generated artefacts
 /// the user does not want to keep: legacy .ddp files, empty Together "Model"/"Modell"
 /// folders and empty __history folders. Settings are exposed via an IDE Options page.
 /// </summary>
+unit FrmeOptionPageFileCleaner;
 
 {$I ..\DelphiExtension.inc}
 

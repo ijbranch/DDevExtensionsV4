@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit RegisterPlugins;
-
 /// <summary>
 /// Central registration point for every DDevExtensions feature. Calls the
 /// <c>InitPlugin</c> entry point of each enabled feature unit during
@@ -19,6 +17,7 @@ unit RegisterPlugins;
 /// (semicolon-separated). Compile-time feature gating is controlled by the
 /// <c>INCLUDE_*</c> conditional defines in <c>DelphiExtension.inc</c>.
 /// </remarks>
+unit RegisterPlugins;
 
 {$I DelphiExtension.inc}
 

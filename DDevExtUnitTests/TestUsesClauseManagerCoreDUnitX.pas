@@ -1,4 +1,10 @@
-﻿unit TestUsesClauseManagerCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixtures for <c>UsesClauseManagerCore</c> — the RTL-only analysis behind the
@@ -13,6 +19,7 @@
 /// per placement, so every test that calls it disposes of them through <c>FreePlacements</c>.
 /// The FastMM5 leak gate in the runner turns a missed one into a failure.
 /// </remarks>
+unit TestUsesClauseManagerCoreDUnitX;
 
 interface
 

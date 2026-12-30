@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmUnusedUnitDetector;
-
 /// <summary>
 /// Non-modal main form of the Unused Unit Detector plugin. Scans the active project
 /// and lists every uses entry that appears to be unused, with sort, filter, copy,
 /// export and "add to ignore list" actions.
 /// </summary>
+unit FrmUnusedUnitDetector;
 
 {$I ..\DelphiExtension.inc}
 

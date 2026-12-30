@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestFrmScanResultsDUnitX;
-
 /// <summary>
 /// DUnitX coverage of <c>TFormScanResults</c>, the base of the six code-analysis result windows, through a small
 /// descendant built in code.  The windows themselves need the IDE.
 /// </summary>
+unit TestFrmScanResultsDUnitX;
 
 interface
 

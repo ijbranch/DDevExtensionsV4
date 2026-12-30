@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ProjectSources;
-
 /// <summary>
 /// What the code-analysis scans ( Dead Code, Unreachable Code, Unused Unit, Empty Event Handler, TODO/FIXME,
 /// DFM/PAS ) share on the IDE side: a snapshot of a project's Pascal files, reading one of them without ending the
@@ -17,6 +15,7 @@ unit ProjectSources;
 /// Where a unit's text comes from ( its editor buffer or the disk, never by opening the module ) is decided by
 /// <c>IdeUnitSource</c>.
 /// </remarks>
+unit ProjectSources;
 
 interface
 

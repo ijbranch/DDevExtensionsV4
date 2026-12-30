@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageUsesClause;
-
 /// <summary>
 /// IDE Tools options page frame for the Uses Clause Manager plugin. Exposes the
 /// Enabled flag and a brief description label.
 /// </summary>
+unit FrmeOptionPageUsesClause;
 
 {$I ..\DelphiExtension.inc}
 

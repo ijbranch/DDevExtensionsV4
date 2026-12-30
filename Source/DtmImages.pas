@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DtmImages;
-
 /// <summary>
 /// Shared image-list data module used by every DDevExtensions feature for
 /// menu glyphs, filter buttons, module-kind icons and application icons.
@@ -17,6 +15,7 @@ unit DtmImages;
 /// The single global instance <see cref="DataModuleImages"/> is created in
 /// <see cref="Main.InstallHooks"/> and freed in <see cref="Main.UninstallHooks"/>.
 /// </remarks>
+unit DtmImages;
 
 {$I DelphiExtension.inc}
 

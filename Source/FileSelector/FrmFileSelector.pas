@@ -8,14 +8,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmFileSelector;
-
 /// <summary>
 /// Implements the File Selector dialog used as a replacement for the IDE's File Use
 /// Unit / View Unit dialogs. Provides incremental filtering, directory and form-name
 /// search, an Excel export and a queued list of units to insert into the active source
 /// editor's uses clauses.
 /// </summary>
+unit FrmFileSelector;
 
 {$I ..\DelphiExtension.inc}
 

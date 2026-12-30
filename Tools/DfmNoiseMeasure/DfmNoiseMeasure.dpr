@@ -72,7 +72,8 @@ end;
 /// <param name="PairsFile">The pairs from <c>Export-DfmHistory.py</c> for the same repositories; empty for none.</param>
 /// <param name="OutFolder">Where to write the two CSV files; empty for none.</param>
 /// <param name="FilesList">A file listing the <c>.dfm</c> files to check, one full path per line; empty to take every <c>.dfm</c> under the root.</param>
-/// <returns>0 when every link resolves and no loss is still lost, 2 when a listed file was not there, 3 when a link is lost.  An unreadable past save is only reported.</returns>
+/// <returns>0 when every link resolves and no loss is still lost, 2 when a listed file was not there, 3 when a link is lost.
+/// An unreadable past save is only reported.</returns>
 function RunLinks( const RootFolder, PairsFile, OutFolder, FilesList: string ): Integer;
 begin
   Result            := 0;

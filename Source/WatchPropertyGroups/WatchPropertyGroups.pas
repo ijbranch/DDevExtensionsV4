@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit WatchPropertyGroups;
-
 /// <summary>
 /// Watch Property Groups: a dockable window that lists the values of a named group of properties on one object,
 /// evaluated by DDevExtensions itself through <c>IOTAThread.Evaluate</c> in its own values list ( XE Plus Pack drove
@@ -31,6 +29,7 @@ unit WatchPropertyGroups;
 /// messages, so the debug session can end inside it ) the thread is looked up again before anything else is read.
 /// </para>
 /// </summary>
+unit WatchPropertyGroups;
 
 {$I ..\DelphiExtension.inc}
 

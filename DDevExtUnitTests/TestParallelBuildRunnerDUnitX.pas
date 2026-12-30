@@ -1,4 +1,10 @@
-﻿unit TestParallelBuildRunnerDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>ParallelBuildRunner</c>: the part of "Parallel Build All" that starts
@@ -9,6 +15,7 @@
 /// the working folder must be one whose path has no space ( the user's temporary folder ).
 /// The fixture is registered in this unit's initialization section.
 /// </summary>
+unit TestParallelBuildRunnerDUnitX;
 
 interface
 

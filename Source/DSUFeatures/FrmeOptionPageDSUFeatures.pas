@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDSUFeatures;
-
 /// <summary>
 /// Options page and configuration class for the "Extended IDE Settings" feature group.
 /// Owns the persisted settings (TDSUFeaturesConfig), drives the editor double-click zoom
@@ -16,6 +14,7 @@ unit FrmeOptionPageDSUFeatures;
 /// Ctrl+F1 confirmation dialog and several other low-level IDE behaviour switches.  The
 /// "show file project" option is edited on the Projects page since 4.6.4 and still stored here.
 /// </summary>
+unit FrmeOptionPageDSUFeatures;
 
 {$I ..\DelphiExtension.inc}
 

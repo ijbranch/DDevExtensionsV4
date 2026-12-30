@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DSUFeatures;
-
 /// <summary>
 /// Implements the core "DSU" (Delphi Speed Up) IDE-feature hooks: the Ctrl+Close-and-kill
 /// behaviour for the IDE main form, the package-cache disable patch and the package loading
 /// progress cursor.
 /// </summary>
+unit DSUFeatures;
 
 interface
 

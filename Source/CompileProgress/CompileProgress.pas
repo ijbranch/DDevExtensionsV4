@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CompileProgress;
-
 /// <summary>
 /// Core unit of the CompileProgress plug-in. Hooks into the Delphi IDE compile pipeline to
 /// display a native progress bar with file count and taskbar progress, optionally release
@@ -16,6 +14,7 @@ unit CompileProgress;
 /// from a non-active project, write a "Last Compile" version-info entry, gather per-unit
 /// build statistics and run an optional code-style check after the build.
 /// </summary>
+unit CompileProgress;
 
 {$I ..\DelphiExtension.inc}
 

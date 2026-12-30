@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestStructureViewCollapseDUnitX;
-
 /// <summary>
 /// Tests for <c>StructureViewCollapseCore</c>, the rules of Structure View collapse: the two retries after an
 /// auto-collapse ( XE Plus Pack's Auto Timer 1 and 2 ), the source-editor guard, the designer-context reset and the
 /// shortcut's text.
 /// </summary>
+unit TestStructureViewCollapseDUnitX;
 
 interface
 

@@ -9,8 +9,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DebugVisualizerWizard;
-
 /// <summary>
 /// The Debug Visualizer Wizard feature: a wizard that writes a Delphi 13 debugger visualizer, its viewer frame and a
 /// design-only package to install it with.  It is opened from File > New > Other ( a gallery item, Delphi > New ) and
@@ -20,6 +18,7 @@ unit DebugVisualizerWizard;
 /// in the generated package, not in DDevExtensions.  The rules are in <see cref="DebugVisualizerCore"/>, the window
 /// in <see cref="DebugVisualizerViews"/>.
 /// </summary>
+unit DebugVisualizerWizard;
 
 {$I ..\DelphiExtension.inc}
 

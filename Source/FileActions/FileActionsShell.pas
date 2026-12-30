@@ -11,14 +11,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FileActionsShell;
-
 /// <summary>
 /// The Windows shell File Actions runs its commands through: the clipboard, <c>ShellExecuteEx</c>,
 /// <c>SHOpenWithDialog</c> and <c>IFileOperation</c> ( to the Recycle Bin only ).  Free of <c>ToolsAPI</c>; proved
 /// live in the IDE, not by the unit tests, which pass a recorder in its place.  Also used by Reload Files' Show in
 /// Explorer ( the Overlaps rule: one way to open Explorer at a file ).
 /// </summary>
+unit FileActionsShell;
 
 {$I ..\DelphiExtension.inc}
 

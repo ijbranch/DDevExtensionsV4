@@ -12,13 +12,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActivateProjectViews;
-
 /// <summary>
 /// Activate Project's windows, free of <c>ToolsAPI</c>: the Switch Project popup, the Activate Project list and the
 /// preview confirmation, and the loading of a project's picture.  The feature unit ( <c>ActivateProject</c> ) gathers
 /// the projects from the IDE and hands them over as <see cref="ActivateProjectCore.TProjectEntry"/>s.
 /// </summary>
+unit ActivateProjectViews;
 
 {$I ..\DelphiExtension.inc}
 

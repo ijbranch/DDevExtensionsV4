@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UserGuideTopics;
-
 /// <summary>
 /// The page of the user guide each window and options page opens at when F1 is pressed in it.  One table, so a test can
 /// check it against the guide and against the windows there are.
 /// </summary>
+unit UserGuideTopics;
 
 interface
 

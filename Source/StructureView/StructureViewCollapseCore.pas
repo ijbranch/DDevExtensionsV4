@@ -12,13 +12,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit StructureViewCollapseCore;
-
 /// <summary>
 /// The rules of Structure View collapse, free of <c>ToolsAPI</c> so they are tested outside the IDE: when an editor
 /// switch collapses the tree, the two retries after it, when the structure context is reset, and how the collapse
 /// shortcut reads.
 /// </summary>
+unit StructureViewCollapseCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -69,7 +68,7 @@ type
     /// <returns>True when another retry is due ( its wait is <see cref="RetryInterval"/> of the new
     /// <see cref="Stage"/> ); False when none is, after the second, or when none was due ( a tick from a timer stopped
     /// too late ).</returns>
-    /// <exception cref="EProgrammerNotFound">The stage is none of the three ( memory overwritten ).</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The stage is none of the three ( memory overwritten ).</exception>
     function Advance: Boolean;
     /// <summary>The retry due.</summary>
     property Stage: TCollapseRetryStage read FStage;
@@ -79,7 +78,7 @@ type
 /// <param name="AStage">The retry.</param>
 /// <returns>Its interval in milliseconds: <see cref="cFirstRetryInterval"/> or <see cref="cSecondRetryInterval"/>.
 /// </returns>
-/// <exception cref="EArgumentException">AStage is <c>crsIdle</c>, which has no wait.</exception>
+/// <exception cref="System.SysUtils.EArgumentException">AStage is <c>crsIdle</c>, which has no wait.</exception>
 function RetryInterval( const AStage: TCollapseRetryStage ): Cardinal;
 
 /// <summary>Whether an editor switch collapses the Structure View: only with the feature and its auto-collapse on,

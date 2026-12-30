@@ -1,10 +1,17 @@
-﻿unit TestDfmLinkGuardCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>DfmLinkGuardCore</c>, the decision behind the DFM Link Guard: each test
 /// feeds the text of a form before and after a save and asserts exactly which links to another
 /// module's components are reported as lost, so a missed loss and a false alarm both fail a test.
 /// </summary>
+unit TestDfmLinkGuardCoreDUnitX;
 
 interface
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeQualityCore;
-
 /// <summary>
 /// Analysis core of the Code Quality Analyser: lexes one Pascal unit and reports magic numbers,
 /// hardcoded strings, commented-out code, empty and catch-all exception handlers, and creations
@@ -20,6 +18,7 @@ unit CodeQualityCore;
 /// <see cref="TCodeQualityOptions"/> from its persisted settings and calls
 /// <see cref="AnalyzeCodeQuality"/>.
 /// </remarks>
+unit CodeQualityCore;
 
 interface
 
@@ -105,13 +104,25 @@ type
     class function Defaults: TCodeQualityOptions; static;
   end;
 
-  /// <summary>The names of the types some units declare, and which of them are records: creating a record creates no
-  /// object.  Units are known by their text alone, so a name is looked up without its unit.</summary>
+  /// <summary>What a declared type means for an object created without a clean-up.</summary>
+  TDeclaredTypeKind = (
+    /// <summary>A class, another name for a type, or a name declared in more than one way.</summary>
+    dtkOther,
+    /// <summary>A record: creating one creates no object.</summary>
+    dtkRecord,
+    /// <summary>An interface: what a variable of it holds is counted, and has no <c>Free</c>.</summary>
+    dtkInterface );
+
+  /// <summary>The names of the types some units declare, and which of them are records or interfaces.  Units are known by
+  /// their text alone, so a name is looked up without its unit.</summary>
   TDeclaredTypes = class
   private
-    /// <summary>By name in upper case: True for a name that is only ever a record.</summary>
-    FRecords: TDictionary<string, Boolean>;
-    procedure Note( const AName: string; AIsRecord: Boolean );
+    /// <summary>What each name is, by name in upper case.</summary>
+    FKinds: TDictionary<string, TDeclaredTypeKind>;
+    /// <summary>Notes one declaration.  A name declared in two ways counts as <c>dtkOther</c>.</summary>
+    /// <param name="AName">The type's name, in any case.</param>
+    /// <param name="AKind">What this declaration is.</param>
+    procedure Note( const AName: string; AKind: TDeclaredTypeKind );
   public
     /// <summary>Starts with no type known.</summary>
     constructor Create;
@@ -119,12 +130,14 @@ type
     destructor Destroy; override;
     /// <summary>Adds the records, classes, objects and interfaces a unit declares, nested ones included.</summary>
     /// <param name="ASource">The unit's UTF-8 text.</param>
-    procedure Add( const ASource: UTF8String );
+    /// <param name="AInterfaceOnly">True leaves out what the unit declares in its implementation section, which no other
+    /// unit can see.</param>
+    procedure Add( const ASource: UTF8String; AInterfaceOnly: Boolean = False );
     /// <summary>Looks a type up by its name, without regard to case.</summary>
     /// <param name="AName">The name, without its unit and type arguments.</param>
-    /// <param name="AIsRecord">True when every declaration of the name is a record.</param>
+    /// <param name="AKind">What every declaration of the name is; <c>dtkOther</c> when they differ.</param>
     /// <returns>False when none of the units declares it.</returns>
-    function TryFind( const AName: string; out AIsRecord: Boolean ): Boolean;
+    function TryFind( const AName: string; out AKind: TDeclaredTypeKind ): Boolean;
   end;
 
 /// <summary>Returns a human-readable label for the supplied <paramref name="Category"/>.</summary>
@@ -190,9 +203,11 @@ function FindIssueRow( const Issues: TArray<TCodeQualityIssue>; const Rows: TArr
 /// <param name="Options">Which checks run, and their thresholds.</param>
 /// <param name="ProjectTypes">The types the project's units declare, so that a record of another unit is not taken for an
 /// object; nil when only this unit's own are known.</param>
+/// <param name="LibraryTypes">The types declared by the units outside the project that it uses; asked last, so a name the
+/// project declares itself keeps its meaning.  May be nil.</param>
 /// <returns>Array of <see cref="TCodeQualityIssue"/> values; empty when no issues are found.</returns>
-function AnalyzeCodeQuality( const Source: UTF8String; const FileName: string;
-  const Options: TCodeQualityOptions; ProjectTypes: TDeclaredTypes = nil ): TArray<TCodeQualityIssue>;
+function AnalyzeCodeQuality( const Source: UTF8String; const FileName: string; const Options: TCodeQualityOptions;
+  ProjectTypes: TDeclaredTypes = nil; LibraryTypes: TDeclaredTypes = nil ): TArray<TCodeQualityIssue>;
 
 implementation
 
@@ -314,6 +329,8 @@ type
     FOwnTypes: TDeclaredTypes;
     /// <summary>The types the project's units declare; the caller's, and nil when it gave none.</summary>
     FProjectTypes: TDeclaredTypes;
+    /// <summary>The types of the units outside the project that it uses; the caller's, and nil when it gave none.</summary>
+    FLibraryTypes: TDeclaredTypes;
 
     /// <summary>The lexer over the unit, while it runs.</summary>
     FLexer: TDelphiLexer;
@@ -456,18 +473,20 @@ type
     procedure ValueIsOperand;
     /// <summary>At the <c>then</c> or <c>else</c> of a conditional expression: the value starts afresh.</summary>
     procedure StartBranch;
-    /// <summary>Whether a type is a record, or a dynamic array: the unit's own declaration counts first, then the project's,
-    /// then the list of well-known ones.</summary>
+    /// <summary>What a type is: the unit's own declaration counts first, then the project's, then the list of well-known
+    /// records ( and the dynamic array ), then the libraries'.</summary>
     /// <param name="AName">The type's name, without its unit.</param>
-    /// <returns>False also for a type nobody knows.</returns>
-    function IsRecordType( const AName: string ): Boolean;
+    /// <returns><c>dtkOther</c> also for a type nobody knows.</returns>
+    function DeclaredKind( const AName: string ): TDeclaredTypeKind;
     procedure CheckCreations;
   public
     /// <summary>Prepares one run.</summary>
     /// <param name="AFileName">The unit's file, for the issues' metadata.</param>
     /// <param name="AOptions">Which checks run, and their thresholds.</param>
     /// <param name="AProjectTypes">The types the project's units declare, or nil; it stays the caller's.</param>
-    constructor Create( const AFileName: string; const AOptions: TCodeQualityOptions; AProjectTypes: TDeclaredTypes );
+    /// <param name="ALibraryTypes">Those of the units outside the project that it uses, or nil; it stays the caller's.</param>
+    constructor Create( const AFileName: string; const AOptions: TCodeQualityOptions;
+      AProjectTypes, ALibraryTypes: TDeclaredTypes );
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
     /// <summary>Analyses the unit.</summary>
@@ -613,27 +632,30 @@ end;
 constructor TDeclaredTypes.Create;
 begin
   inherited Create;
-  FRecords          := TDictionary<string, Boolean>.Create;
+  FKinds            := TDictionary<string, TDeclaredTypeKind>.Create;
 end;
 
 destructor TDeclaredTypes.Destroy;
 begin
-  FRecords.Free;
+  FKinds.Free;
   inherited Destroy;
 end;
 
-procedure TDeclaredTypes.Note( const AName: string; AIsRecord: Boolean );
-// A name that is a record in one place and something else in another counts as the other: a leak reported too often
-// is better than one not reported.
+procedure TDeclaredTypes.Note( const AName: string; AKind: TDeclaredTypeKind );
+// A name that is a record in one place and something else in another is neither: a leak reported too often is better
+// than one not reported.
 begin
   var sKey          := AName.TrimLeft( [ '&' ] ).ToUpper;
-  var bKnown        : Boolean;
-  FRecords.AddOrSetValue( sKey, AIsRecord and ( not FRecords.TryGetValue( sKey, bKnown ) or bKnown ) );
+  var eKnown        : TDeclaredTypeKind;
+  if FKinds.TryGetValue( sKey, eKnown ) and ( eKnown <> AKind ) then
+    FKinds[ sKey ]  := dtkOther
+  else
+    FKinds.AddOrSetValue( sKey, AKind );
 end;
 
-procedure TDeclaredTypes.Add( const ASource: UTF8String );
-// Looks for "Name = [packed] record", with or without type parameters after the name.  Another name for a type counts as
-// a record only when the type is a well-known one.
+procedure TDeclaredTypes.Add( const ASource: UTF8String; AInterfaceOnly: Boolean );
+// Looks for "Name = [packed] record" and the like, with or without type parameters after the name.  Another name for a
+// type counts as a record only when the type is a well-known one.
 begin
   var sName         := '';
   var sAliased      := ''; // the type another name is given to
@@ -646,6 +668,8 @@ begin
     begin
       if Token.Kind in [ tkComment, tkDirective ] then
         Continue;
+      if AInterfaceOnly and ( Token.Kind = tkI_implementation ) then
+        Break;
 
       if iDepth > 0 then
         case Token.Kind of
@@ -678,11 +702,20 @@ begin
         begin
           if sAliased = '' then
           begin
-            if Token.Kind in [ tkI_record, tkI_class, tkI_object, tkI_interface, tkI_dispinterface ] then
-              Note( sName, Token.Kind = tkI_record );
+            case Token.Kind of
+              tkI_record:
+                Note( sName, dtkRecord );
+              tkI_interface, tkI_dispinterface:
+                Note( sName, dtkInterface );
+              tkI_class, tkI_object:
+                Note( sName, dtkOther );
+            end; // any other type is none a Create can be called on
           end
           else if not SameText( sAliased, sName ) then // "TPoint = System.Types.TPoint" says nothing new
-            Note( sName, MatchText( sAliased, cRecordsWithCreate ) );
+            if MatchText( sAliased, cRecordsWithCreate ) then
+              Note( sName, dtkRecord )
+            else
+              Note( sName, dtkOther );
           bAfterEqual := False;
           sAliased  := '';
           sName     := '';
@@ -702,21 +735,22 @@ begin
   end;
 end;
 
-function TDeclaredTypes.TryFind( const AName: string; out AIsRecord: Boolean ): Boolean;
+function TDeclaredTypes.TryFind( const AName: string; out AKind: TDeclaredTypeKind ): Boolean;
 begin
-  Result            := FRecords.TryGetValue( AName.TrimLeft( [ '&' ] ).ToUpper, AIsRecord );
+  Result            := FKinds.TryGetValue( AName.TrimLeft( [ '&' ] ).ToUpper, AKind );
 end;
 
 { TCodeQualityAnalysis }
 
 constructor TCodeQualityAnalysis.Create( const AFileName: string; const AOptions: TCodeQualityOptions;
-  AProjectTypes: TDeclaredTypes );
+  AProjectTypes, ALibraryTypes: TDeclaredTypes );
 begin
   inherited Create;
   FFileName         := AFileName;
   FUnitName         := ChangeFileExt( ExtractFileName( AFileName ), '' );
   FOptions          := AOptions;
   FProjectTypes     := AProjectTypes;
+  FLibraryTypes     := ALibraryTypes;
   FOwnTypes         := TDeclaredTypes.Create;
   FResults          := TList<TCodeQualityIssue>.Create;
   FPendingCreates   := TList<TQAPendingCreate>.Create;
@@ -821,15 +855,16 @@ begin
 end;
 
 function TCodeQualityAnalysis.IsInterfaceLocal( const Name: string ): Boolean;
-// True for a local declared as an interface ( IStream ): what it holds is counted, and has no Free.  The innermost
-// declaration of the name counts.
+// True for a local declared as an interface: what it holds is counted, and has no Free.  The type's declaration tells,
+// or else its name ( IStream ).  The innermost declaration of the local counts.
 begin
   Result            := False;
   for var i := FLocals.Count - 1 downto 0 do
     if SameText( FLocals[ i ].Key, Name ) then
     begin
       var sType     := FLocals[ i ].Value;
-      Exit( ( Length( sType ) >= 2 ) and ( sType[ 1 ] = 'I' ) and CharInSet( sType[ 2 ], [ 'A'..'Z' ] ) );
+      Exit( ( ( Length( sType ) >= 2 ) and ( sType[ 1 ] = 'I' ) and CharInSet( sType[ 2 ], [ 'A'..'Z' ] ) ) or
+        ( DeclaredKind( sType ) = dtkInterface ) );
     end;
 end;
 
@@ -1521,13 +1556,18 @@ begin
     FOperandDepth   := -1;
 end;
 
-function TCodeQualityAnalysis.IsRecordType( const AName: string ): Boolean;
+function TCodeQualityAnalysis.DeclaredKind( const AName: string ): TDeclaredTypeKind;
+// The nearest declaration counts.  The well-known records come before the libraries: Winapi.Windows gives TSize another
+// name, which would count as no record.
 begin
   if FOwnTypes.TryFind( AName, Result ) then
     Exit;
   if ( FProjectTypes <> nil ) and FProjectTypes.TryFind( AName, Result ) then
     Exit;
-  Result            := MatchText( AName, cRecordsWithCreate );
+  if MatchText( AName, cRecordsWithCreate ) then
+    Exit( dtkRecord );
+  if ( FLibraryTypes = nil ) or not FLibraryTypes.TryFind( AName, Result ) then
+    Result          := dtkOther;
 end;
 
 procedure TCodeQualityAnalysis.CheckCreations;
@@ -1575,7 +1615,7 @@ begin
     // A record has nothing to free.  The other branch of a conditional expression may have been noted for the same assignment already
     var bNoted      := ( FPendingCreates.Count > 0 ) and SameText( FPendingCreates.Last.Name, FLastAssignedVar ) and
       ( FPendingCreates.Last.Line = FLastAssignedLine );
-    if not bNoted and not IsRecordType( FAssignedType ) then
+    if not bNoted and ( DeclaredKind( FAssignedType ) <> dtkRecord ) then
     begin
       var rPending: TQAPendingCreate;
       rPending.Name := FLastAssignedVar;
@@ -1687,9 +1727,9 @@ begin
 end;
 
 function AnalyzeCodeQuality( const Source: UTF8String; const FileName: string;
-  const Options: TCodeQualityOptions; ProjectTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
+  const Options: TCodeQualityOptions; ProjectTypes, LibraryTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
 begin
-  var Analysis      := TCodeQualityAnalysis.Create( FileName, Options, ProjectTypes );
+  var Analysis      := TCodeQualityAnalysis.Create( FileName, Options, ProjectTypes, LibraryTypes );
   try
     Result          := Analysis.Run( Source );
   finally

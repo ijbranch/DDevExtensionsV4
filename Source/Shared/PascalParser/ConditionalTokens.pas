@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ConditionalTokens;
-
 /// <summary>The tokens of a source as the compiler would see them under each combination of its <c>{$IFDEF}</c> and
 /// <c>{$IF}</c> conditions, so that what is read from a unit, or changed in it, holds for all of them.</summary>
 /// <remarks>RTL only, so the test suite links it.  No condition is evaluated: two blocks get the same answer when they ask
 /// the same question ( <c>{$IFDEF X}</c>, <c>{$IFNDEF X}</c>, <c>{$IF Defined( X )}</c> ) and nothing in between can have
 /// changed it.  Combinations no compiler can have may therefore occur, but none it can have is left out.  Two texts with the
 /// same directives ask the same questions, so their combinations can be compared.</remarks>
+unit ConditionalTokens;
 
 interface
 

@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VariantDefaults;
-
 /// <summary>Reads a variant as a plain type, with a default for one that holds nothing usable.</summary>
 /// <remarks>RTL only, so the test suite links it; <c>IDEUtils</c> passes these on to the units that use them.</remarks>
+unit VariantDefaults;
 
 interface
 

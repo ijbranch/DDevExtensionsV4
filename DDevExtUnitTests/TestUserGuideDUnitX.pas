@@ -1,9 +1,16 @@
-﻿unit TestUserGuideDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for the user guide: the menu item, the installer and the public download must agree on its place, and
 /// every window's F1 page must be a page of the guide.  Nothing else would notice when they do not.
 /// </summary>
+unit TestUserGuideDUnitX;
 
 interface
 

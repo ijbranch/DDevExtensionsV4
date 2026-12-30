@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PluginConfigCore;
-
 /// <summary>
 /// IDE-free helpers behind <c>PluginConfig</c>: crash-safe replacement of the settings file, quarantine of a
 /// settings file that cannot be read, and the test for "this XML attribute carries a value".
 /// </summary>
+unit PluginConfigCore;
 
 interface
 
@@ -523,7 +522,7 @@ begin
 end;
 
 /// <summary>Splits the text up to and including an element's start tag into what precedes its attributes, and those.</summary>
-/// <param name="Tag">The text, as <see cref="SplitSettingsXml"/> gives it in its head.</param>
+/// <param name="Tag">The text, as <c>SplitSettingsXml</c> gives it in its head.</param>
 /// <param name="Start">The text up to and including the element's name.</param>
 /// <param name="Attributes">Each attribute, its text being <c> Name="value"</c>.</param>
 /// <returns>False when the tag is not well formed: the file on disk may have been damaged by hand.</returns>

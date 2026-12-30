@@ -1,9 +1,16 @@
-﻿unit TestTeardownDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>TeardownSteps</c>, the loader's shutdown loop: the cases of Plus Pack's
 /// <c>PlusPack.Tests.AddIns</c> Shutdown tests, for named steps.
 /// </summary>
+unit TestTeardownDUnitX;
 
 interface
 

@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FolderProbe;
-
 /// <summary>
 /// Asks the disc whether folders exist, and remembers the answers and the computers that did not give one.
 /// </summary>
@@ -15,6 +13,7 @@ unit FolderProbe;
 /// Each try of a server that is off can take many seconds.  Once one has failed, the other folders on that computer
 /// or share are not tried.  Shared by the IDE Path Compactor and the IDE Path Sorter.
 /// </remarks>
+unit FolderProbe;
 
 interface
 

@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageEmptyHandler;
-
 /// <summary>
 /// Tree-page options frame for the Empty Event Handler Detector. Presents a single enable toggle
 /// and persists it via the underlying plugin.
 /// </summary>
+unit FrmeOptionPageEmptyHandler;
 
 {$I ..\DelphiExtension.inc}
 

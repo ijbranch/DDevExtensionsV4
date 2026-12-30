@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmUsesClauseManager;
-
 /// <summary>
 /// Non-modal main form of the Uses Clause Manager plugin. Lets the user build the
 /// project-wide exports database, analyse the active editor's source, review per-unit
 /// placement recommendations, and apply selected (or all) reorganisations.
 /// </summary>
+unit FrmUsesClauseManager;
 
 {$I ..\DelphiExtension.inc}
 

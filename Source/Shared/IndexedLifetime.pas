@@ -10,12 +10,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IndexedLifetime;
-
 /// <summary>
 /// The release rules of a registration the IDE keeps by index ( an IDE notifier, a keyboard binding ), apart from
 /// the ToolsAPI service that registers it, so they can be compiled and tested outside the IDE.
 /// </summary>
+unit IndexedLifetime;
 
 interface
 
@@ -46,7 +45,7 @@ type
     destructor Destroy; override;
     /// <summary>Lets go of what it holds and calls the remover with the index if both exist, once: a later call, or
     /// the destructor, does nothing.  Call it while the IDE's services exist.</summary>
-    /// <exception cref="Exception">Whatever the remover raises: not caught, so a failure is reported as the defect
+    /// <exception cref="System.SysUtils.Exception">Whatever the remover raises: not caught, so a failure is reported as the defect
     /// it is; everything is let go of all the same, and the remover is not called again.</exception>
     procedure Unregister;
     /// <summary>Lets go of what it holds WITHOUT calling the remover: for a registration the service has already
@@ -58,7 +57,7 @@ type
     /// refers to a freed or half-destroyed object, even when the remover raises.  Use it in place of <c>Free</c>.
     /// </summary>
     /// <param name="ALifetime">The variable holding the lifetime; nil is accepted and does nothing.</param>
-    /// <exception cref="Exception">Whatever <c>Unregister</c> raises; the lifetime is freed all the same.</exception>
+    /// <exception cref="System.SysUtils.Exception">Whatever <c>Unregister</c> raises; the lifetime is freed all the same.</exception>
     class procedure ReleaseAndNil( var ALifetime: TIndexedLifetime ); static;
     /// <summary>The index of the registration, or -1 when none is registered ( also after <c>Unregister</c> ).
     /// </summary>

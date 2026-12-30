@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestVclAtomSweepDUnitX;
-
 /// <summary>
 /// Tests for <c>VclAtomSweepCore</c> ( which atoms of killed VCL programs may go ) and <c>VclAtomSweep</c> ( the real
 /// table, and the sweep's thread ).  The rules run against a stand-in machine.  Only <c>RealTable_*</c> touches the real
 /// table, and there only names this test adds itself: no test runs a sweep over the real table.
 /// </summary>
+unit TestVclAtomSweepDUnitX;
 
 interface
 

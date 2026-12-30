@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEDialogs;
-
 /// <summary>
 /// What every dialog a feature builds in code needs from the IDE: its theme, and a themed message box.  Units free of
 /// <c>ToolsAPI</c> take <see cref="ApplyIDETheme"/> as a callback.
 /// </summary>
+unit IDEDialogs;
 
 {$I ..\..\DelphiExtension.inc}
 

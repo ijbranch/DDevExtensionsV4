@@ -7,14 +7,13 @@
 {******************************************************************************}
 {$A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
 
-unit InterceptIntf;
-
 /// <summary>
 /// Public interfaces and option flags for the CompileInterceptor plug-in API. Plug-ins
 /// implement <see cref="ICompileInterceptor"/> (or <see cref="ICompileInterceptor20"/>)
 /// and register with <see cref="ICompileInterceptorServices"/> to participate in the
 /// Delphi compiler's file I/O, message handling, and pre-compile project hooks.
 /// </summary>
+unit InterceptIntf;
 
 {$STRINGCHECKS OFF}
 

@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageFormDesigner;
-
 /// <summary>
 /// Configuration class and options-page frame for the Form Designer plug-in. Persists user
 /// preferences for the various designer hooks (label margin, ExplicitLeft/Top/Width/Height
 /// suppression, TextHeight suppression, window size guides) and
 /// (un)installs the hooks when settings change.
 /// </summary>
+unit FrmeOptionPageFormDesigner;
 
 {$I ..\DelphiExtension.inc}
 

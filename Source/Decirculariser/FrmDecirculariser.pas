@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmDecirculariser;
-
 /// <summary>
 /// Non-modal main form of the Decirculariser plugin.  Scans the active project and lists its
 /// entangled unit groups, most dangerous first; for the selected group it lists the edges
@@ -20,6 +18,7 @@ unit FrmDecirculariser;
 /// and only after a fresh analysis of the current editor buffers confirms it is still dead.
 /// Every other verdict is advice: those are design decisions, not edits a tool should make.
 /// </remarks>
+unit FrmDecirculariser;
 
 {$I ..\DelphiExtension.inc}
 

@@ -9,12 +9,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VisualFormsViews;
-
 /// <summary>Visual Forms' window: a filter bar and a grid of the project's forms, each with its picture.  Built in code
 /// and free of ToolsAPI, so the test suite can drive it through a stand-in presenter.
 /// <para>Pictures are read from disk one at a time from a timer, and only for forms in view: reading a hundred at once
 /// would stop the IDE for over a second.</para></summary>
+unit VisualFormsViews;
 
 interface
 

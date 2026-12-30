@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit LibraryPathBackups;
-
 /// <summary>
 /// The library-path backup history shared by the IDE Path Sorter and the IDE Path
 /// Compactor. RTL and XML only, so it is unit-tested outside the IDE.
@@ -21,6 +19,7 @@ unit LibraryPathBackups;
 /// (temporary file, then <c>MoveFileEx</c>); a file that cannot be read is moved aside
 /// to a <c>.corrupt-*</c> copy and reported, never silently overwritten.
 /// </remarks>
+unit LibraryPathBackups;
 
 interface
 
@@ -126,7 +125,7 @@ type
     /// <param name="AFileName">The file to read.</param>
     /// <param name="AList">Receives the backups in file order.</param>
     /// <exception cref="ELibraryPathBackupError">The file has no root element.</exception>
-    /// <exception cref="EDOMParseError">The file is not well-formed XML.</exception>
+    /// <exception cref="Xml.xmldom.EDOMParseError">The file is not well-formed XML.</exception>
     procedure ReadHistory( const AFileName: string; AList: TList<TPathBackup> ); virtual;
   public
     /// <summary>Creates the manager for ABackupFilename; nothing is read until it is needed.</summary>
@@ -370,7 +369,7 @@ end;
 /// <param name="AFileName">The file to read.</param>
 /// <param name="AList">Receives the backups in file order.</param>
 /// <exception cref="ELibraryPathBackupError">The file has no root element.</exception>
-/// <exception cref="EDOMParseError">The file is not well-formed XML.</exception>
+/// <exception cref="Xml.xmldom.EDOMParseError">The file is not well-formed XML.</exception>
 procedure ReadHistoryFile( const AFileName: string; AList: TList<TPathBackup> );
 begin
   var Doc           := LoadXmlDocument( AFileName );

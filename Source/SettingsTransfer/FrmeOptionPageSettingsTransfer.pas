@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageSettingsTransfer;
-
 /// <summary>
 /// Options page frame for Export Options: export every DDevExtensions option to one file, or import one, shown under
 /// Tools > Options > Third Party > DDevExtensions.
 /// </summary>
+unit FrmeOptionPageSettingsTransfer;
 
 interface
 
@@ -44,7 +43,7 @@ type
     FConfig: TObject;
     /// <summary>The configuration this page edits.</summary>
     /// <returns>The TSettingsTransferConfig given to <see cref="SetUserData"/>.</returns>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
     function Config: TObject;
     /// <summary>Stores the tick box in the configuration, so an export and an import use it at once.</summary>
     /// <returns>Why it could not be saved for the next session; empty when it was, or has not changed.  It is used now either
@@ -65,10 +64,10 @@ type
     /// <param name="UserData">A TSettingsTransferConfig instance.</param>
     procedure SetUserData( UserData: TObject );
     /// <summary>Loads the configuration into the tick box.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
     procedure LoadData;
     /// <summary>Saves the tick box into the configuration.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSettingsTransferConfig.</exception>
     procedure SaveData;
     /// <summary>Called when the page becomes the selected page.</summary>
     procedure Selected;

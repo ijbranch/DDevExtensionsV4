@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDecirculariser;
-
 /// <summary>
 /// IDE Tools options page frame for the Decirculariser plugin: the Enabled flag and the
 /// number of crossing identifiers at and below which an edge counts as extractable.
 /// </summary>
+unit FrmeOptionPageDecirculariser;
 
 {$I ..\DelphiExtension.inc}
 

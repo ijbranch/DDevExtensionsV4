@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DiagnosticCommand;
-
 /// <summary>
 /// Tools > DDevExtensions > Copy Diagnostic Report: collects the facts for <c>DiagnosticReport</c> from the running IDE and
 /// puts the report on the clipboard.  Nothing is sent anywhere.
 /// </summary>
+unit DiagnosticCommand;
 
 interface
 

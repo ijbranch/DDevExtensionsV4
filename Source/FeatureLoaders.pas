@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FeatureLoaders;
-
 /// <summary>
 /// Starts the plug-in's features one after another.  One that fails must neither stop the ones after it nor hold them up
 /// with a message box, and the user has to be told which one it was.  RTL only, so it can be tested.
 /// </summary>
+unit FeatureLoaders;
 
 interface
 

@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DelphiPreproc;
-
 /// <summary>
 /// Preprocessor layered on top of TDelphiLexer. Tracks $DEFINE/$UNDEF state, evaluates $IF/$IFDEF/
 /// $IFNDEF/$IFOPT/$ELSE/$ELSEIF/$ENDIF/$IFEND blocks and inlines $INCLUDE files. Subscribers
 /// resolve unknown identifiers via OnGetDeclared / OnGetConstValue; a condition over names they do not know keeps every branch.
 /// </summary>
+unit DelphiPreproc;
 
 interface
 

@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DependencyViewerCore;
-
 /// <summary>
 /// Pure core of the Dependency Viewer: the uses-clause parser ( with conditional compilation ),
 /// the dependency graph with its cycles, depths and impact analysis, and the layer rules.  No
 /// ToolsAPI and no VCL, so it is unit-testable outside the IDE; the plugin unit feeds it a
 /// project's units.
 /// </summary>
+unit DependencyViewerCore;
 
 {$I ..\DelphiExtension.inc}
 

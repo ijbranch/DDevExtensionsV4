@@ -1,10 +1,17 @@
-﻿unit TestHookingDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>Hooking</c>: the instruction-length decoder that sizes Win32
 /// trampolines, the redirection ref-count, and the full-replacement hook used by the three DFM
 /// cleaners on both IDEs.  The hook tests patch functions inside this test executable.
 /// </summary>
+unit TestHookingDUnitX;
 
 interface
 

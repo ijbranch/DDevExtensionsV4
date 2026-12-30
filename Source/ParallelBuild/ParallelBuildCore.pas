@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ParallelBuildCore;
-
 /// <summary>
 /// The pure logic behind "Parallel Build All": reading what a build needs from <c>.dproj</c> and
 /// <c>.groupproj</c> text, working out which projects may build at the same time, scheduling them,
@@ -19,6 +17,7 @@ unit ParallelBuildCore;
 /// RTL only and free of the ToolsAPI, so every rule here is unit-tested.  Launching processes lives in
 /// <c>ParallelBuildRunner</c>; the IDE hook and the options live in <c>ParallelBuild</c>.
 /// </remarks>
+unit ParallelBuildCore;
 
 interface
 

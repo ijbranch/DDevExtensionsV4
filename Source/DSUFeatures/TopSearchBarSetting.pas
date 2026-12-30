@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TopSearchBarSetting;
-
 /// <summary>
 /// The IDE's own setting that puts the code editor's search bar at the top, read and written below a registry key the
 /// caller names, free of the IDE so it can be tested outside it.  Taken from Plus Pack's IDE Tweaks
 /// ( <c>PP.IDETweaksSettings</c>, 1.6.8 ), where it replaced DDevExtensions' own looser read and silent write.
 /// </summary>
+unit TopSearchBarSetting;
 
 interface
 

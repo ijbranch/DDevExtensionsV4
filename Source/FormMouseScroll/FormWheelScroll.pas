@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FormWheelScroll;
-
 /// <summary>
 /// The rules of Form Mouse Scroll, free of the IDE so they can be tested outside it: which window a wheel message
 /// over a form designer belongs to, and how far a wheel movement scrolls it.  Taken from Plus Pack's
 /// <c>PP.FormWheelScroll</c>.
 /// </summary>
+unit FormWheelScroll;
 
 interface
 
@@ -73,7 +72,7 @@ type
     /// <param name="AForward">
     /// The wheel movement in <c>WHEEL_DELTA</c> units, positive towards the end of the form ( down or right ).
     /// </param>
-    /// <exception cref="EProgrammerNotFound">
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">
     /// <paramref name="AAxis"/> is a value this routine does not handle: a <see cref="TWheelAxis"/> added without it.
     /// </exception>
     procedure Scroll( const AContainer: TScrollingWinControl; const AAxis: TWheelAxis; const AForward: Integer );

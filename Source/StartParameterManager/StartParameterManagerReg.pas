@@ -1,10 +1,9 @@
-﻿unit StartParameterManagerReg;
-
-/// <summary>
+﻿/// <summary>
 /// Registers the Start Parameter toolbar and combo control with the IDE, and makes Run use the
 /// user-selected start parameter in place of the project's stored "Run Parameters": on the 32-bit IDE by
 /// intercepting the debugger's GetRunParams call, on the 64-bit IDE through <c>StartParameterRun64</c>.
 /// </summary>
+unit StartParameterManagerReg;
 
 interface
 

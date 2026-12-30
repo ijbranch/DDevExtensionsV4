@@ -1,4 +1,10 @@
-﻿unit TestEmptyEventHandlerCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>EmptyEventHandlerCore</c>, the analyser behind the Empty Event Handler
@@ -6,6 +12,7 @@
 /// must not be listed: an empty <c>OnExecute</c> keeps its action and every control using it
 /// enabled, and a comment or directive in the body says the handler is meant to be there.
 /// </summary>
+unit TestEmptyEventHandlerCoreDUnitX;
 
 interface
 

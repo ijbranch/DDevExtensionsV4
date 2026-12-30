@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestVisualFormsCoreDUnitX;
-
 /// <summary>Tests for <c>VisualFormsCore</c>: the picture cache on real files in a temporary folder, and the window's
 /// list, search and layout rules.</summary>
+unit TestVisualFormsCoreDUnitX;
 
 interface
 

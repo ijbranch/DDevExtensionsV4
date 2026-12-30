@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeTemplateCore;
-
 /// <summary>
 /// The Code Template Wizard's rules, free of <c>ToolsAPI</c> and tested: the IDE's code template XML written and read
 /// back ( with the RTL's <c>Xml.XMLDoc</c> on the Omni XML DOM, which needs no COM ), the checks a template passes
 /// before it is written ( required fields, the file name, the points ), the delimiter change, the folder an installed
 /// template goes to and the question asked before a file is written over, and the details remembered between runs.
 /// </summary>
+unit CodeTemplateCore;
 
 {$I ..\DelphiExtension.inc}
 

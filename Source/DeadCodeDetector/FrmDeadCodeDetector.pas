@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmDeadCodeDetector;
-
 /// <summary>
 /// Non-modal main form of the Dead Code Detector plugin. Runs the analyser against
 /// the active project and lists symbols that appear to be unreferenced, with type
 /// and scope filters, sortable columns, source navigation, clipboard copy and
 /// CSV export.
 /// </summary>
+unit FrmDeadCodeDetector;
 
 {$I ..\DelphiExtension.inc}
 

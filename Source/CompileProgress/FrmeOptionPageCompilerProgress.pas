@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageCompilerProgress;
-
 /// <summary>
 /// Options page frame that exposes the user-configurable settings of the CompileProgress
 /// plug-in ( progress bar, build statistics, style checks, compiler unit-cache release,
 /// auto-save, etc. ) inside the DDevExtensions options dialog.
 /// </summary>
+unit FrmeOptionPageCompilerProgress;
 
 {$I ..\DelphiExtension.inc}
 

@@ -12,13 +12,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageMethodSeparators;
-
 /// <summary>
 /// Options page frame that exposes the Method Separators settings ( the enable check
 /// box, which blocks are separated, line style and colour ) inside the DDevExtensions
 /// options dialog.
 /// </summary>
+unit FrmeOptionPageMethodSeparators;
 
 {$I ..\DelphiExtension.inc}
 

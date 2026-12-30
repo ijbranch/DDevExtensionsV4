@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FileStreams;
-
 /// <summary>
 /// A <see cref="TStream"/> over a compiler file handle that calls the Delphi compiler's original file I/O
 /// callbacks ( <see cref="TOrgStream"/> ).  The write pool, buffered writer, injecting stream, shared file cache and
 /// whole-file readers that were here served only the C++ compiler path, which no build uses, and are removed.
 /// </summary>
+unit FileStreams;
 
 {$I CompileInterceptor.inc}
 

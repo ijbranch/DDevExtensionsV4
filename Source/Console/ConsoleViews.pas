@@ -10,12 +10,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ConsoleViews;
-
 /// <summary>
 /// The Console window's frame: a toolbar, the output and a command box.  Free of the IDE: it shows what it is given
 /// and hands every command to its presenter ( the feature ), which owns the shell.
 /// </summary>
+unit ConsoleViews;
 
 {$I ..\DelphiExtension.inc}
 

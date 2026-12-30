@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ParallelBuild;
-
 /// <summary>
 /// Implements "Parallel Build All": when the option is on, the IDE's Build All Projects command builds the
 /// projects of the open project group several at a time, each in its own MSBuild process, in place of the
@@ -22,6 +20,7 @@ unit ParallelBuild;
 /// for what, EurekaLog ) are in <c>ParallelBuildCore</c>; the processes and threads are in
 /// <c>ParallelBuildRunner</c>.
 /// </remarks>
+unit ParallelBuild;
 
 {$I ..\DelphiExtension.inc}
 
@@ -259,7 +258,7 @@ begin
 
 end;
 
-/// <summary>True when the IDE has a package loaded that is this project's build ( <see cref="IsProjectPackageName"/> ).</summary>
+/// <summary>True when the IDE has a package loaded that is this project's build ( <c>IsProjectPackageName</c> ).</summary>
 /// <param name="AProjectName">The name of the package's main source, which its BPL is named after.</param>
 /// <param name="ASuffixes">The LIBSUFFIX values its <c>.dproj</c> and its source declare.</param>
 /// <returns>True when building it outside the IDE would fail on the loaded BPL.</returns>

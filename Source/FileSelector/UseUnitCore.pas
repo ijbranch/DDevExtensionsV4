@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UseUnitCore;
-
 /// <summary>What Find/Use Unit does without the IDE: which edits add the chosen units to a uses clause and take the moved
 /// ones out of the other, and which names a filter matches.</summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit UseUnitCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -88,7 +87,7 @@ function UnusableUnitReason( const AUnit, AEditedUnit, AProject: string ): strin
 /// <param name="AUnusable">The reasons of the chosen units left out ( <see cref="UnusableUnitReason"/> ), each on a line of
 /// its own after a line break; '' when none was.</param>
 /// <returns>The text; '' when everything asked for was planned.</returns>
-/// <exception cref="EArgumentOutOfRangeException">AOutcome is not one this function knows.</exception>
+/// <exception cref="System.SysUtils.EArgumentOutOfRangeException">AOutcome is not one this function knows.</exception>
 function UseUnitsReport( const AOutcome: TUseUnitOutcome; const ARefusal, AUnusable: string ): string;
 
 /// <summary>

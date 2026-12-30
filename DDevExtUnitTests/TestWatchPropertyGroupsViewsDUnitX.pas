@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestWatchPropertyGroupsViewsDUnitX;
-
 /// <summary>
 /// The Watch Property Groups frame ( <c>WatchPropertyGroupsViews</c> ) without the IDE, on a form off the screen: how
 /// its list of values changes from one pause to the next, and its list of groups when they change.
 /// </summary>
+unit TestWatchPropertyGroupsViewsDUnitX;
 
 interface
 

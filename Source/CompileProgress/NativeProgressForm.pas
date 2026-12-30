@@ -8,14 +8,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit NativeProgressForm;
-
 /// <summary>
 /// Wraps the IDE's native compile-progress dialog ( TProgressForm in coreide ) and adds a
 /// real progress bar plus Windows 7+ taskbar progress integration. Exposes the dialog's
 /// labels via strongly typed properties so other plug-in code can read or update them
 /// without touching the IDE internals directly.
 /// </summary>
+unit NativeProgressForm;
 
 {$I ..\DelphiExtension.inc}
 

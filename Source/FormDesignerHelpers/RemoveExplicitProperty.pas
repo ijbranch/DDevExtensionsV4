@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit RemoveExplicitProperty;
-
 /// <summary>
 /// Replaces TControl.DefineProperties so that the four ExplicitLeft/Top/Width/Height streaming
 /// hooks become no-ops in the form designer. This stops the IDE from writing those properties
 /// into the DFM, producing cleaner diffs for source-controlled forms.
 /// </summary>
+unit RemoveExplicitProperty;
 
 {$I ..\DelphiExtension.inc}
 

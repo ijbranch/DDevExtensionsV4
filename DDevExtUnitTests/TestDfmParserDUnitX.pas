@@ -1,4 +1,10 @@
-﻿unit TestDfmParserDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for the Delphi DFM parser in <c>gllDelphiDFMParser</c>. Verifies
@@ -6,6 +12,7 @@
 /// DFM files copied from production projects. The fixture is registered in this unit's
 /// initialisation section.
 /// </summary>
+unit TestDfmParserDUnitX;
 
 interface
 

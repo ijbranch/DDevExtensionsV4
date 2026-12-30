@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DelphiDesignerParser;
-
 /// <summary>
 /// Reads a module's heading and its uses, requires and contains clauses, as the File Selector needs them: which units are
 /// used, where each clause starts and ends, and what makes a clause unsafe to edit ( conditional branches, include files ).
 /// Built on top of TDelphiPreprocessor / TDelphiLexer.
 /// </summary>
+unit DelphiDesignerParser;
 
 interface
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PathCompactorEnvVars;
-
 /// <summary>
 /// Reads and writes the IDE's user-defined macro overrides, and optionally the
 /// Windows user environment, for the IDE Path Compactor.
@@ -27,6 +25,7 @@ unit PathCompactorEnvVars;
 /// list even when running inside the 64-bit IDE — see
 /// <see cref="EnvironmentVariablesKey"/>.
 /// </remarks>
+unit PathCompactorEnvVars;
 
 {$I ..\DelphiExtension.inc}
 

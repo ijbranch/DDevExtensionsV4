@@ -9,8 +9,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DebugVisualizerCore;
-
 /// <summary>
 /// The Debug Visualizer Wizard's rules, free of <c>ToolsAPI</c> and tested: what a new visualizer is made from
 /// ( <see cref="TDebugVisualizerSpec"/> ), what is missing or wrong in it ( <see cref="DebugVisualizerProblems"/> ),
@@ -18,6 +16,7 @@ unit DebugVisualizerCore;
 /// the design-only package ), and writing those files all or none.  The templates are compiled in: nothing is read
 /// from disk.
 /// </summary>
+unit DebugVisualizerCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -1260,7 +1259,7 @@ begin
 end;
 
 var
-  /// <summary>The identifiers the templates write, read when first asked for ( <see cref="ReadTemplateIdentifiers"/> ):
+  /// <summary>The identifiers the templates write, read when first asked for ( <c>ReadTemplateIdentifiers</c> ):
   /// most sessions never open the wizard.  Used on the main thread only.</summary>
   GTemplateIdentifiers: TArray<string>;
 

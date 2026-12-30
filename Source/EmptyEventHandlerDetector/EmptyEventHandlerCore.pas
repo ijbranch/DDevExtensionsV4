@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit EmptyEventHandlerCore;
-
 /// <summary>
 /// The Empty Event Handler Detector's source analysis, kept apart from the IDE plug-in so that the
 /// unit tests can link it ( the plug-in unit needs ToolsAPI ).
 /// </summary>
+unit EmptyEventHandlerCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -68,7 +67,7 @@ const
   /// Events whose empty handler does nothing, without their On.  Left out on purpose: Execute and Update ( an action
   /// with an empty one stays enabled ), Select ( a combo box with one no longer calls OnChange ), DragOver ( with one
   /// the control accepts everything ), GetText ( the field shows nothing ), Exception ( the error is swallowed ).  Of the
-  /// events that end in one of these, <see cref="HasEffectByBeingThere"/> knows those that count.
+  /// events that end in one of these, <c>HasEffectByBeingThere</c> knows those that count.
   /// </summary>
   cIdleEvents       : array[ 0..26 ] of string = ( 'Click', 'Change', 'Create', 'Destroy', 'Show', 'Hide', 'Close', 'CloseQuery',
     'Activate', 'Enter', 'Exit', 'KeyDown', 'KeyUp', 'KeyPress', 'MouseDown', 'MouseUp', 'MouseMove',

@@ -1,6 +1,4 @@
-﻿unit TaskbarIntf;
-
-/// <summary>
+﻿/// <summary>
 /// Delphi import declarations for the Windows 7+ Shell Taskbar API
 /// (<c>ITaskbarList</c> through <c>ITaskbarList4</c>) plus the related
 /// <c>THUMBBUTTON</c>/<c>TBPF_*</c>/<c>STPF_*</c> constants. Used by the
@@ -11,6 +9,7 @@
 /// COM is initialised lazily on the first call to <see cref="CreateTaskbarList"/>
 /// and uninitialised in the unit's finalisation section.
 /// </remarks>
+unit TaskbarIntf;
 
 interface
 

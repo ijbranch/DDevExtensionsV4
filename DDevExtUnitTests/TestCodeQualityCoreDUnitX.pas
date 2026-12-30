@@ -1,4 +1,10 @@
-﻿unit TestCodeQualityCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>CodeQualityCore</c>, the analysis core of the Code Quality Analyser.  Each
@@ -7,6 +13,7 @@
 /// finding, so most cases prove ordinary code is NOT reported, each with a control proving the
 /// check still fires on the defect it exists for.
 /// </summary>
+unit TestCodeQualityCoreDUnitX;
 
 interface
 
@@ -82,6 +89,21 @@ type
     /// </summary>
     [ Test ]
     procedure TestProjectRecordCreationIsNotMissingTryFinally;
+    /// <summary>
+    /// Proves the types of a library the project uses count ( public issue 2 ): its record and its interface with any name
+    /// are not reported.  And that they come last: the project's or the unit's own class of that name still is, a
+    /// well-known record stays one when a library gives it another name, and what a library declares in its
+    /// implementation section is not seen.
+    /// </summary>
+    [ Test ]
+    procedure TestLibraryTypesAreAskedLast;
+    /// <summary>
+    /// Proves a variable of an interface whose name does not start with <c>I</c> and a capital is not reported when the
+    /// interface's declaration is known, the unit's own or the project's; and that a class of that name is, as is a name
+    /// that is an interface in one unit and a class in another.
+    /// </summary>
+    [ Test ]
+    procedure TestDeclaredInterfaceIsKnownByAnyName;
     /// <summary>
     /// Proves prose comments are not reported as commented-out code: "beginning" used to match
     /// <c>begin</c> and a DocInsight line's "function" the routine keyword, each scoring the
@@ -636,6 +658,76 @@ begin
     Assert.AreEqual( 0, Run( '' ), 'passed on under its own name' );
     oTypes.Add( 'unit C; interface type TMoney = A.TMoney deprecated; implementation end.' );
     Assert.AreEqual( 0, Run( '' ), 'the same with a hint directive' );
+  finally
+    oTypes.Free;
+  end;
+end;
+
+procedure TTestCodeQualityCore.TestLibraryTypesAreAskedLast;
+var
+  oProject, oLibrary: TDeclaredTypes;
+
+  function Run( const AOwnTypes, AType: string ): Integer;
+  begin
+    Result          := 0;
+    for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF + AOwnTypes + CRLF +
+      'implementation' + CRLF + 'procedure Run;' + CRLF + 'var M: ' + AType + ';' + CRLF + 'begin' + CRLF +
+      '  M := ' + AType.Replace( 'Intf', 'Impl' ) + '.Create( 1 );' + CRLF + 'end;' + CRLF + 'end.' ),
+      'C:\p\Sample.pas', TCodeQualityOptions.Defaults, oProject, oLibrary ) do
+      if Issue.Category = icMissingTryFinally then
+        Inc( Result );
+  end;
+
+begin
+  oLibrary          := nil;
+  oProject          := TDeclaredTypes.Create;
+  try
+    oLibrary        := TDeclaredTypes.Create;
+    Assert.AreEqual( 1, Run( '', 'TMoney' ), 'nothing known of the record' );
+    Assert.AreEqual( 1, Run( '', 'MoneyIntf' ), 'nothing known of the interface' );
+    oLibrary.Add( 'unit Lib; interface type TMoney = record X: Integer; end; MoneyIntf = interface end; TSize = tagSIZE; ' +
+      'TKnown = class end; implementation type THidden = record X: Integer; end; end.', True );
+    Assert.AreEqual( 0, Run( '', 'TMoney' ), 'a library record' );
+    Assert.AreEqual( 0, Run( '', 'MoneyIntf' ), 'a library interface' );
+    Assert.AreEqual( 1, Run( '', 'TKnown' ), 'a library class' );
+    Assert.AreEqual( 0, Run( '', 'TSize' ), 'a well-known record a library gives another name' );
+    Assert.AreEqual( 1, Run( '', 'THidden' ), 'a record of the library''s implementation section' );
+    Assert.AreEqual( 1, Run( 'type TMoney = class end;', 'TMoney' ), 'the unit''s own class' );
+    oProject.Add( 'unit A; interface type TMoney = class end; MoneyIntf = class end; implementation end.' );
+    Assert.AreEqual( 1, Run( '', 'TMoney' ), 'the project''s class' );
+    Assert.AreEqual( 1, Run( '', 'MoneyIntf' ), 'the project''s class with the interface''s name' );
+  finally
+    oLibrary.Free;
+    oProject.Free;
+  end;
+end;
+
+procedure TTestCodeQualityCore.TestDeclaredInterfaceIsKnownByAnyName;
+var
+  oTypes            : TDeclaredTypes;
+
+  function Run( const AOwnTypes: string ): Integer;
+  begin
+    Result          := 0;
+    for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF + AOwnTypes + CRLF +
+      'implementation' + CRLF + 'procedure Run;' + CRLF + 'var F: MyIntf;' + CRLF + 'begin' + CRLF +
+      '  F := TImpl.Create;' + CRLF + 'end;' + CRLF + 'end.' ), 'C:\p\Sample.pas', TCodeQualityOptions.Defaults, oTypes ) do
+      if Issue.Category = icMissingTryFinally then
+        Inc( Result );
+  end;
+
+begin
+  oTypes            := TDeclaredTypes.Create;
+  try
+    Assert.AreEqual( 1, Run( '' ), 'nothing known of it' );
+    Assert.AreEqual( 0, Run( 'type MyIntf = interface procedure P; end;' ), 'the unit''s own interface' );
+    Assert.AreEqual( 0, Run( 'type MyIntf = interface; MyIntf = interface( IInterface ) end;' ), 'with a forward declaration' );
+    Assert.AreEqual( 0, Run( 'type MyIntf = dispinterface end;' ), 'a dispinterface' );
+    Assert.AreEqual( 1, Run( 'type MyIntf = class end;' ), 'a class' );
+    oTypes.Add( 'unit A; interface type MyIntf = interface end; implementation end.' );
+    Assert.AreEqual( 0, Run( '' ), 'an interface of another unit' );
+    oTypes.Add( 'unit B; interface type MyIntf = class end; implementation end.' );
+    Assert.AreEqual( 1, Run( '' ), 'a class in a third unit' );
   finally
     oTypes.Free;
   end;

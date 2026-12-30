@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FaultRules;
-
 /// <summary>Which exceptions are a fault of ours, whatever the code that raised them was doing.</summary>
 /// <remarks>RTL only, so the test suite links it.  A handler at the IDE's boundary may have to catch every class,
 /// because the IDE's own are not known; it asks here, so a defect of ours is not reported as the IDE's or the
 /// user's.</remarks>
+unit FaultRules;
 
 interface
 

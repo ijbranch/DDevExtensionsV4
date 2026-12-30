@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DelphiExpr;
-
 /// <summary>
 /// Expression-tree builder used by the preprocessor to evaluate $IF (...) expressions. Splits
 /// the parse into arithmetic IExprNode (returning Int/Float/String) and Boolean IBoolNode
 /// (returning True/False) trees so operator precedence and type-checking are straightforward.
 /// </summary>
+unit DelphiExpr;
 
 interface
 

@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FeatureSwitches;
-
 /// <summary>
 /// Parses the <c>DDevExtensions.DisabledFeatures</c> environment variable (a <c>;</c>-separated list of feature
 /// names) and reports names that matched no feature, so a typo in a test switch is not silently ignored.
 /// </summary>
+unit FeatureSwitches;
 
 interface
 

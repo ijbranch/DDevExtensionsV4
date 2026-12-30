@@ -1,6 +1,4 @@
-﻿unit VirtTreeHandler;
-
-/// <summary>
+﻿/// <summary>
 /// Generic adapter that drives the IDE's internal Virtual Tree (the IDE
 /// ships its own copy of <c>VirtualTrees</c> inside <c>vclide.bpl</c>) by
 /// resolving its methods and properties at run-time via RTTI plus the
@@ -14,6 +12,7 @@
 /// direct symbol import from
 /// <c>vclide.bpl</c>.
 /// </remarks>
+unit VirtTreeHandler;
 
 interface
 

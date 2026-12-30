@@ -9,11 +9,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageVisualForms;
-
 /// <summary>The Visual Forms options page: whether open forms are captured by themselves, the thumbnails' size, zoom
 /// step and layout, and the folder the pictures are kept in.  The shortcut that opens the window is on the Key Bindings
 /// page, with the other features' shortcuts.</summary>
+unit FrmeOptionPageVisualForms;
 
 interface
 

@@ -1,4 +1,10 @@
-﻿unit UsesClauseShapes;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// Generated layouts of a unit's uses clauses, and a reader that takes a unit apart again, for tests that edit uses clauses:
@@ -6,6 +12,7 @@
 /// </summary>
 /// <remarks>The reader uses the lexer only, none of the code under test, and keeps every token: a name glued to the one
 /// before it, a missing or a stray comma shows.</remarks>
+unit UsesClauseShapes;
 
 interface
 

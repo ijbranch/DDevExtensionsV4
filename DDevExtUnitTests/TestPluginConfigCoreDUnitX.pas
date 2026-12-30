@@ -1,9 +1,16 @@
-﻿unit TestPluginConfigCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>PluginConfigCore</c>: how DDevExtensions keeps its one settings file (every feature's
 /// options) from being truncated by a crash or overwritten after a failed read.
 /// </summary>
+unit TestPluginConfigCoreDUnitX;
 
 interface
 

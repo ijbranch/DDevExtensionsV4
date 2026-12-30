@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VersionInfoKeys;
-
 /// <summary>
 /// Parsing and editing of the IDE's <c>VerInfo_Keys</c> project option: a <c>;</c>-separated list
 /// of <c>Name=Value</c> pairs.  Kept free of ToolsAPI so it can be unit-tested.  The RTL's
@@ -15,6 +13,7 @@ unit VersionInfoKeys;
 /// value such as <c>Ian's Company</c> swallowed every key after it.  Also holds
 /// <see cref="ProjectRelativePath"/> and <c>TOwnersFirst</c>, the other ToolsAPI-free pieces of <c>ProjectResource</c>.
 /// </summary>
+unit VersionInfoKeys;
 
 interface
 

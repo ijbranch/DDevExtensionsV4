@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit InterceptImpl;
-
 /// <summary>
 /// In-DLL implementation of the CompileInterceptor host services. Maintains the list of
 /// registered <see cref="ICompileInterceptor"/> plug-ins, fans out compiler callbacks to
 /// each plug-in (in last-registered-first order), and exposes the
 /// <c>GetCompileInterceptorServices</c> entry point used by client packages.
 /// </summary>
+unit InterceptImpl;
 
 {$I CompileInterceptor.inc}
 

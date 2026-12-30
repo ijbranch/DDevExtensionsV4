@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeStyleChecker;
-
 /// <summary>
 /// DDevExtensions plugin that scans Pascal sources in the active project for naming-convention
 /// violations (T/I/F/E/P prefixes, parameter and variable prefix rules, missing unit-scope prefixes)
 /// and a configurable set of anti-patterns (empty finally, nested with, deep nesting, long methods,
 /// long parameter lists). Reports violations through a dockable results form.
 /// </summary>
+unit CodeStyleChecker;
 
 {$I ..\DelphiExtension.inc}
 

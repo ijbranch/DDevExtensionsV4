@@ -1,4 +1,10 @@
-﻿unit TestPathCompactorDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>PathCompactorCore</c> — the RTL-only analysis
@@ -13,6 +19,7 @@
 /// IDE present. Existence probing is switched off throughout — these fixtures
 /// describe directory layouts that do not exist on the test machine.
 /// </remarks>
+unit TestPathCompactorDUnitX;
 
 interface
 

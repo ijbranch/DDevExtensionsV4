@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit StructureViewCollapse;
-
 /// <summary>
 /// Structure View collapse: a shortcut collapses the Structure View's tree ( and, when chosen, gives it the focus on
 /// its first node ), and an editor switch can collapse it by itself.  The shortcut is set on the Key Bindings page
@@ -22,6 +20,7 @@ unit StructureViewCollapse;
 /// binding, the editor-services notifier and the retry timers are taken out when the feature is destroyed at wizard
 /// shutdown.
 /// </summary>
+unit StructureViewCollapse;
 
 {$I ..\DelphiExtension.inc}
 
@@ -65,17 +64,17 @@ type
     /// still tries, and reports.</summary>
     FTreeUnsupported: Boolean;
     /// <summary>Registers the collapse key binding.</summary>
-    /// <exception cref="ENotSupportedException">The IDE has no keyboard services.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no keyboard services.</exception>
     procedure RegisterBinding;
     /// <summary>Detaches the binding object and releases its registration, if any.</summary>
-    /// <exception cref="Exception">Whatever the IDE raises removing the binding; it is let go of all the same.
+    /// <exception cref="System.SysUtils.Exception">Whatever the IDE raises removing the binding; it is let go of all the same.
     /// </exception>
     procedure UnregisterBinding;
     /// <summary>Registers the editor-services notifier.</summary>
-    /// <exception cref="ENotSupportedException">The IDE has no editor services.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no editor services.</exception>
     procedure RegisterEditorNotifier;
     /// <summary>Detaches the notifier object and releases its registration, if any.</summary>
-    /// <exception cref="Exception">Whatever the IDE raises removing the notifier; it is let go of all the same.
+    /// <exception cref="System.SysUtils.Exception">Whatever the IDE raises removing the notifier; it is let go of all the same.
     /// </exception>
     procedure UnregisterEditorNotifier;
     /// <summary>Drops any retry due and stops both timers.</summary>
@@ -84,27 +83,27 @@ type
     procedure ArmRetry;
     /// <summary>A retry timer's tick: collapses again while the source editor is current, and arms the next retry.
     /// </summary>
-    /// <exception cref="Exception">The collapse failed ( reported once ).</exception>
+    /// <exception cref="System.SysUtils.Exception">The collapse failed ( reported once ).</exception>
     procedure RetryTick;
     /// <summary>An editor view became active: when <see cref="AutoCollapseWanted"/>, resets a structure context left
     /// on the designer, collapses at once and starts the retries.</summary>
-    /// <exception cref="Exception">Resetting the structure context or collapsing failed, for instance the IDE's
+    /// <exception cref="System.SysUtils.Exception">Resetting the structure context or collapsing failed, for instance the IDE's
     /// structure tree lacks a member the collapse needs ( reported once: auto-collapse then stops until the options are
     /// saved ).</exception>
     procedure EditorViewActivated;
     /// <summary>The collapse shortcut was pressed: collapses, and gives the tree the focus when
     /// <see cref="MakeActive"/>.</summary>
-    /// <exception cref="ENotSupportedException">The IDE's structure tree lacks a member the collapse needs.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE's structure tree lacks a member the collapse needs.</exception>
     procedure CollapseByShortCut;
     /// <summary>Collapses for an editor switch or a retry, unless the tree has been found unusable.</summary>
-    /// <exception cref="Exception">The collapse failed, for instance the IDE's structure tree lacks a member it needs
+    /// <exception cref="System.SysUtils.Exception">The collapse failed, for instance the IDE's structure tree lacks a member it needs
     /// ( the first time only ).</exception>
     procedure AutoCollapseNow;
     /// <summary>Collapses the Structure View's tree.  Does nothing when the Structure View has never been created.
     /// </summary>
     /// <param name="AFocusTree">True to give the tree the focus on its first node first ( the shortcut with
     /// <see cref="MakeActive"/> on ).</param>
-    /// <exception cref="ENotSupportedException">The Structure View has no tree, or the tree lacks a member the
+    /// <exception cref="System.SysUtils.ENotSupportedException">The Structure View has no tree, or the tree lacks a member the
     /// collapse needs ( a changed IDE ).</exception>
     procedure Collapse( const AFocusTree: Boolean );
     /// <summary>The IDE dropped the key binding itself: lets go of the registration without removing it again.
@@ -122,17 +121,17 @@ type
   public
     /// <summary>Creates the configuration, loads its settings, creates the retry timers and registers what the
     /// settings ask for.</summary>
-    /// <exception cref="ENotSupportedException">The IDE has no keyboard or editor services.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no keyboard or editor services.</exception>
     constructor Create;
     /// <summary>Takes out the notifier, the timers and the key binding, then frees the configuration.</summary>
-    /// <exception cref="Exception">Whatever the IDE raises removing a registration; the rest is taken out and the
+    /// <exception cref="System.SysUtils.Exception">Whatever the IDE raises removing a registration; the rest is taken out and the
     /// configuration freed all the same.</exception>
     destructor Destroy; override;
     /// <summary>Registers the key binding and the editor notifier, or takes them out, to match the settings: the
     /// binding while <see cref="Active"/> with a <see cref="CollapseShortCut"/>, the notifier while
     /// <see cref="Active"/> and <see cref="AutoCollapse"/>.  A new shortcut takes effect at once.</summary>
-    /// <exception cref="ENotSupportedException">The IDE has no keyboard or editor services.</exception>
-    /// <exception cref="Exception">Whatever the IDE raises removing the old registrations.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no keyboard or editor services.</exception>
+    /// <exception cref="System.SysUtils.Exception">Whatever the IDE raises removing the old registrations.</exception>
     procedure ApplySettings;
   published
     /// <summary>True while the feature works: its shortcut and its auto-collapse.</summary>
@@ -149,8 +148,8 @@ type
 
 /// <summary>Starts or stops Structure View collapse by creating or freeing its configuration.</summary>
 /// <param name="Unload">False to start the feature, True to stop it ( at wizard shutdown ).</param>
-/// <exception cref="ENotSupportedException">The IDE has no keyboard or editor services.</exception>
-/// <exception cref="Exception">Whatever the IDE raises removing a registration at shutdown.</exception>
+/// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no keyboard or editor services.</exception>
+/// <exception cref="System.SysUtils.Exception">Whatever the IDE raises removing a registration at shutdown.</exception>
 procedure InitPlugin( Unload: Boolean );
 
 var
@@ -311,7 +310,7 @@ end;
 /// <param name="AType">The tree's RTTI type.</param>
 /// <param name="AName">The method's name.</param>
 /// <returns>The method.</returns>
-/// <exception cref="ENotSupportedException">The tree has no such method.</exception>
+/// <exception cref="System.SysUtils.ENotSupportedException">The tree has no such method.</exception>
 function TreeMethod( const AType: TRttiType; const AName: string ): TRttiMethod;
 begin
   Result            := AType.GetMethod( AName );
@@ -324,7 +323,7 @@ end;
 /// <param name="AType">The tree's RTTI type.</param>
 /// <param name="AName">The property's name.</param>
 /// <returns>The property.</returns>
-/// <exception cref="ENotSupportedException">The tree has no such property.</exception>
+/// <exception cref="System.SysUtils.ENotSupportedException">The tree has no such property.</exception>
 function TreeProperty( const AType: TRttiType; const AName: string ): TRttiProperty;
 begin
   Result            := AType.GetProperty( AName );
@@ -337,7 +336,7 @@ end;
 /// <param name="AType">The tree's RTTI type.</param>
 /// <param name="AName">The property's name.</param>
 /// <returns>The property.</returns>
-/// <exception cref="ENotSupportedException">The tree has no such property.</exception>
+/// <exception cref="System.SysUtils.ENotSupportedException">The tree has no such property.</exception>
 function TreeIndexedProperty( const AType: TRttiType; const AName: string ): TRttiIndexedProperty;
 begin
   Result            := AType.GetIndexedProperty( AName );

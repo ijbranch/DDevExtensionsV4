@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestVisualFormsPictureDUnitX;
-
 /// <summary>Tests for <c>VisualFormsPicture</c>: real forms that are never shown, drawn and read back by pixel.</summary>
+unit TestVisualFormsPictureDUnitX;
 
 interface
 

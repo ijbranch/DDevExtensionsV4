@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageExternalModMonitor;
-
 /// <summary>
 /// Options page frame that exposes the user-configurable settings of the External Mod
 /// Monitor plug-in ( active flag, debounce window, monitored extensions, notifications
 /// and project-load grace period ) inside the DDevExtensions options dialog.
 /// </summary>
+unit FrmeOptionPageExternalModMonitor;
 
 {$I ..\DelphiExtension.inc}
 

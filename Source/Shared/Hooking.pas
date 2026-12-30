@@ -4,14 +4,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit Hooking;
-
 /// <summary>
 /// Low-level x86/x64 code patching primitives used to redirect, hook and unhook procedure calls
 /// in-process. Provides VMT manipulation, relative call/jump rewriting, WinAPI hot-patch
 /// detection and a small disassembler used to compute trampoline sizes. Range and overflow checks are
 /// disabled throughout because this unit performs deliberate pointer arithmetic with Integer overflows.
 /// </summary>
+unit Hooking;
 
 // Don't ever activate them here. This unit depends on pointer arithmetic with Integer overflows.
 {$RANGECHECKS OFF}

@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestWatchPropertyGroupsCoreDUnitX;
-
 /// <summary>
 /// Watch Property Groups' IDE-free rules ( <c>WatchPropertyGroupsCore</c> ): property lines parsed and checked, the
 /// expression built for each property, group names, the groups' stored text read back, damaged text kept and refusing
@@ -15,6 +13,7 @@ unit TestWatchPropertyGroupsCoreDUnitX;
 /// evaluates a group through a fake debugger.  Brought from Plus Pack's <c>PlusPack.Tests.WatchPropertyGroups</c> with
 /// the code ( its registry store tests replaced: V4 keeps the groups as text in DDevExtensions' settings file ).
 /// </summary>
+unit TestWatchPropertyGroupsCoreDUnitX;
 
 interface
 

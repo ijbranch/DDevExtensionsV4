@@ -1,9 +1,8 @@
-﻿unit CodeInsightHandling;
-
-/// <summary>
+﻿/// <summary>
 /// Hooks TIDEPopupListBox.EditorKey so that pressing TAB inside a Code Insight pop-up
 /// completes the suggestion in the same way ENTER does. Required IDE: Delphi 2009+.
 /// </summary>
+unit CodeInsightHandling;
 
 {
   IDE Version: 2009+

@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageComponentSelector;
-
 /// <summary>
 /// Implements the IDE options page frame for the Component Selector feature, exposing
 /// the active flag, search-mode toggles and the focus hotkey to the user.
 /// </summary>
+unit FrmeOptionPageComponentSelector;
 
 {$I ..\DelphiExtension.inc}
 

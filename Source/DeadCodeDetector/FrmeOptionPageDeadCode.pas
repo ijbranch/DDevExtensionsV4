@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDeadCode;
-
 /// <summary>
 /// IDE Tools options page frame for the Dead Code Detector plugin. Exposes the
 /// Enabled flag, the procedure/field checks, and an editable ignore-pattern list.
 /// </summary>
+unit FrmeOptionPageDeadCode;
 
 {$I ..\DelphiExtension.inc}
 

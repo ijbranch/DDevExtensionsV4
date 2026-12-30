@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit OptionsListHelp;
-
 /// <summary>
 /// F1 in the list of pages of the IDE's Options dialog: on one of our entries it opens the user guide, on any other the
 /// IDE keeps it.
 /// </summary>
 /// <remarks>The list is the IDE's own virtual tree, whose class cannot be linked, so it is read through RTTI.  Free of
 /// <c>ToolsAPI</c>, so the test suite can link it.</remarks>
+unit OptionsListHelp;
 
 interface
 

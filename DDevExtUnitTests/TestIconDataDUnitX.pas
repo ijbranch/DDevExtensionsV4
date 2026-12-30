@@ -1,9 +1,16 @@
-﻿unit TestIconDataDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>IconData</c>, the <c>.ico</c> reader behind Set Versioninfo's Main Icon page, on icon files written
 /// to a temporary folder.
 /// </summary>
+unit TestIconDataDUnitX;
 
 interface
 

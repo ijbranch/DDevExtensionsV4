@@ -9,12 +9,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VisualFormsPicture;
-
 /// <summary>Visual Forms' pictures: draws a form or frame into a bitmap, keeps it as a PNG file, and makes the
 /// thumbnail shown.  Free of ToolsAPI, so the test suite can link it.
 /// <para>The form is drawn by the VCL ( <c>PaintTo</c> ), never copied from the screen: no window is brought to the
 /// front, and a form behind others comes out whole ( XE Plus Pack copied the screen for some forms ).</para></summary>
+unit VisualFormsPicture;
 
 interface
 

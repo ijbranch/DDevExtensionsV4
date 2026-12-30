@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DecirculariserCore;
-
 /// <summary>
 /// Pure analysis core for the Decirculariser: finds the entangled groups of units in a
 /// project, judges how dangerous each one is, and works out what it would actually take to
@@ -46,6 +44,7 @@ unit DecirculariserCore;
 /// ( <c>CanAutoRemove</c> ) - <see cref="RemoveUsesEntry"/> returns the edited text, and the
 /// IDE plugin decides whether to apply it.
 /// </remarks>
+unit DecirculariserCore;
 
 {$I ..\DelphiExtension.inc}
 

@@ -9,13 +9,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VisualFormsCore;
-
 /// <summary>The rules of Visual Forms, free of the IDE so they are tested outside it: where a form's picture is kept
 /// and when it is out of date, which forms the window shows, how they are laid out, and what typing finds.  A fresh
 /// implementation of XE Plus Pack's Visual Forms.  Two differences are deliberate: a picture is named after the form
 /// file's whole path, not its file name alone, so two units of one name each keep their own, and the date it was taken
 /// from is kept in an index, not in the picture file's own date.</summary>
+unit VisualFormsCore;
 
 interface
 

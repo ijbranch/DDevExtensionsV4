@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DelphiLexer;
-
 /// <summary>
 /// Hand-written lexer for Object Pascal source. Produces a stream of TToken values classified by
 /// TTokenKind (symbols, identifiers, keywords, comments, directives, numeric and string literals)
@@ -15,6 +13,7 @@ unit DelphiLexer;
 /// preferred; PUTF8Char/UTF8Char aliases are provided so the same code compiles on pre-Unicode
 /// Delphi versions.
 /// </summary>
+unit DelphiLexer;
 
 {$STRINGCHECKS OFF}
 {$DEFINE SUPPORTS_INLINE}

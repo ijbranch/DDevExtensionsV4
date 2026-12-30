@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ShortCutUses;
-
 /// <summary>Every shortcut a DDevExtensions feature binds, and the one check for two of them on the same key
 /// ( 2026-12-15: shortcuts are set on four options pages; only the Key Bindings page checked, and only its own
 /// keys, so a Component Selector or Unit Selector key could take one already in use without a word ).</summary>
 /// <remarks>Each feature registers a source as it starts and takes it out as it stops.  Options OK saves every page in
 /// turn, so the check is made once, after the last ( <c>TShortCutSaveCheck</c> ): a page checking as it saved still saw
 /// the old key of a page saved after it ( 2026-12-15 ).  No ToolsAPI, so the test suite links it.</remarks>
+unit ShortCutUses;
 
 interface
 

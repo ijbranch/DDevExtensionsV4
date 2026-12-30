@@ -1,4 +1,10 @@
-﻿unit TestUnusedUnitCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>UnusedUnitCore</c>, the analyser behind the Unused Unit Detector.  A
@@ -7,6 +13,7 @@
 /// "used".  One case proves a genuinely unused unit IS reported (the detector used to report
 /// nothing at all); every other case is a way a unit is needed without being named in the code.
 /// </summary>
+unit TestUnusedUnitCoreDUnitX;
 
 interface
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit BuildStatisticsCore;
-
 /// <summary>
 /// The data behind the Build Statistics dialog: what one build compiled, how long each unit took and what the style
 /// check found.  Free of the IDE, so it can be unit-tested; <c>CompileProgress</c> feeds it.
@@ -18,6 +16,7 @@ unit BuildStatisticsCore;
 /// that source is still open, and closes each source once the unit is compiled.  So the unit opened last is the one
 /// being compiled: a unit's time runs while it is the last one open, and stands still while a unit it uses is compiled.
 /// </remarks>
+unit BuildStatisticsCore;
 
 {$I ..\DelphiExtension.inc}
 

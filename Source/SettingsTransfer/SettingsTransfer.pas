@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SettingsTransfer;
-
 /// <summary>Export Options: export every DDevExtensions option to one file, and import one, on the Export Options
 /// options page.</summary>
 /// <remarks>An import takes effect when Delphi restarts.  It first saves the settings it replaces as an export of
 /// their own ( in <c>Backups</c> beside the settings ), then writes the imported files and stops this IDE saving any
 /// setting until the restart, so nothing still in memory writes older values over them.  It is refused while another
 /// Delphi IDE runs: that IDE would write its own older values back.</remarks>
+unit SettingsTransfer;
 
 interface
 
@@ -75,7 +74,7 @@ type
     /// <returns>The backup of the settings it replaced: an export, or a folder of the files as they were when the
     /// settings document could not be read or did not exist; empty when there were no files.</returns>
     /// <exception cref="ESettingsArchive">The export is not one this version can install.</exception>
-    /// <exception cref="EInvalidOpException">Another Delphi IDE of this version is running.</exception>
+    /// <exception cref="System.SysUtils.EInvalidOpException">Another Delphi IDE of this version is running.</exception>
     function ImportFrom( const AArchive: string ): string;
     /// <summary>True when another Delphi IDE of this version is running ( it shares the settings ): an import must
     /// wait until it is closed.</summary>

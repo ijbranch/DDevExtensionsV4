@@ -1,10 +1,17 @@
-﻿unit TestIDEHashListsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>IDEHashLists</c>: the string hash, the string-keyed hash tables
 /// File Selector relies on, and the pointer-keyed bucket lists.  Run on Win64 as well as Win32:
 /// the original hash was x86 assembler that read the wrong registers on x64.
 /// </summary>
+unit TestIDEHashListsDUnitX;
 
 interface
 

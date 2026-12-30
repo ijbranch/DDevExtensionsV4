@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ThemedDialogs;
-
 /// <summary>What the dialogs built in code share, free of <c>ToolsAPI</c>: the host's theming as a callback, a themed
 /// message box, and centring on the main window.</summary>
+unit ThemedDialogs;
 
 interface
 

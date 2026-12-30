@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DelphiParserContainers;
-
 /// <summary>
 /// Lightweight container helper used by the Pascal lexer/parser units: THashtable wraps TStringList to
 /// provide hash-table semantics.
 /// </summary>
+unit DelphiParserContainers;
 
 {$DEFINE D9}
 

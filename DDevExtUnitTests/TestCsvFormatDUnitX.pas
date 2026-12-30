@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestCsvFormatDUnitX;
-
 /// <summary>
 /// DUnitX coverage of <c>CsvFormat</c>, the rules every exported or copied list follows.
 /// </summary>
+unit TestCsvFormatDUnitX;
 
 interface
 

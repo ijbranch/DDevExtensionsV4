@@ -9,14 +9,13 @@
 {******************************************************************************}
 {$A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
 
-unit ToolsAPIHelpers;
-
 /// <summary>
 /// Higher-level helpers built on top of the open ToolsAPI: locating the active project,
 /// reading source out of edit buffers as UTF-8, querying the form-resource type of a unit,
 /// creating new IDE toolbars, navigating the component palette and resolving env-option paths
 /// for a particular platform/personality.
 /// </summary>
+unit ToolsAPIHelpers;
 
 interface
 

@@ -4,12 +4,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SimpleXmlDoc;
-
 /// <summary>
 /// Default implementation of the SimpleXmlIntf contract, over Delphi's MSXML-backed XMLDoc unit.  Provides the
 /// LoadXmlDocument / NewXmlDocument factory functions used by SimpleXmlImport.
 /// </summary>
+unit SimpleXmlDoc;
 
 interface
 
@@ -97,11 +96,11 @@ type
     /// and then replacing Filename with it, so the target is never left half-written.
     /// </summary>
     /// <param name="Filename">Destination file.</param>
-    /// <exception cref="EInOutError">Raised when the finished file cannot replace Filename (for example, it is read-only).</exception>
+    /// <exception cref="System.SysUtils.EInOutError">Raised when the finished file cannot replace Filename (for example, it is read-only).</exception>
     procedure SaveToFile( const Filename: string );
     /// <summary>IXmlDocument: writes the bytes SaveToFile would write, to a stream.</summary>
     /// <param name="Stream">Receives them, from its position on.</param>
-    /// <exception cref="EOleException">The backend could not write the document.</exception>
+    /// <exception cref="System.Win.ComObj.EOleException">The backend could not write the document.</exception>
     procedure SaveToStream( const Stream: TStream );
     /// <summary>IXmlDocument: has the document saved as UTF-8 when it was read from a file that declares another
     /// encoding.  A document that declares none is UTF-8 already, and is left alone.</summary>

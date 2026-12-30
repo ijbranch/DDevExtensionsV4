@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestActivateProjectCoreDUnitX;
-
 /// <summary>
 /// Tests for <c>ActivateProjectCore</c>, Activate Project's rules free of the IDE, taken from Plus Pack's
 /// <c>PlusPack.Tests.ActivateProjectSettings</c> with it ( its registry round trip dropped: V4 stores the settings
 /// through <c>TPluginConfig</c> ), plus the shared project lookup that Switch to Module Project now uses, the Key
 /// Bindings page's shortcut check and the state of the options moved to the Projects page.
 /// </summary>
+unit TestActivateProjectCoreDUnitX;
 
 interface
 

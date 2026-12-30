@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageCodeStyle;
-
 /// <summary>
 /// Options-dialog frame embedded in the DDevExtensions tree page system. Exposes every
 /// configurable Code Style Checker setting and writes the user's choices back to the plugin.
 /// </summary>
+unit FrmeOptionPageCodeStyle;
 
 {$I ..\DelphiExtension.inc}
 
@@ -46,7 +45,7 @@ type
     chkCheckVariablePrefixes: TCheckBox;
     /// <summary>Summary label showing how many type-prefix rules are configured.</summary>
     lblRulesSummary: TLabel;
-    /// <summary>Opens the <see cref="TFormTypePrefixEditor"/> dialog.</summary>
+    /// <summary>Opens the <see cref="FrmTypePrefixEditor.TFormTypePrefixEditor"/> dialog.</summary>
     btnEditRules: TBitBtn;
     /// <summary>Group hosting the uses-clause options.</summary>
     grpUsesClause: TGroupBox;

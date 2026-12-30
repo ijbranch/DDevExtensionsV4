@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestShortCutUsesDUnitX;
-
 /// <summary>Tests of <c>ShortCutUses</c>: every feature's shortcuts, and the one clash check.</summary>
+unit TestShortCutUsesDUnitX;
 
 interface
 

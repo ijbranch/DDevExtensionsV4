@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ExternalModMonitor;
-
 /// <summary>
 /// Real-time external file modification detector. Watches the directories of all open
 /// projects for changes to source files ( .pas, .inc, .dfm, .dpr, etc. ) and silently
@@ -19,6 +17,7 @@ unit ExternalModMonitor;
 /// holding changes made during a compile or just after a project is opened until that is over, and
 /// saying in Messages which changed files it did not refresh. Inspired by VSoft.ExternalModDetector.
 /// </summary>
+unit ExternalModMonitor;
 
 {$I ..\DelphiExtension.inc}
 

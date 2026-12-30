@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDfmPas;
-
 /// <summary>
 /// Tree-page options frame for the DFM/PAS Consistency plugin. Presents a single enable toggle
 /// and persists it via the underlying plugin.
 /// </summary>
+unit FrmeOptionPageDfmPas;
 
 {$I ..\DelphiExtension.inc}
 

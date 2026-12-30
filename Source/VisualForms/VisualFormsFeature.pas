@@ -9,8 +9,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VisualFormsFeature;
-
 /// <summary>
 /// Visual Forms: a dockable window that shows the active project's forms, frames and data modules as thumbnails.  View >
 /// Visual Forms and Tools > DDevExtensions > Units > Visual Forms open it.
@@ -21,6 +19,7 @@ unit VisualFormsFeature;
 /// <para>Two loaders, as Watch Property Groups: the expert loader registers the dockable form, so a desktop that holds
 /// the window can restore it; the late loader adds the menu items.  At wizard shutdown they run in reverse.</para>
 /// </summary>
+unit VisualFormsFeature;
 
 {$I ..\DelphiExtension.inc}
 

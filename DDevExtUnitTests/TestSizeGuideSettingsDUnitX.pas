@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestSizeGuideSettingsDUnitX;
-
 /// <summary>
 /// Tests for <c>SizeGuideSettings</c>, the Window Size Guides' settings and rules.  The rules and settings cases are
 /// Plus Pack's <c>PlusPack.Tests.ResolutionRules</c> and <c>PlusPack.Tests.ResolutionSettings</c>, ported with the unit
 /// ( its registry store replaced by the stored strings ); the migration and stored-string cases are new.
 /// </summary>
+unit TestSizeGuideSettingsDUnitX;
 
 interface
 

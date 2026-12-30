@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit Main;
-
 /// <summary>
 /// Orchestration unit of the DDevExtensions expert DLL. Owns the IDE menu, plug-in load lifecycle (expert-loader and
 /// late-loader queues), the AppData configuration directory and the global
@@ -23,6 +21,7 @@ unit Main;
 /// <para><b>Late vs Expert loaders:</b> Expert loaders run before the main
 /// IDE form exists; late loaders run after the IDE has fully initialised.</para>
 /// </remarks>
+unit Main;
 
 {$I DelphiExtension.inc}
 

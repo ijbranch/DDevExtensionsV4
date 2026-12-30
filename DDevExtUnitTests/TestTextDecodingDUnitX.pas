@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestTextDecodingDUnitX;
-
 /// <summary>Tests of <c>TextDecoding</c>: the two ways a file's bytes become text.</summary>
+unit TestTextDecodingDUnitX;
 
 interface
 

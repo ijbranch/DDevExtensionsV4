@@ -1,4 +1,10 @@
-﻿unit TestDelphiPreprocDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DelphiPreproc</c>, the conditional-compilation
@@ -11,6 +17,7 @@
 /// Converted from the retired console harness <c>TestDelphiPreproc.pas</c>.  No
 /// include-file or $IF resolver events are needed: every case uses plain symbols.
 /// </remarks>
+unit TestDelphiPreprocDUnitX;
 
 interface
 

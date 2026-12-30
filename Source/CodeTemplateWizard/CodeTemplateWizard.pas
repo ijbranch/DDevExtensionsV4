@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeTemplateWizard;
-
 /// <summary>
 /// The Code Template Wizard feature: a four-page wizard that makes or edits an IDE code template, opened from File >
 /// New > Other ( a gallery item, category Other ), from Edit > Edit Code Template ( when the active file is an
@@ -22,6 +20,7 @@ unit CodeTemplateWizard;
 /// shutdown.  It keeps no IDE module: the active one is looked up inside each call.  The rules are in
 /// <see cref="CodeTemplateCore"/>, the windows in <see cref="CodeTemplateViews"/>.
 /// </summary>
+unit CodeTemplateWizard;
 
 {$I ..\DelphiExtension.inc}
 

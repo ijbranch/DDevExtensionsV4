@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestDirectiveRulesDUnitX;
-
 /// <summary>Tests of the directive rules the source scanners share: <c>DirectiveRules</c> and
 /// <c>DelphiPreproc.JudgeDefinedCondition</c>.</summary>
+unit TestDirectiveRulesDUnitX;
 
 interface
 

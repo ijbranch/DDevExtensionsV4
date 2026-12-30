@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestPaletteIconGuardDUnitX;
-
 /// <summary>
 /// DUnitX test fixture for <c>PaletteIconGuard.SilenceImport</c>, which stops the 64-bit IDE's palette icon search at
 /// close.  Win64 only, like the guard.  It silences an import of this test executable itself, and puts it back
 /// afterwards, because the suite runs every test twice.
 /// </summary>
+unit TestPaletteIconGuardDUnitX;
 
 interface
 

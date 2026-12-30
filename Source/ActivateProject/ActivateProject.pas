@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActivateProject;
-
 /// <summary>
 /// Activate Project: a Project > Activate Project menu ( before Project Options ) with Activate Project ( a list of
 /// the group's projects ), Switch Project forwards and backwards ( an Alt+Tab-style popup ), Create Preview from
@@ -24,6 +22,7 @@ unit ActivateProject;
 /// the feature is destroyed at wizard shutdown.  The Projects page it registers also holds the
 /// options of Switch Project for File and of Show project for active file, which stay stored where they were.
 /// </summary>
+unit ActivateProject;
 
 {$I ..\DelphiExtension.inc}
 

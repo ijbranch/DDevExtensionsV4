@@ -9,13 +9,12 @@
 {******************************************************************************}
 {$A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
 
-unit FrmBase;
-
 /// <summary>
 /// Common ancestor for every dialog the plugin presents. Suppresses resource errors while its own
 /// .dfm stream is read, so stale streams still load, normalises every control's font to the IDE default and swaps
 /// in THtHintWindow for the duration of ShowModal so hints can use inline mark-up.
 /// </summary>
+unit FrmBase;
 
 interface
 

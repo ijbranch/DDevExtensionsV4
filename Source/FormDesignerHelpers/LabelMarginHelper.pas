@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit LabelMarginHelper;
-
 /// <summary>
 /// Patches TLabel so that, in the form designer, a new label starts with a bottom margin of zero.  Toggle the
 /// behaviour via SetLabelMarginActive.
@@ -17,6 +15,7 @@ unit LabelMarginHelper;
 /// value, written to the form file like any other, and a label that is read ( a form opened, a paste, an undo ) starts
 /// from 3 again before its stored properties are read: what the designer shows is what the program shows.
 /// </remarks>
+unit LabelMarginHelper;
 
 {$I ..\DelphiExtension.inc}
 

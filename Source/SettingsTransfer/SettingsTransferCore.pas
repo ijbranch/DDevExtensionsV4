@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SettingsTransferCore;
-
 /// <summary>The rules of Export Options, free of the IDE so the test suite can link them: what a settings export
 /// holds, how it is written and checked, and the per-machine values that never travel in one.</summary>
 /// <remarks>An export is a zip file holding <c>Manifest.json</c> and up to three files: the settings document, the
 /// Dependency Viewer's layer configuration and the Library Path Sorter's backup history.  Entries are read by their
 /// fixed names and written to paths the caller gives, so no name in an archive is ever used as a path.</remarks>
+unit SettingsTransferCore;
 
 interface
 

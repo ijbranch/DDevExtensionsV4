@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestActivateProjectViewsDUnitX;
-
 /// <summary>
 /// Tests for the Switch Project popup's rules ( <c>ActivateProjectCore</c>'s layout and keys ) and for how
 /// <c>ActivateProjectViews</c> loads a project's picture, taken from Plus Pack's <c>PlusPack.Tests.SwitchPopup</c>.
 /// </summary>
+unit TestActivateProjectViewsDUnitX;
 
 interface
 

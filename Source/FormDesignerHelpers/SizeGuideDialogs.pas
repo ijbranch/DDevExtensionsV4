@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SizeGuideDialogs;
-
 /// <summary>
 /// The two small dialogs of the Window Size Guides options: Add Size Guide ( name, width, height, and the aspect ratio
 /// worked out as they are typed ) and Colours ( the colours the outlines take in turn ).  Taken from Plus Pack's
 /// <c>PP.ResolutionDialogs</c>, itself after XE Plus Pack's Add Resolution and Colors dialogs.  Built in code, laid
 /// out for the IDE's default font with room to spare.
 /// </summary>
+unit SizeGuideDialogs;
 
 interface
 

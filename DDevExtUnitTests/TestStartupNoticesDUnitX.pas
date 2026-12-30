@@ -1,8 +1,15 @@
-﻿unit TestStartupNoticesDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>StartupNotices</c>: what DDevExtensions says while the IDE loads waits until the IDE is up.
 /// </summary>
+unit TestStartupNoticesDUnitX;
 
 interface
 

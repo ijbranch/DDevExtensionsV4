@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FileActionsCore;
-
 /// <summary>
 /// File Actions' rules, free of <c>ToolsAPI</c> and tested: which commands each menu shows and when each can run, the
 /// menu layout and captions, the files Delete File takes ( its associates, and each <c>.dcu</c> in the unit output
@@ -20,6 +18,7 @@ unit FileActionsCore;
 /// decision, the command lines handed to the shell, the Read Only steps, and the settings.  The Windows calls sit
 /// behind <see cref="IFileActionsShell"/>, so the tests pass a recorder in place of the shell.
 /// </summary>
+unit FileActionsCore;
 
 {$I ..\DelphiExtension.inc}
 

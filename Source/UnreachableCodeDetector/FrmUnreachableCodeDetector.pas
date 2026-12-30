@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmUnreachableCodeDetector;
-
 /// <summary>
 /// Non-modal main form of the Unreachable Code Detector plugin. Scans the active
 /// project, lists every detected unreachable code block, and supports filtering by
 /// terminator type, sorting, opening the source location and CSV export.
 /// </summary>
+unit FrmUnreachableCodeDetector;
 
 {$I ..\DelphiExtension.inc}
 

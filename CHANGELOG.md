@@ -6,6 +6,11 @@ The betas had higher numbers than the release 4.0.0, which holds everything in t
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [4.1.3] - 2026-12-31
+
+### Fixed
+- (2026-12-31) Code Quality Analyser: creating a record that a library declares was still reported as missing a try/finally, and so was an object held by an interface whose name does not start with `I` and a capital letter.  The library's source must be on the search path, the library path or the browsing path.
+
 ## [4.1.2] - 2026-12-30
 
 ### Added

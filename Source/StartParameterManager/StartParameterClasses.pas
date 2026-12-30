@@ -1,10 +1,9 @@
-﻿unit StartParameterClasses;
-
-/// <summary>
+﻿/// <summary>
 /// Defines the data model for the Start Parameter Manager: an XML-backed list of named parameters,
 /// macros and includes resolved on demand for the currently active project. Supports built-in macros,
 /// environment-variable fallback, conditional include/macro/param tags and recursive include files.
 /// </summary>
+unit StartParameterClasses;
 
 {
 Project.dproj

@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PathListMoves;
-
 /// <summary>
 /// Moves the selected rows of a list, for the IDE Path Sorter's working panel: a multi-select list box knows which
 /// rows are selected, and which row has the focus is another matter.
 /// </summary>
+unit PathListMoves;
 
 interface
 
@@ -45,7 +44,7 @@ function CanMoveSelectedRows( const ARows: TArray<TPathRow>; AMove: TPathListMov
 /// <param name="ARows">The rows.</param>
 /// <param name="AMove">The move; a row with no unselected row in front of it stays where it is.</param>
 /// <returns>The same rows in their new order.</returns>
-/// <exception cref="EArgumentOutOfRangeException">A value no branch handles: a fault in the plug-in itself.</exception>
+/// <exception cref="System.SysUtils.EArgumentOutOfRangeException">A value no branch handles: a fault in the plug-in itself.</exception>
 function MoveSelectedRows( const ARows: TArray<TPathRow>; AMove: TPathListMove ): TArray<TPathRow>;
 
 implementation

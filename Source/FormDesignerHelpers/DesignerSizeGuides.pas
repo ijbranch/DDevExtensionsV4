@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DesignerSizeGuides;
-
 /// <summary>
 /// Window size guides: outlines of window sizes ( VGA, SVGA, XGA ... ) drawn on the IDE's design surface around a VCL
 /// form or frame being designed, each captioned with its size, and the designed window's own size under its
@@ -21,6 +19,7 @@ unit DesignerSizeGuides;
 /// streamed into a DFM, and being disabled it lets every mouse click through to the surface.  As in the original, a
 /// guide shows where it extends beyond the designed window; inside the window it is covered by the window itself.
 /// </remarks>
+unit DesignerSizeGuides;
 
 {$I ..\DelphiExtension.inc}
 

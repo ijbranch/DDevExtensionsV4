@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmExcelExport;
-
 /// <summary>
 /// Modal progress form and helper routine for exporting the contents of a TListView to a
 /// new Excel workbook through OLE Automation. The form simply shows a progress bar while
 /// the export runs; the underlying ExportListViewToExcel procedure can also be called
 /// directly without showing the form.
 /// </summary>
+unit FrmExcelExport;
 
 {$I ..\DelphiExtension.inc}
 

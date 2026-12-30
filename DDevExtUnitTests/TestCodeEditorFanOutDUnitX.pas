@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestCodeEditorFanOutDUnitX;
-
 /// <summary>
 /// Tests for <c>CodeEditorFanOut</c>, the guarded fan-out the shared code-editor notifier passes each event through
 /// to Method Separators and Bookmark Guide.
 /// </summary>
+unit TestCodeEditorFanOutDUnitX;
 
 interface
 

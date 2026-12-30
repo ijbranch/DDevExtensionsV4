@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FocusEditor;
-
 /// <summary>
 /// Hooks TDesktopStates.LoadDesktop so that, after a desktop layout change, focus is moved
 /// back to the editor control inside the first visible TEditWindow. Without this, the IDE
 /// often leaves focus on the project manager or message pane.
 /// </summary>
+unit FocusEditor;
 
 {$I ..\DelphiExtension.inc}
 

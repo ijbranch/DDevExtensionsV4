@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestCodeTemplateCoreDUnitX;
-
 /// <summary>
 /// The Code Template Wizard's IDE-free rules ( <c>CodeTemplateCore</c> ): the code template XML written and read back,
 /// the IDE's own file shape read, a file that is no template refused with its reason, files saved and loaded ( a
@@ -16,6 +14,7 @@ unit TestCodeTemplateCoreDUnitX;
 /// Pack's <c>PlusPack.Tests.CodeTemplate</c> and <c>PlusPack.Tests.CodeTemplatePoints</c> with the code ( its
 /// registry round trip replaced: V4 stores the details in DDevExtensions' settings file ).
 /// </summary>
+unit TestCodeTemplateCoreDUnitX;
 
 interface
 

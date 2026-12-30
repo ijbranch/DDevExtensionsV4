@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmCodeStyleChecker;
-
 /// <summary>
 /// Results window for the Code Style Checker. Triggers project-wide scans, displays the
 /// violations in a sortable, filterable list view, and supports navigating to the offending
 /// source line as well as copying or exporting the data.
 /// </summary>
+unit FrmCodeStyleChecker;
 
 {$I ..\DelphiExtension.inc}
 

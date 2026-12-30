@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmPathCompactor;
-
 /// <summary>
 /// Hosts the IDE Path Compactor dialog: analyses the selected platform ×
 /// path-type registry values, proposes <c>$(NAME)</c> macro substitutions for
@@ -21,6 +19,7 @@ unit FrmPathCompactor;
 /// the library path and would write it straight back over anything applied
 /// while it was showing.
 /// </remarks>
+unit FrmPathCompactor;
 
 {$I ..\DelphiExtension.inc}
 

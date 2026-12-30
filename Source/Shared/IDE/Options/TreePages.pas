@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TreePages;
-
 /// <summary>
 /// The options-page contract: <c>ITreePageComponent</c>, which every DDevExtensions page frame implements, and
 /// <c>TTreePage</c>, which names a page, its frame class and its settings object.  <c>DDevExtOptionsPages</c> shows
 /// the pages in the IDE's Options dialog.  Free of <c>ToolsAPI</c>, so it can be tested.
 /// </summary>
+unit TreePages;
 
 interface
 

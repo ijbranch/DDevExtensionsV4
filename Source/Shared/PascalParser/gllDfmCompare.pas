@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit gllDfmCompare;
-
 /// <summary>
 /// Compares two texts of one <c>.dfm</c> ( before and after a save ) component by component and
 /// sorts every difference into a category: the noise the IDE is known to write ( <c>Explicit*</c>,
@@ -21,6 +19,7 @@ unit gllDfmCompare;
 /// ( recommendation of 2026-11-28, after reviewing Cesar Romero's delphi-dfm-noise-filter ).  Used by
 /// <c>Tools\DfmNoiseMeasure</c> and by the DFM Link Guard in the DDevExtensions DLL.
 /// </remarks>
+unit gllDfmCompare;
 
 interface
 

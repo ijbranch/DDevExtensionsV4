@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IdeDockableWindow;
-
 /// <summary>The base of a window of ours that docks in the IDE and is kept in its desktops.  Written from the IDE's
 /// own <c>INTACustomDockableForm</c> and from the windows that use it ( 4.4.16 ).  A descendant says what the window is
 /// called, how desktops know it and which frame fills it; everything else has a plain answer here.</summary>
+unit IdeDockableWindow;
 
 interface
 

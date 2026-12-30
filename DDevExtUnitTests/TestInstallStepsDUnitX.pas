@@ -1,6 +1,13 @@
-﻿unit TestInstallStepsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>DUnitX tests for the installer's <c>InstallSteps</c>: a step that fails is reported and does no harm.</summary>
+unit TestInstallStepsDUnitX;
 
 interface
 

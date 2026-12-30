@@ -1,10 +1,9 @@
-﻿unit StartParameterCtrl;
-
-/// <summary>
+﻿/// <summary>
 /// Defines the toolbar combo-box control (TStartParameterControl) that lets the user pick a Start
 /// Parameter for the active project, plus the per-project bookkeeping object (TProjectParameters)
 /// that loads, saves and tracks the .params/.params.local files.
 /// </summary>
+unit StartParameterCtrl;
 
 interface
 

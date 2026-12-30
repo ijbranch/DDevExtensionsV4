@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestConditionalTokensDUnitX;
-
 /// <summary>Tests of <c>ConditionalTokens</c>: which tokens each combination of conditions selects, and how many
 /// combinations there are.</summary>
+unit TestConditionalTokensDUnitX;
 
 interface
 

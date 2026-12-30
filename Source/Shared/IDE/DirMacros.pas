@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DirMacros;
-
 /// <summary>
 /// Expands <c>$(Name)</c> macros in a path through a caller-supplied resolver.  Free of the IDE,
 /// so the scanning rules are testable on their own; IDEUtils.ExpandDirMacros supplies the IDE's
 /// values ( project platform and configuration, environment, BDS folders ).
 /// </summary>
+unit DirMacros;
 
 interface
 

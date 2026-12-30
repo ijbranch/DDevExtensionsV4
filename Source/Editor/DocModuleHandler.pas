@@ -1,10 +1,9 @@
-﻿unit DocModuleHandler;
-
-/// <summary>
+﻿/// <summary>
 /// Re-declares enough of Delphi's internal Docmodul.TDocModule that plug-ins can call its
 /// non-public methods, by resolving the VMT slots and exported symbols at runtime. Used by FrmReloadFiles to
 /// trigger reloads without going through the limited public ToolsAPI.
 /// </summary>
+unit DocModuleHandler;
 
 interface
 

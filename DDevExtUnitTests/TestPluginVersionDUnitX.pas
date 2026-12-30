@@ -1,9 +1,16 @@
-﻿unit TestPluginVersionDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for the plug-in's version: what <c>AppConsts</c> shows, and that the number in <c>version.inc</c> is the one
 /// both projects write into their files.
 /// </summary>
+unit TestPluginVersionDUnitX;
 
 interface
 

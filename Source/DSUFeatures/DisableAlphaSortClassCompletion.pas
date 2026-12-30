@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DisableAlphaSortClassCompletion;
-
 /// <summary>
 /// Installs binary patches into the Delphi class-completion code so that newly generated
 /// method stubs are inserted in declaration order rather than alphabetically. Locates the
 /// relevant call sites by signature scanning and redirects TSortedThingList.SetSorted and
 /// TTableIterator construction/iteration through replacement routines defined in this unit.
 /// </summary>
+unit DisableAlphaSortClassCompletion;
 
 {$I ..\DelphiExtension.inc}
 

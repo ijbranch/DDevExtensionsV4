@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ProjectResource;
-
 /// <summary>
 /// Read/write access to a project's icon and version-info resources. On XE2+ the version data
 /// lives in IOTABuildConfiguration options; on earlier versions the data is patched directly in
 /// the IDE's TResFile structure via imported coreide bpl symbols.
 /// </summary>
+unit ProjectResource;
 
 interface
 

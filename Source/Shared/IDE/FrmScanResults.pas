@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmScanResults;
-
 /// <summary>
 /// Common ancestor of the code-analysis result windows ( Dead Code, Unreachable Code, Unused Unit, Empty Event
 /// Handler, TODO/FIXME, DFM/PAS ): one window per class, a scan that can be cancelled and during which the window
@@ -19,6 +17,7 @@ unit FrmScanResults;
 /// published name of a window's form file depends on this class.  It does not use the ToolsAPI, so it is
 /// unit-testable outside the IDE.
 /// </remarks>
+unit FrmScanResults;
 
 {$I ..\..\DelphiExtension.inc}
 

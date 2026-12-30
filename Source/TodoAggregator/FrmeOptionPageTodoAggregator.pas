@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageTodoAggregator;
-
 /// <summary>
 /// Options-page frame for the TODO/FIXME Aggregator plugin. Lets the user toggle the
 /// feature on or off and edit the comma-separated list of comment keywords to scan for.
 /// </summary>
+unit FrmeOptionPageTodoAggregator;
 
 {$I ..\DelphiExtension.inc}
 

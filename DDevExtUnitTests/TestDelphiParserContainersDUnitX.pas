@@ -1,4 +1,10 @@
-﻿unit TestDelphiParserContainersDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DelphiParserContainers</c> - <c>THashtable</c>, which the
@@ -11,6 +17,7 @@
 /// instances and never free them themselves; FastMM5 would report a double free or a
 /// leak if ownership were wrong.
 /// </remarks>
+unit TestDelphiParserContainersDUnitX;
 
 interface
 

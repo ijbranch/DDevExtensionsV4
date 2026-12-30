@@ -11,14 +11,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit WatchPropertyGroupsCore;
-
 /// <summary>
 /// Watch Property Groups without the IDE: the groups and the text they are stored as, the expressions a group gives,
 /// the text each evaluation result is shown as, and the run that evaluates a group one expression at a time, waiting
 /// for a deferred one.  The feature unit ( <c>WatchPropertyGroups</c> ) supplies the IDE's evaluator; the tests supply
 /// a fake one.
 /// </summary>
+unit WatchPropertyGroupsCore;
 
 interface
 

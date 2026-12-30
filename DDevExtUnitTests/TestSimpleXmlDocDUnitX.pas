@@ -1,10 +1,17 @@
-﻿unit TestSimpleXmlDocDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>SimpleXmlDoc</c> ( MSXML backend ), which loads and saves every
 /// plug-in settings file.  Proves loading never rewrites the
 /// file on disk and saving replaces the target in one step.
 /// </summary>
+unit TestSimpleXmlDocDUnitX;
 
 interface
 

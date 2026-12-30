@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit StartParameterRun64;
-
 /// <summary>
 /// Gives a program the start parameters chosen in the toolbar when the 64-bit IDE runs it, as
 /// <c>StartParameterManagerReg</c> does in the 32-bit one: while the debugger's Run is at work, the project's run
 /// parameters are answered with the chosen ones.  The project is not touched.
 /// </summary>
+unit StartParameterRun64;
 
 interface
 

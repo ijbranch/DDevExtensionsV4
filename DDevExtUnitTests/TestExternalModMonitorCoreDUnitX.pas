@@ -1,8 +1,15 @@
-﻿unit TestExternalModMonitorCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>ExternalModMonitorCore</c>: which changed files External Mod Monitor reloads, and when.
 /// </summary>
+unit TestExternalModMonitorCoreDUnitX;
 
 interface
 

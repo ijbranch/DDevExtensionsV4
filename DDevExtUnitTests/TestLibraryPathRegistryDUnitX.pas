@@ -6,7 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-
 /// <summary>DUnitX tests for reading, writing and sorting the library path values ( LibraryPathRegistry ).</summary>
 /// <remarks>Everything is written under a key of the test's own below <c>HKCU\Software\GITLAK\DDevExtTests</c>, never
 /// under the IDE's.</remarks>

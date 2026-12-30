@@ -1,12 +1,11 @@
-﻿unit FrmSwitchToModuleProject;
-
-/// <summary>
+﻿/// <summary>
 /// Provides the dialog that prompts the user to switch the active project when they
 /// initiate a compile from a module that belongs to a different project ( or several
 /// projects ) than the one currently active in the IDE.  It is given file names and hands one back, never the IDE's
 /// project objects: the caller makes the chosen project active through <c>ProjectActivation.ActivateProjectFile</c>,
 /// the one way DDevExtensions sets the active project ( plan item 9, 4.6.4 ).
 /// </summary>
+unit FrmSwitchToModuleProject;
 
 interface
 

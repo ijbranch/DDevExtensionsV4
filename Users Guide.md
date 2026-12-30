@@ -6,7 +6,7 @@ debugger windows and wizards.  It works in both the 32-bit and the 64-bit IDE.
 This guide is for anyone using it.  For how it is built, its settings files and its code, see `Help.md`.  For what
 changed in each version, see `CHANGELOG.md`.
 
-The IDE's start-up screen and Help > About show the version you have, such as **DDevExtensions 4.1.2.1**.  The last number
+The IDE's start-up screen and Help > About show the version you have, such as **DDevExtensions 4.1.3.1**.  The last number
 tells one build from the next, so give all four when you report a problem.  Most of DDevExtensions is well tried, but some
 features are new; if something looks wrong, see
 [When something goes wrong](#when-something-goes-wrong).
@@ -229,7 +229,7 @@ Scans your project for common code quality problems: commented-out code, bad exc
 
 A handler that only does some clean-up and then re-raises the error is not reported as a catch-all.
 
-A variable declared as an interface (its type starts with `I` and another capital letter, such as `IStream`) needs no clean-up, so it is not reported as Missing Try/Finally.  Nor does a record: the types your project declares are read first, and Delphi's common ones are known.  A record from a library that is not part of your project can still be reported.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
+A variable declared as an interface needs no clean-up, so it is not reported as Missing Try/Finally.  Nor does a record.  To tell them from objects, the scan first reads the types your project declares, and those of the libraries it uses.  A library's source must be in a folder of the project's search path, or of Delphi's library or browsing path (`Tools > Options > Language > Delphi > Library`).  Without the source, a record from that library can still be reported, and so can an interface whose name does not start with `I` and another capital letter.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
 
 The names in an `external` declaration, the text of `deprecated` and the number that identifies an interface are not reported as hard-coded strings, because nothing else can stand there.
 

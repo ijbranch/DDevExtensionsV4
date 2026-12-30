@@ -1,4 +1,10 @@
-﻿unit TestMethodSeparatorsCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>MethodSeparatorsCore</c> - the IDE-free scan that
@@ -11,6 +17,7 @@
 /// Results are compared as comma-separated text so a failure shows the whole
 /// set rather than the first differing element.
 /// </remarks>
+unit TestMethodSeparatorsCoreDUnitX;
 
 interface
 

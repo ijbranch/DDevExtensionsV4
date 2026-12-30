@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestConsoleViewsDUnitX;
-
 /// <summary>
 /// The Console window's frame ( <c>ConsoleViews</c> ) on a window off the screen that never takes the focus: how adding output treats the
 /// place and the selection of a user who reads back.
 /// </summary>
+unit TestConsoleViewsDUnitX;
 
 interface
 

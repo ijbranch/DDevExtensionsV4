@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UnitMetrics;
-
 /// <summary>
 /// Calculates basic source-code metrics for a single Delphi unit. The metrics are used by
 /// the Build Statistics dialog to summarise lines of code and cyclomatic complexity per
 /// unit after a successful compile.
 /// </summary>
+unit UnitMetrics;
 
 {$I ..\DelphiExtension.inc}
 

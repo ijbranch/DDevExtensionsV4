@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmLibraryPathSorter;
-
 /// <summary>
 /// Hosts the IDE Path Sorter dialog: lets the user view, reorder, deduplicate, sort, validate and
 /// apply Library/Browsing/etc. paths per platform, with platform-category filtering and an
 /// integrated backup history view.
 /// </summary>
+unit FrmLibraryPathSorter;
 
 {$I ..\DelphiExtension.inc}
 

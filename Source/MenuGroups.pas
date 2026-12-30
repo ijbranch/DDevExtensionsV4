@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit MenuGroups;
-
 /// <summary>
 /// The groups of the Tools > DDevExtensions submenu ( Code Analysis, Units, Files, Debugger, Shell ): each made when its first item
 /// arrives, always in the same order above the bottom separator whatever order the features load in, and freed when
@@ -15,6 +13,7 @@ unit MenuGroups;
 /// the move of an item above another.
 /// Free of ToolsAPI, so the test suite can link it.
 /// </summary>
+unit MenuGroups;
 
 interface
 

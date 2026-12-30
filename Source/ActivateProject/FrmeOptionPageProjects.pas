@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageProjects;
-
 /// <summary>
 /// The Projects options page ( plan item 9: "one Projects options page" ), shown under Tools > Options > Third Party >
 /// DDevExtensions: Activate Project's picture size and buttons per row, the Switch Project for File question, and
@@ -18,6 +16,7 @@ unit FrmeOptionPageProjects;
 /// a user's values carry over untouched.  Activate Project's shortcuts are edited on the Key Bindings page; this page
 /// shows them.
 /// </summary>
+unit FrmeOptionPageProjects;
 
 {$I ..\DelphiExtension.inc}
 

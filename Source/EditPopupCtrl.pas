@@ -1,6 +1,4 @@
-﻿unit EditPopupCtrl;
-
-/// <summary>
+﻿/// <summary>
 /// Drop-down edit primitives used by DDevExtensions search/selector UIs:
 /// a borderless popup panel, a borderless list box embedded in it, and a
 /// <c>TEdit</c> descendant that displays the panel just below the edit.
@@ -9,6 +7,7 @@
 /// The popup uses <c>WS_POPUP</c>/<c>HWND_TOPMOST</c> so it floats over IDE
 /// tool windows without stealing focus from the underlying edit.
 /// </remarks>
+unit EditPopupCtrl;
 
 interface
 

@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageCompileBackup;
-
 /// <summary>
 /// Implements the Compile Backup feature: before each compile any modified, unsaved
 /// editor buffers are written to ".cbk" sidecar files so the user can recover them if
 /// the IDE crashes during the compile. The backups are removed after the file is saved
 /// or when the module is closed ( configurable ); one left by a crash is kept ( CompileBackupStore ).
 /// </summary>
+unit FrmeOptionPageCompileBackup;
 
 {$I ..\DelphiExtension.inc}
 

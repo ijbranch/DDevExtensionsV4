@@ -1,10 +1,17 @@
-﻿unit TestLibraryPathBackupsDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>LibraryPathBackups.TLibraryPathBackupManager</c>, the backup
 /// history the IDE Path Sorter and IDE Path Compactor share. Each test works on its own
 /// history file in a fresh temporary folder.
 /// </summary>
+unit TestLibraryPathBackupsDUnitX;
 
 interface
 

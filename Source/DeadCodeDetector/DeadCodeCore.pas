@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DeadCodeCore;
-
 /// <summary>
 /// Pure analysis core of the Dead Code Detector: collects the procedures, functions and class
 /// fields declared in a set of units, then scans the same units for references and reports the
@@ -24,6 +22,7 @@ unit DeadCodeCore;
 /// units, or the unit switches type information on ) counts as published, and the methods of a class
 /// that lists an interface the scanned units do not declare are not judged: any of them may implement it.
 /// </remarks>
+unit DeadCodeCore;
 
 {$I ..\DelphiExtension.inc}
 
@@ -337,6 +336,15 @@ function ResolveIncludeFile( const IncludeName, IncludingFile: string; const Sea
 function FindSearchPathUsers( Sources: TDictionary<string, UTF8String>; const SearchDirs, ScopeNames: TArray<string>;
   const ReadSource: TReadSourceFunc; const ShouldStop: TFunc<string, Boolean>; Unread: TStrings;
   out Users: TArray<string> ): Boolean;
+
+/// <summary>Finds the units outside the project that its units name in a uses clause themselves: nearly every library type
+/// the project can write by name is declared in one of them.  A name in both branches of a conditional counts.</summary>
+/// <param name="Sources">The project's units and its main source, by full path, as UTF-8 without a BOM.</param>
+/// <param name="SearchDirs">The folders, in search order; one that does not exist is passed over.</param>
+/// <param name="ScopeNames">The project's unit scope names, tried in order for a name no unit has as written.</param>
+/// <returns>The full paths of the units found, each once; one with no source in the folders is left out.</returns>
+function FindUsedSearchPathUnits( Sources: TDictionary<string, UTF8String>; const SearchDirs, ScopeNames: TArray<string> ):
+  TArray<string>;
 
 implementation
 
@@ -845,7 +853,7 @@ end;
 /// read: the look-ahead stops at one.
 /// </summary>
 /// <param name="Lexer">The lexer.</param>
-/// <returns>The kind of the token <see cref="NextCodeToken"/> gives next; tkNone at the end of the text.</returns>
+/// <returns>The kind of the token <c>NextCodeToken</c> gives next; tkNone at the end of the text.</returns>
 function PeekCodeKind( Lexer: TDelphiLexer ): TTokenKind;
 begin
   var oNext         := Lexer.LookAheadNoComment;
@@ -1728,6 +1736,70 @@ begin
   end;
 end;
 
+/// <summary>Notes the names of the project's units, in upper case.</summary>
+/// <param name="Sources">The project's sources, by full path.</param>
+/// <param name="Units">Receives the names.</param>
+procedure IndexProjectUnits( Sources: TDictionary<string, UTF8String>; Units: TDictionary<string, Boolean> );
+begin
+  for var sSource in Sources.Keys do
+    if SameText( ExtractFileExt( sSource ), '.pas' ) then
+      Units.AddOrSetValue( UpperCase( ChangeFileExt( ExtractFileName( sSource ), '' ) ), True );
+end;
+
+/// <summary>What a uses entry means: a project unit, a file of the search path, or neither.</summary>
+/// <param name="Name">The entry, as written.</param>
+/// <param name="ScopeNames">The unit scope names, tried in order after the name as written.</param>
+/// <param name="ProjectUnits">The project's units, by upper-case name.</param>
+/// <param name="Files">The units of the search path, by upper-case name.</param>
+/// <param name="FileName">Receives the file of a unit on the search path, else ''.</param>
+/// <returns>True for a project unit.</returns>
+function IsProjectUnit( const Name: string; const ScopeNames: TArray<string>; ProjectUnits: TDictionary<string, Boolean>;
+  Files: TDictionary<string, string>; out FileName: string ): Boolean;
+begin
+  FileName          := '';
+  Result            := ProjectUnits.ContainsKey( UpperCase( Name ) );
+  if Result or Files.TryGetValue( UpperCase( Name ), FileName ) then
+    Exit;
+  for var sScope in ScopeNames do
+  begin
+    var sFull       := UpperCase( sScope + '.' + Name );
+    Result          := ProjectUnits.ContainsKey( sFull );
+    if Result or Files.TryGetValue( sFull, FileName ) then
+      Exit;
+  end;
+end;
+
+function FindUsedSearchPathUnits( Sources: TDictionary<string, UTF8String>; const SearchDirs, ScopeNames: TArray<string> ):
+  TArray<string>;
+var
+  oFound, oNames    : TStringList;
+begin
+  var oProjectUnits := TDictionary<string, Boolean>.Create;
+  var oFiles        := TDictionary<string, string>.Create;
+  oFound            := nil;
+  oNames            := nil;
+  try
+    oFound          := TStringList.Create( dupIgnore, True, False );
+    oNames          := TStringList.Create( dupIgnore, True, False );
+    IndexProjectUnits( Sources, oProjectUnits );
+    IndexUnits( SearchDirs, oFiles );
+    for var sContent in Sources.Values do
+      oNames.AddStrings( UsedUnitNames( sContent ) );
+    for var sName in oNames do
+    begin
+      var sFile: string;
+      if not IsProjectUnit( sName, ScopeNames, oProjectUnits, oFiles, sFile ) and ( sFile <> '' ) then
+        oFound.Add( sFile );
+    end;
+    Result          := oFound.ToStringArray;
+  finally
+    oNames.Free;
+    oFound.Free;
+    oFiles.Free;
+    oProjectUnits.Free;
+  end;
+end;
+
 function FindSearchPathUsers( Sources: TDictionary<string, UTF8String>; const SearchDirs, ScopeNames: TArray<string>;
   const ReadSource: TReadSourceFunc; const ShouldStop: TFunc<string, Boolean>; Unread: TStrings;
   out Users: TArray<string> ): Boolean;
@@ -1738,29 +1810,13 @@ var
   oToRead           : TQueue<string>;
   oSeeing           : TList<string>; // the units that see the project; each goes on to the units that use it
 
-  { What a uses entry means: a project unit ( True ), or a file of the search path, or neither ( '' ). }
-  function IsProjectUnit( const AName: string; out AFile: string ): Boolean;
-  begin
-    AFile           := '';
-    Result          := oProjectUnits.ContainsKey( UpperCase( AName ) );
-    if Result or oFiles.TryGetValue( UpperCase( AName ), AFile ) then
-      Exit;
-    for var sScope in ScopeNames do
-    begin
-      var sFull     := UpperCase( sScope + '.' + AName );
-      Result        := oProjectUnits.ContainsKey( sFull );
-      if Result or oFiles.TryGetValue( sFull, AFile ) then
-        Exit;
-    end;
-  end;
-
   { Follows the uses clauses of a source; AUnit is its path when it was found on the search path, else ''. }
   procedure Follow( const AUnit: string; const AContent: UTF8String );
   begin
     for var sName in UsedUnitNames( AContent ) do
     begin
       var sFile: string;
-      if IsProjectUnit( sName, sFile ) then
+      if IsProjectUnit( sName, ScopeNames, oProjectUnits, oFiles, sFile ) then
       begin
         if ( AUnit <> '' ) and not oSeeing.Contains( AUnit ) then
           oSeeing.Add( AUnit );
@@ -1788,9 +1844,7 @@ begin
   oToRead           := TQueue<string>.Create;
   oSeeing           := TList<string>.Create;
   try
-    for var sSource in Sources.Keys do
-      if SameText( ExtractFileExt( sSource ), '.pas' ) then
-        oProjectUnits.AddOrSetValue( UpperCase( ChangeFileExt( ExtractFileName( sSource ), '' ) ), True );
+    IndexProjectUnits( Sources, oProjectUnits );
     IndexUnits( SearchDirs, oFiles );
 
     for var oPair in Sources do

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IdeUnitSource;
-
 /// <summary>
 /// One rule, one implementation, for every project scanner ( Code Quality, Code Style, TODO,
 /// DFM/PAS Consistency, Dependency Viewer, Decirculariser ): where a unit's text comes from, and
@@ -22,6 +20,7 @@ unit IdeUnitSource;
 /// whose Ignore later drops components from the .dfm.  A form and its unit are always read from
 /// the same place, so the two halves cannot disagree.
 /// </remarks>
+unit IdeUnitSource;
 
 {$I ..\DelphiExtension.inc}
 
@@ -132,6 +131,14 @@ function ProjectIncludeDirs( const Project: IOTAProject ): TArray<string>;
 /// <param name="Project">The project being analysed.</param>
 /// <returns>Absolute folders, in search order, without duplicates.</returns>
 function ProjectSearchDirs( const Project: IOTAProject ): TArray<string>;
+
+/// <summary>
+/// Returns the folders that can hold the source of a unit the project uses: those of <see cref="ProjectIncludeDirs"/>, and
+/// then the IDE browsing path, where a library installed as compiled units has its source.
+/// </summary>
+/// <param name="Project">The project being analysed.</param>
+/// <returns>Absolute folders, in search order, without duplicates.</returns>
+function ProjectSourceDirs( const Project: IOTAProject ): TArray<string>;
 
 /// <summary>
 /// The conditional defines a project is compiled with now: those of its active build configuration and platform,
@@ -543,6 +550,12 @@ end;
 function ProjectSearchDirs( const Project: IOTAProject ): TArray<string>;
 begin
   Result            := ProjectDirsAnd( Project, '' );
+end;
+
+function ProjectSourceDirs( const Project: IOTAProject ): TArray<string>;
+begin
+  Result            := ProjectDirsAnd( Project, GetProjectEnvOptionPaths( Project, 'LibraryPath' ) + ';' +
+    GetProjectEnvOptionPaths( Project, 'BrowsingPath' ) );
 end;
 
 function ProjectScopeNames( const Project: IOTAProject ): TArray<string>;

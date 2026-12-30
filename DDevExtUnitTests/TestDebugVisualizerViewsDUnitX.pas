@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestDebugVisualizerViewsDUnitX;
-
 /// <summary>The Debug Visualizer Wizard's window, worked through the themer it hands itself to before it is shown:
 /// nothing appears on the screen.</summary>
+unit TestDebugVisualizerViewsDUnitX;
 
 interface
 

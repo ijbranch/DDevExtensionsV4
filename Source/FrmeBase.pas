@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeBase;
-
 /// <summary>
 /// Base frame for every DDevExtensions option page hosted on the
 /// IDE's Options dialog ( <c>DDevExtOptionsPages</c> ). Provides the standard caption
@@ -20,6 +18,7 @@ unit FrmeBase;
 /// <see cref="TFrameBase.ReadState"/> lets an option page's DFM load past a property this IDE version does not
 /// know, logging what it skipped.
 /// </remarks>
+unit FrmeBase;
 
 {$I DelphiExtension.inc}
 

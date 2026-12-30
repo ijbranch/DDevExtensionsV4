@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit PluginConfig;
-
 /// <summary>
 /// XML-backed persistent configuration framework for DDevExtensions plug-ins.
 /// Each plug-in derives a class from <see cref="TPluginConfig"/> whose
@@ -22,6 +20,7 @@ unit PluginConfig;
 /// to batch many <see cref="TConfiguration.Modified"/> calls into a single
 /// disk write.
 /// </remarks>
+unit PluginConfig;
 
 {$I DelphiExtension.inc}
 

@@ -1,4 +1,10 @@
-﻿unit TestCodeStyleCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>CodeStyleCore</c>, the analysis core of the Code Style Checker.  Each case
@@ -6,6 +12,7 @@
 /// counts the violations of one rule.  Most cases prove correct code is NOT reported, each with a
 /// control proving the rule still fires on the defect it exists for.
 /// </summary>
+unit TestCodeStyleCoreDUnitX;
 
 interface
 

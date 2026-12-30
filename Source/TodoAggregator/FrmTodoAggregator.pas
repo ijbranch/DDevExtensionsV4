@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmTodoAggregator;
-
 /// <summary>
 /// Modeless form that displays the aggregated TODO/FIXME results for the active project.
 /// Provides category and priority filters, a sortable list view, double-click navigation
 /// into the source editor, copy-to-clipboard and CSV export.
 /// </summary>
+unit FrmTodoAggregator;
 
 {$I ..\DelphiExtension.inc}
 

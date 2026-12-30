@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit MenuIcons;
-
 /// <summary>
 /// The icons of the DDevExtensions items in the IDE's Tools menu, each in every size the IDE may ask for.  They are drawn
 /// by <c>Tools/MenuIcons/make_icons.py</c>, which also writes <c>MenuIcons.res</c>.
 /// Free of ToolsAPI, so the test suite can link it; <c>ToolsAPIHelpers.SetMenuIcon</c> gives them to the IDE.
 /// </summary>
+unit MenuIcons;
 
 interface
 

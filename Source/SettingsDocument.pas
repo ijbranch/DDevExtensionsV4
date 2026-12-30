@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SettingsDocument;
-
 /// <summary>
 /// The one settings file every DDevExtensions feature shares, and the streaming of a feature's published properties to
 /// and from its node.  Free of ToolsAPI, so the test suite can link it; <c>PluginConfig</c> binds it to the IDE.
 /// </summary>
+unit SettingsDocument;
 
 interface
 
@@ -460,7 +459,7 @@ begin
   end;
 end;
 
-/// <summary>Releases and closes a mutex taken by <see cref="AcquireSettingsLock"/>.</summary>
+/// <summary>Releases and closes a mutex taken by <c>AcquireSettingsLock</c>.</summary>
 /// <param name="Lock">The handle.</param>
 procedure ReleaseSettingsLock( Lock: THandle );
 begin

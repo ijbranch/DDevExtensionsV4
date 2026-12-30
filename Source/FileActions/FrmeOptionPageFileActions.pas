@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageFileActions;
-
 /// <summary>
 /// Options page frame for File Actions, shown under Tools > Options > Third Party > DDevExtensions: the extensions
 /// Delete File takes with a file, and how long a file name in a menu caption may be.  The controls are laid out in
 /// code from the IDE's font: labels size themselves, wrapped notes take the page's width and their text's height, and
 /// each row starts below the one above.
 /// </summary>
+unit FrmeOptionPageFileActions;
 
 {$I ..\DelphiExtension.inc}
 

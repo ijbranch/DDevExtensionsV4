@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CsvFormat;
-
 /// <summary>
 /// One rule, one implementation, for every list the plug-in exports or copies: how a row is written as CSV or
 /// tab-separated text, and how a CSV file is saved.  RTL only, so it is unit-testable outside the IDE.
 /// </summary>
+unit CsvFormat;
 
 {$I ..\DelphiExtension.inc}
 

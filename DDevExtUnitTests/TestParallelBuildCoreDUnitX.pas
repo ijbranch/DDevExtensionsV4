@@ -1,4 +1,10 @@
-﻿unit TestParallelBuildCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>ParallelBuildCore</c>: the pure rules behind "Parallel Build All".  It proves
@@ -6,6 +12,7 @@
 /// what the schedule lets run together, the exact command lines, and how compiler output is classified.
 /// The fixture is registered in this unit's initialization section.
 /// </summary>
+unit TestParallelBuildCoreDUnitX;
 
 interface
 

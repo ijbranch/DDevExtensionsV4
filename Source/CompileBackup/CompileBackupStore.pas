@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CompileBackupStore;
-
 /// <summary>
 /// The files of the Compile Backup feature: writes the ".cbk" copy beside a source file, deletes it again, and never
 /// replaces or deletes one it did not write itself.  Such a copy was left by a crash and may be the only one of lost work.
 /// </summary>
 /// <remarks>Free of the IDE, so the test suite links it.</remarks>
+unit CompileBackupStore;
 
 interface
 

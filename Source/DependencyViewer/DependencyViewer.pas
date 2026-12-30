@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DependencyViewer;
-
 /// <summary>
 /// Implements the Dependency Viewer DDevExtensions plugin: scans the active project's
 /// uses clauses to build a unit dependency graph, detects circular references, performs
@@ -19,6 +17,7 @@ unit DependencyViewer;
 /// presentation lives in FrmDependencyViewer; the IDE Tools options page lives in
 /// FrmeOptionPageDependencyViewer.
 /// </remarks>
+unit DependencyViewer;
 
 {$I ..\DelphiExtension.inc}
 

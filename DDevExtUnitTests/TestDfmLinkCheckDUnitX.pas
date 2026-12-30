@@ -2,14 +2,15 @@
 {*                                                                            *}
 {* DDevExtensions unit tests - DfmLinkCheck ( DfmNoiseMeasure links )         *}
 {*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
 {******************************************************************************}
-
-unit TestDfmLinkCheckDUnitX;
 
 /// <summary>
 /// Tests the decisions of <c>DfmNoiseMeasure links</c>: the module index, the links in today's file without a
 /// target, and the state today of a link a past save lost.
 /// </summary>
+unit TestDfmLinkCheckDUnitX;
 
 interface
 

@@ -8,14 +8,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ComponentSelector;
-
 /// <summary>
 /// Provides the Component Selector toolbar control that lives in the IDE main toolbar
 /// and lets the developer locate and pick a VCL/FMX component by typing all or part of
 /// its class name. Supports a sortable, filtered drop-down list with optional palette
 /// grouping plus a configurable hotkey to focus the search edit.
 /// </summary>
+unit ComponentSelector;
 
 {$I ..\DelphiExtension.inc}
 

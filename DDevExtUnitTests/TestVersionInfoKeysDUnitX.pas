@@ -1,9 +1,16 @@
-﻿unit TestVersionInfoKeysDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>VersionInfoKeys</c>, the <c>VerInfo_Keys</c> parser behind the Set
 /// Version Info dialog and the "Last Compile" stamp written after every compile.
 /// </summary>
+unit TestVersionInfoKeysDUnitX;
 
 interface
 

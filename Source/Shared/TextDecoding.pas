@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TextDecoding;
-
 /// <summary>How a file's bytes become text, and an editor's text a file: the two rules every reader uses ( 2026-12-15: five readers had their
 /// own, and the settings file's decoded leniently, so a damaged byte was turned into U+FFFD and saved back ).
 /// </summary>
 /// <remarks>RTL only, so the test suite links it.  A file DDevExtensions writes itself is read strictly, so damage
 /// stops the reader instead of being rewritten; a source file someone else wrote is read the way the compiler
 /// reads it.</remarks>
+unit TextDecoding;
 
 interface
 

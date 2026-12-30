@@ -1,10 +1,17 @@
-﻿unit TestFileWatcherDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>FileWatcher</c>, the directory watcher behind External Mod Monitor.
 /// Uses real folders under %TEMP% and pumps <c>CheckSynchronize</c>, because the change callback
 /// is queued to the main thread.
 /// </summary>
+unit TestFileWatcherDUnitX;
 
 interface
 

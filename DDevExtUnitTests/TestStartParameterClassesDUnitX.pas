@@ -1,4 +1,10 @@
-﻿unit TestStartParameterClassesDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>StartParameterClasses</c>, the reader and writer of the Start Parameters
@@ -6,6 +12,7 @@
 /// file written by an older build still reads, and that a parameter's resolved value follows its macros
 /// rather than keeping the first value it was resolved to.  Each test works in a fresh temporary folder.
 /// </summary>
+unit TestStartParameterClassesDUnitX;
 
 interface
 

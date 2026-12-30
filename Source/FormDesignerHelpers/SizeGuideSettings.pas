@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SizeGuideSettings;
-
 /// <summary>
 /// The Window Size Guides' settings and rules, free of the IDE so they can be tested outside it: the window sizes
 /// offered ( each enabled or not ), their outline colours and line style, whether the designed window's own size is
@@ -15,6 +13,7 @@ unit SizeGuideSettings;
 /// Pack's Resolution Selector ( <c>PP.ResolutionSettings</c> ), with its registry storage replaced by the strings
 /// <c>TFormDesigner</c> streams to DDevExtensions' XML settings ( <see cref="TSizeGuideStored"/> ).
 /// </summary>
+unit SizeGuideSettings;
 
 interface
 
@@ -340,7 +339,7 @@ begin
   Result            := AValue.Replace( '%', '%25' ).Replace( cSizeGuideListSeparator, '%7C' );
 end;
 
-/// <summary>Reverses <see cref="EscapeField"/>.</summary>
+/// <summary>Reverses <c>EscapeField</c>.</summary>
 /// <param name="AValue">The escaped field.</param>
 /// <returns>The field.</returns>
 function UnescapeField( const AValue: string ): string;

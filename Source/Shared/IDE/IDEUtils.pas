@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEUtils;
-
 /// <summary>
 /// Grab-bag of utility routines used throughout the DDevExtensions IDE plugin: file/registry
 /// helpers, a string-to-integer hash table, a reusable bucket list, low-level
 /// VMT and IInterface tricks and environment macro expansion ($ ( BDS ), $ ( PLATFORM ), ...).
 /// </summary>
+unit IDEUtils;
 
 interface
 

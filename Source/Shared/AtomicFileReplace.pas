@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit AtomicFileReplace;
-
 /// <summary>Writing a file so a failure never leaves it truncated: the new content goes to a temporary file beside
 /// it, which then replaces it in one step.  The one implementation every feature uses ( 2026-12-15: eight copies had
 /// grown, one without the flush to disk, most with a fixed temporary name both IDEs could write at once ).
 /// </summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit AtomicFileReplace;
 
 interface
 

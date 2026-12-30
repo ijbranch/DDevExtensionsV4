@@ -5,13 +5,12 @@
 {******************************************************************************}
 {$A+,B-,C+,D+,E-,F-,G+,H+,I+,J-,K-,L+,M-,N-,O+,P+,Q-,R-,S-,T-,U-,V+,W-,X+,Y+,Z1}
 
-unit SimpleXmlIntf;
-
 /// <summary>
 /// Compact XML interface contract used by SimpleXmlImport / SimpleXmlDoc. Provides a thin
 /// IXmlDocument / IXmlNode / IXmlChildNodes / IXmlAttributes hierarchy modelled on Delphi's
 /// XMLIntf so the same client code works against either MSXML or the JCL simple XML backend.
 /// </summary>
+unit SimpleXmlIntf;
 
 interface
 

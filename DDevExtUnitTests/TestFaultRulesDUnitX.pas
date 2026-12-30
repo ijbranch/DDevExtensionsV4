@@ -6,10 +6,9 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestFaultRulesDUnitX;
-
 /// <summary>Tests of <c>FaultRules</c> ( which exceptions are ours ) and <c>VariantDefaults</c> ( a variant with a
 /// default ), both taken from the exception audit of 2026-12-22.</summary>
+unit TestFaultRulesDUnitX;
 
 interface
 

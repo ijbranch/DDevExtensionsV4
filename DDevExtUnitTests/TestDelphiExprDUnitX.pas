@@ -1,4 +1,10 @@
-﻿unit TestDelphiExprDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DelphiExpr</c>, the expression-tree evaluator behind
@@ -12,6 +18,7 @@
 /// harness folded "evaluation succeeded" and "value is right" into one condition; here
 /// each is its own assertion, so a failure says which part broke.
 /// </remarks>
+unit TestDelphiExprDUnitX;
 
 interface
 

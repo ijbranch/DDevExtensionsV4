@@ -1,9 +1,16 @@
-﻿unit TestBuildStatisticsCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>BuildStatisticsCore</c>: which files count as part of a build, which unit the time is charged
 /// to, and what a group build keeps.  The clock is the test's own, so every time is exact.
 /// </summary>
+unit TestBuildStatisticsCoreDUnitX;
 
 interface
 

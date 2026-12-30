@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageSmartDesktop;
-
 /// <summary>
 /// Options page frame for Smart Desktop, shown under Tools > Options > Third Party > DDevExtensions: the Active tick
 /// box, a note with today's monitor count, and a table of desktops ( Startup, Editing, Debugging ) for 1, 2, 3 and 4
 /// or more monitors.  The table is a grid panel built in code, so it sizes to the IDE's font and the page's width.
 /// </summary>
+unit FrmeOptionPageSmartDesktop;
 
 {$I ..\DelphiExtension.inc}
 
@@ -42,7 +41,7 @@ type
     FCombos: array[ TMonitorRow, TDesktopKind ] of TComboBox;
     /// <summary>The configuration this page edits.</summary>
     /// <returns>The TSmartDesktopConfig given to <see cref="SetUserData"/>.</returns>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSmartDesktopConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSmartDesktopConfig.</exception>
     function Config: TObject;
     /// <summary>Makes a label in the table's next cell.</summary>
     /// <param name="ACaption">Its text.</param>
@@ -56,11 +55,11 @@ type
     procedure SetUserData( UserData: TObject );
     /// <summary>Loads the configuration into the page: the tick box, the note and each drop-down, listing the desktops
     /// in the IDE's folder now.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSmartDesktopConfig.</exception>
-    /// <exception cref="EInOutError">The IDE's desktop folder cannot be listed.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSmartDesktopConfig.</exception>
+    /// <exception cref="System.SysUtils.EInOutError">The IDE's desktop folder cannot be listed.</exception>
     procedure LoadData;
     /// <summary>Saves the page into the configuration.  The desktops change the next time Delphi starts.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TSmartDesktopConfig, or saves before it loaded.
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TSmartDesktopConfig, or saves before it loaded.
     /// </exception>
     procedure SaveData;
     /// <summary>Called when the page becomes the selected page.</summary>

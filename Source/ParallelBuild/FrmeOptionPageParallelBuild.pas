@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageParallelBuild;
-
 /// <summary>
 /// Options page frame that exposes the Parallel Build All settings ( the enable check box, the number of
 /// projects built at once and the EurekaLog step ) inside the DDevExtensions options dialog.
 /// </summary>
+unit FrmeOptionPageParallelBuild;
 
 {$I ..\DelphiExtension.inc}
 

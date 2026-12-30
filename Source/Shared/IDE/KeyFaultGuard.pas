@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit KeyFaultGuard;
-
 /// <summary>
 /// Keeps an exception in a shortcut's handler from leaving it.  One that unwound out of the IDE's keystroke processing
 /// blocked every later key in the 64-bit IDE until a restart ( 2026-07-13 ), so every <c>IOTAKeyboardBinding</c> handler
 /// of the plug-in runs through <see cref="KeyFaults"/>.  Free of ToolsAPI, so it can be tested.
 /// </summary>
+unit KeyFaultGuard;
 
 interface
 

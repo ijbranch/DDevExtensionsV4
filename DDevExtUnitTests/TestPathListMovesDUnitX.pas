@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestPathListMovesDUnitX;
-
 /// <summary>Tests for <c>PathListMoves</c>, the moves of the IDE Path Sorter's selected entries.</summary>
+unit TestPathListMovesDUnitX;
 
 interface
 

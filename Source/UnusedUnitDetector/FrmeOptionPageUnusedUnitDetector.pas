@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageUnusedUnitDetector;
-
 /// <summary>
 /// IDE Tools options page frame for the Unused Unit Detector plugin. Exposes the
 /// Enabled flag and an editable ignore list (one unit name per line).
 /// </summary>
+unit FrmeOptionPageUnusedUnitDetector;
 
 {$I ..\DelphiExtension.inc}
 

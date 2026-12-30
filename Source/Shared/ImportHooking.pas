@@ -6,13 +6,12 @@
   It came under version 1.1 of the licence and is used in DDevExtensions under version 2.0, as section 6.2 of version 1.1
   allows.  Copyright (C) Petr Vones and the JCL contributors.  The original notice is kept below. }
 
-unit ImportHooking;
-
 /// <summary>
 /// Reduced JCL-derived helpers for inspecting and patching the PE import table of a loaded
 /// module. Provides TJclPeMapImgHooks for installing and undoing IAT redirections by name and
 /// utility routines for walking import descriptors and section headers.
 /// </summary>
+unit ImportHooking;
 
 interface
 

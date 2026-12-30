@@ -10,11 +10,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActionHintsCore;
-
 /// <summary>The rules of Action Hints, free of the IDE so the test suite can link them: the text a hint shows,
 /// built from the action's own caption, shortcut and hint, and the check that the application's hint event still
 /// reaches the handlers of <c>TApplicationEvents</c>.</summary>
+unit ActionHintsCore;
 
 interface
 

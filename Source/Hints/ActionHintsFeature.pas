@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActionHintsFeature;
-
 /// <summary>Action Hints: the hint of every IDE control bound to an action ( toolbar buttons above all ) shows the
 /// action's own text in a hint window of its own: the command's name in bold with its shortcut at the right, the
 /// action's longer description below, and a note when the command is unavailable.  Nothing is read from or written to
@@ -22,6 +20,7 @@ unit ActionHintsFeature;
 /// be called, so the feature says so in the Messages view instead.  Switched off or freed, it lets go of the event and
 /// makes the application free its hint window ( <see cref="ActionHintsViews.ReleaseActionHintWindow"/> ), which may
 /// be one of ours.</remarks>
+unit ActionHintsFeature;
 
 interface
 

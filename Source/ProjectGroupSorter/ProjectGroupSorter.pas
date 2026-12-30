@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ProjectGroupSorter;
-
 /// <summary>
 /// Implements the "Sort Projects in Group" plugin: alphabetises the member
 /// projects of the active project group so they list in name order in the
@@ -24,6 +22,7 @@ unit ProjectGroupSorter;
 /// lives in <see cref="ProjectGroupSorterCore.SortGroupProjectText"/> (RTL-only
 /// and unit-tested); this unit owns the menu item and the IDE orchestration.
 /// </remarks>
+unit ProjectGroupSorter;
 
 {$I ..\DelphiExtension.inc}
 
@@ -77,7 +76,7 @@ var
 /// <summary>Reads a <c>.groupproj</c> as strict UTF-8, remembering whether it carried a BOM.</summary>
 /// <param name="AFileName">The file to read.</param>
 /// <returns>The decoded text, the BOM flag and the raw bytes.</returns>
-/// <exception cref="EEncodingError">The file is not valid UTF-8; decoding it would corrupt its paths.</exception>
+/// <exception cref="System.SysUtils.EEncodingError">The file is not valid UTF-8; decoding it would corrupt its paths.</exception>
 function ReadGroupFile( const AFileName: string ): TGroupFileText;
 begin
   Result.Bytes      := TFile.ReadAllBytes( AFileName );
@@ -91,9 +90,9 @@ end;
 /// <param name="AFileName">The file to replace.</param>
 /// <param name="AText">The new content.</param>
 /// <param name="AWithBom">Write a UTF-8 byte-order mark, as the original had one.</param>
-/// <exception cref="EInOutError">The temporary file could not be made or moved into place; the original is untouched.
+/// <exception cref="System.SysUtils.EInOutError">The temporary file could not be made or moved into place; the original is untouched.
 /// </exception>
-/// <exception cref="EStreamError">The temporary file could not be written ( disk full ); the original is untouched.
+/// <exception cref="System.Classes.EStreamError">The temporary file could not be written ( disk full ); the original is untouched.
 /// </exception>
 procedure ReplaceGroupFile( const AFileName, AText: string; AWithBom: Boolean );
 begin

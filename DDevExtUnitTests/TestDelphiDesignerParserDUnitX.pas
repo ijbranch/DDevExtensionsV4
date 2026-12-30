@@ -1,10 +1,17 @@
-﻿unit TestDelphiDesignerParserDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>DelphiDesignerParser</c>'s <c>ParseUsesOnly</c>, which the File Selector's
 /// "Use Unit" relies on before it inserts a uses entry into the editor buffer.  A parse that stops
 /// early leaves the uses lists partial; Use Unit then cannot tell a unit is already used.
 /// </summary>
+unit TestDelphiDesignerParserDUnitX;
 
 interface
 

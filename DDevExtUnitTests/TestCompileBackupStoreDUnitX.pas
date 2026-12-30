@@ -1,9 +1,16 @@
-﻿unit TestCompileBackupStoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>CompileBackupStore</c>: a backup copy this IDE session did not write is never replaced or
 /// deleted.  Each test works on real files in a folder of its own.
 /// </summary>
+unit TestCompileBackupStoreDUnitX;
 
 interface
 

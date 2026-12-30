@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DfmPasConsistency;
-
 /// <summary>
 /// DDevExtensions plugin that compares each form's <c>.dfm</c> file with its companion <c>.pas</c>
 /// unit, looking for components that appear in one file but not the other, or whose declared type
 /// does not match. Helps surface stale designer state and orphaned field declarations.
 /// </summary>
+unit DfmPasConsistency;
 
 {$I ..\DelphiExtension.inc}
 

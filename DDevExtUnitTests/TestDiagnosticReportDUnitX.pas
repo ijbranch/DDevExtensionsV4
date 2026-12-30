@@ -1,8 +1,15 @@
-﻿unit TestDiagnosticReportDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>DiagnosticReport</c>: the report holds the facts, and no path or name that a public page must not show.
 /// </summary>
+unit TestDiagnosticReportDUnitX;
 
 interface
 

@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VclAtomSweepCore;
-
 /// <summary>
 /// Decides which entries of the global atom table were left behind by a VCL program that was killed.  Every copy of the
 /// VCL in a process ( the program itself, a runtime package, a DLL with its own VCL ) adds three names when it is
@@ -31,6 +29,7 @@ unit VclAtomSweepCore;
 /// <para>No Windows call is made here: everything comes through <see cref="IAtomSystem"/>, so the rules are tested
 /// without touching the real table.</para>
 /// </remarks>
+unit VclAtomSweepCore;
 
 interface
 

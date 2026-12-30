@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageDependencyViewer;
-
 /// <summary>
 /// IDE Tools options page frame for the Dependency Viewer plugin. Provides editing
 /// of the Enabled and RespectConditionals settings and persists them via the plugin.
 /// </summary>
+unit FrmeOptionPageDependencyViewer;
 
 {$I ..\DelphiExtension.inc}
 

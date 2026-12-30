@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UnusedUnitDetector;
-
 /// <summary>
 /// Implements the Unused Unit Detector DDevExtensions plugin: analyses each unit's
 /// uses clauses against its source code to identify uses entries whose identifiers
@@ -19,6 +17,7 @@ unit UnusedUnitDetector;
 /// section ( <c>UnusedUnitCore</c> ); one whose source is not found is never reported.  A unit name
 /// on the user's ignore list is not reported either.
 /// </remarks>
+unit UnusedUnitDetector;
 
 {$I ..\DelphiExtension.inc}
 

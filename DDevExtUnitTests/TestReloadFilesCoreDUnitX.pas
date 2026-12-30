@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestReloadFilesCoreDUnitX;
-
 /// <summary>
 /// DUnitX test fixture for <c>ReloadFilesCore</c>: the copy of an editor's text that Reload Changed Files gives a diff
 /// tool.
 /// </summary>
+unit TestReloadFilesCoreDUnitX;
 
 interface
 

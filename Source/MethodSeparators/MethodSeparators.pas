@@ -13,8 +13,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit MethodSeparators;
-
 /// <summary>
 /// Method Separators feature: a client of the shared code-editor notifier ( <c>CodeEditorEventsHub</c> ) that
 /// draws a separator line at the top of every editor line returned by
@@ -28,6 +26,7 @@ unit MethodSeparators;
 /// notifier is the one Bookmark Guide shares ( plan item 19 ); until then this unit
 /// registered one of its own.
 /// </remarks>
+unit MethodSeparators;
 
 {$I ..\DelphiExtension.inc}
 

@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FormMouseScroll;
-
 /// <summary>
 /// Form Mouse Scroll: the mouse wheel scrolls the embedded VCL form designer, which Delphi 13 does not do itself.  A
 /// <c>WH_GETMESSAGE</c> hook on the main thread takes wheel messages aimed at a designer out of the queue and hands
@@ -20,6 +18,7 @@ unit FormMouseScroll;
 /// is installed while <see cref="TFormMouseScrollConfig.Active"/> is on ( the default ), and removed when it is
 /// switched off and when the feature is destroyed at wizard shutdown.
 /// </summary>
+unit FormMouseScroll;
 
 {$I ..\DelphiExtension.inc}
 
@@ -45,15 +44,15 @@ type
     /// Creates the configuration, loads its settings and installs the hook when <see cref="Active"/>.  Must run on the
     /// main thread, whose queue the hook watches.
     /// </summary>
-    /// <exception cref="EOSError">Windows refuses to install the hook.</exception>
-    /// <exception cref="EProgrammerNotFound">Called on a thread other than the main thread.</exception>
+    /// <exception cref="System.SysUtils.EOSError">Windows refuses to install the hook.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">Called on a thread other than the main thread.</exception>
     constructor Create;
     /// <summary>Removes the hook, then frees the configuration.</summary>
-    /// <exception cref="EOSError">Windows refuses to remove the hook; the configuration is freed all the same.</exception>
+    /// <exception cref="System.SysUtils.EOSError">Windows refuses to remove the hook; the configuration is freed all the same.</exception>
     destructor Destroy; override;
     /// <summary>Installs the hook, or removes it, to match <see cref="Active"/>.</summary>
-    /// <exception cref="EOSError">Windows refuses to install or remove the hook.</exception>
-    /// <exception cref="EProgrammerNotFound">The hook is to be installed on a thread other than the main thread.</exception>
+    /// <exception cref="System.SysUtils.EOSError">Windows refuses to install or remove the hook.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The hook is to be installed on a thread other than the main thread.</exception>
     procedure ApplySettings;
   published
     /// <summary>True while the mouse wheel scrolls the form designer.</summary>
@@ -62,7 +61,7 @@ type
 
 /// <summary>Starts or stops Form Mouse Scroll by creating or freeing its configuration.</summary>
 /// <param name="Unload">False to start the feature, True to stop it ( at wizard shutdown ).</param>
-/// <exception cref="EOSError">Windows refuses to install or remove the hook.</exception>
+/// <exception cref="System.SysUtils.EOSError">Windows refuses to install or remove the hook.</exception>
 procedure InitPlugin( Unload: Boolean );
 
 implementation
@@ -100,8 +99,8 @@ begin
 end;
 
 /// <summary>Installs the hook and its scroller, unless installed already.</summary>
-/// <exception cref="EOSError">Windows refuses to install the hook.</exception>
-/// <exception cref="EProgrammerNotFound">Called on a thread other than the main thread.</exception>
+/// <exception cref="System.SysUtils.EOSError">Windows refuses to install the hook.</exception>
+/// <exception cref="System.SysUtils.EProgrammerNotFound">Called on a thread other than the main thread.</exception>
 procedure InstallHook;
 begin
   if GHook <> 0 then
@@ -119,7 +118,7 @@ begin
 end;
 
 /// <summary>Removes the hook, then frees its scroller, unless not installed.</summary>
-/// <exception cref="EOSError">Windows refuses to remove the hook; it stays installed and tracked.</exception>
+/// <exception cref="System.SysUtils.EOSError">Windows refuses to remove the hook; it stays installed and tracked.</exception>
 procedure RemoveHook;
 begin
   if GHook = 0 then

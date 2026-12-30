@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit BookmarkGuideCore;
-
 /// <summary>The Bookmark Guide's rules, free of the IDE so they are tested outside it: its settings, which bookmarks
 /// lie above or below the lines on screen, where a bookmark goes to, and the code a preview shows.  XE Plus Pack's
 /// guide strip, rebuilt on Delphi 13's own editor: the IDE draws each bookmark's glyph and marks
@@ -19,6 +17,7 @@ unit BookmarkGuideCore;
 /// adds only what they lack.  Moved here from Plus Pack 1.11.8's
 /// <c>PP.BookmarkGuide</c>, our own unit, written anew there; its options store is replaced by <see cref="TBookmarkGuideSettings.FromStored"/>, as the
 /// settings live in DDevExtensions' own settings file.</summary>
+unit BookmarkGuideCore;
 
 interface
 

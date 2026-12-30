@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageCodeQuality;
-
 /// <summary>
 /// Tree-page options frame for the Code Quality Analyser plugin. Renders one tab sheet per
 /// detection category and binds the controls to the persistent settings on
 /// <see cref="TCodeQualityAnalyzerPlugin"/>.
 /// </summary>
+unit FrmeOptionPageCodeQuality;
 
 {$I ..\DelphiExtension.inc}
 

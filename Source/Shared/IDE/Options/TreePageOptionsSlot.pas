@@ -9,13 +9,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TreePageOptionsSlot;
-
 /// <summary>
 /// Shows one DDevExtensions options page ( a <c>TTreePage</c> and its <c>ITreePageComponent</c> frame ) in the IDE's
 /// Options dialog: hands the page its settings and loads it when the IDE creates the frame, and saves it when the
 /// dialog is accepted.  Free of <c>ToolsAPI</c>, so it can be tested; <c>DDevExtOptionsPages</c> joins it to the IDE.
 /// </summary>
+unit TreePageOptionsSlot;
 
 interface
 

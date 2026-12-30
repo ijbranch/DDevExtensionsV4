@@ -1,11 +1,10 @@
-﻿unit CompilerClearOtherStates;
-
-/// <summary>
+﻿/// <summary>
 /// Hooks the Delphi IDE compiler so that the cached compilation state ( CompState ) of
 /// projects other than the one being compiled, and of its own other platforms, is released. This frees memory held by the
 /// compiler DLLs ( dcc32, dcc64, etc. ) for each supported platform and helps avoid
 /// out-of-memory situations when a project group contains many projects.
 /// </summary>
+unit CompilerClearOtherStates;
 
 {
    Clears the CompStates of the other Delphi projects when a project is compiled

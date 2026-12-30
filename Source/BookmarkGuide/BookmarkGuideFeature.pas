@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit BookmarkGuideFeature;
-
 /// <summary>The Bookmark Guide: a column of its own in the editor's gutter that shows an arrow on the top row when a
 /// bookmark lies above the lines on screen, and on the bottom row when one lies below.  Resting the mouse on an arrow
 /// shows those bookmarks' code in a preview; clicking one there goes to it.  A client of the shared code-editor
@@ -20,6 +18,7 @@ unit BookmarkGuideFeature;
 /// <remarks>An event that raises drops the client at once ( the shared notifier's guard ); the column and the client
 /// are then taken out by a one-shot timer, never inside the paint the fault came from, where removing a column would
 /// change the list the IDE is painting.  Applying the settings again starts the guide afresh.</remarks>
+unit BookmarkGuideFeature;
 
 interface
 

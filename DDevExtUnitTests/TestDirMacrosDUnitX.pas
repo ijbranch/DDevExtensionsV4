@@ -1,10 +1,17 @@
-﻿unit TestDirMacrosDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DirMacros.ExpandDirMacroText</c>, the scanner behind
 /// IDEUtils.ExpandDirMacros, and for <c>FrmBase.IsSkippableDfmReadError</c>, the filter behind the
 /// form and frame base classes' DFM reader-error handlers.
 /// </summary>
+unit TestDirMacrosDUnitX;
 
 interface
 

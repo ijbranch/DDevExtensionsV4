@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ChildProcessJob;
-
 /// <summary>Starting a child process inside a kill-on-close job: the one implementation the Console and Parallel
 /// Build use ( 2026-12-15: Parallel Build's copy ignored a failed job setting, a failed resume and a failed job
 /// assignment, and let the child inherit every inheritable handle of the IDE ).  And a running process's executable.
 /// </summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit ChildProcessJob;
 
 interface
 

@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DfmPasConsistencyCore;
-
 /// <summary>
 /// Pure core of the DFM/PAS Consistency check: compares the components a form resource declares
 /// with the fields its unit declares.  No ToolsAPI and no VCL, so it is unit-testable outside the
 /// IDE; the plugin decides where the two halves come from.
 /// </summary>
+unit DfmPasConsistencyCore;
 
 {$I ..\DelphiExtension.inc}
 

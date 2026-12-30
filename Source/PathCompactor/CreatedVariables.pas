@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CreatedVariables;
-
 /// <summary>
 /// The Path Compactor's record of the IDE variables it created: one registry value for each variable, which the 32-bit
 /// and the 64-bit IDE share.  Nothing is kept in memory between two calls, so neither IDE can write back what the other
 /// has changed since.
 /// </summary>
+unit CreatedVariables;
 
 interface
 

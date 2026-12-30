@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit GuideForms;
-
 /// <summary>
 /// The ancestors of every window and options page of ours: F1 opens the user guide at the page that describes it.
 /// </summary>
 /// <remarks>Windows sends <c>WM_HELP</c> to the control with the focus, and each control passes it to its parent, so it
 /// arrives here from any control in the window.  It is not passed on: the IDE would open its own help.</remarks>
+unit GuideForms;
 
 interface
 

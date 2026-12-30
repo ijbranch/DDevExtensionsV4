@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmLayerConfig;
-
 /// <summary>
 /// Modal dialog for editing the Dependency Viewer's <see cref="TLayerConfig"/>: lets the
 /// user define layers (with wildcard patterns) and the matrix of allowed inter-layer
 /// dependencies used to detect violations.
 /// </summary>
+unit FrmLayerConfig;
 
 {$I ..\DelphiExtension.inc}
 

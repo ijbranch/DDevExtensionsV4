@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestFileActionsCoreDUnitX;
-
 /// <summary>
 /// Tests for <c>FileActionsCore</c>, File Actions' rules free of the IDE, taken from Plus Pack's
 /// <c>PlusPack.Tests.FileActions</c> with the feature ( its registry round trip replaced by the settings' text round
 /// trip that <c>TPluginConfig</c> streams ), plus Copy File To's naming, overwrite decision and copy, and the unit
 /// output folders of every platform and configuration.
 /// </summary>
+unit TestFileActionsCoreDUnitX;
 
 interface
 

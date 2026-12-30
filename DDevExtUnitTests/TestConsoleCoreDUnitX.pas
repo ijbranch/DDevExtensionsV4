@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestConsoleCoreDUnitX;
-
 /// <summary>
 /// The Console's engine without the IDE ( <c>ConsoleCore</c> ): shell names and command lines, the run command,
 /// clearing commands, prompt reading, the history, the output decoder and buffer, the settings as stored, and sessions
@@ -15,6 +13,7 @@ unit TestConsoleCoreDUnitX;
 /// <c>PlusPack.Tests.ConsoleSettings</c> ( an options store ) replaced by <c>TConsoleSettings.FromStored</c>, since
 /// V4 keeps the settings in DDevExtensions' settings file.
 /// </summary>
+unit TestConsoleCoreDUnitX;
 
 interface
 

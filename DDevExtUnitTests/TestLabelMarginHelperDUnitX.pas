@@ -1,9 +1,16 @@
-﻿unit TestLabelMarginHelperDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>LabelMarginHelper</c>: the bottom margin of a label dropped in the form designer, and
 /// that a form saved with the option on holds what the designer showed.
 /// </summary>
+unit TestLabelMarginHelperDUnitX;
 
 interface
 

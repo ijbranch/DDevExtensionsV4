@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDENotifiers;
-
 /// <summary>
 /// Helper layer over IOTAIDENotifier that lets multiple subscribers receive BeforeCompile,
 /// AfterCompile and FileNotification callbacks via Delphi-style event handlers without each
 /// extension having to implement a separate ToolsAPI notifier.
 /// </summary>
+unit IDENotifiers;
 
 interface
 

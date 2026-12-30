@@ -11,11 +11,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit BookmarkGuideViews;
-
 /// <summary>The Bookmark Guide's preview: a popup beside the editor's gutter that lists bookmarks, each with the
 /// routine it is in and lines of code around it, and goes to the one clicked.  Free of <c>ToolsAPI</c>: the feature
 /// gives it the previews, the font and the colours.</summary>
+unit BookmarkGuideViews;
 
 interface
 

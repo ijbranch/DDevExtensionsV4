@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DfmLinkCheck;
-
 /// <summary>
 /// The decisions of <c>DfmNoiseMeasure links</c>, on texts only ( the command reads the files ).  An index of
 /// every module's <c>.dfm</c> answers whether a <c>Module.Component</c> link has a target; a form's links are
 /// checked against it; and a link the DFM Link Guard's rule finds lost in a past save is classified by the
 /// file as it is today.  RTL only.
 /// </summary>
+unit DfmLinkCheck;
 
 interface
 

@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ModulePin;
-
 /// <summary>Keeping this DLL in memory when something may still run code in it after the IDE lets it go: an address of
 /// its code that another plug-in's hook now holds, or a thread that cannot be ended.  Unloading it then crashes the IDE at the next such
 /// call.</summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit ModulePin;
 
 interface
 

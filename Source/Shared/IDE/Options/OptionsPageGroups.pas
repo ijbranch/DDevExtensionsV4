@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit OptionsPageGroups;
-
 /// <summary>Which group of the Options dialog each DDevExtensions page sits in, free of the IDE so the test suite
 /// can link it.</summary>
 /// <remarks>The IDE builds its options tree from the dots in a page's caption, so a page registered as
 /// <c>DDevExtensions.Code Analysis.Dead Code Detector</c> sits in a Code Analysis node under DDevExtensions.  One
 /// table here decides every page's group ( the grouping is there to shorten the flat list ), and a
 /// page it does not name is refused, so a new page cannot slip back into the flat list unnoticed.</remarks>
+unit OptionsPageGroups;
 
 interface
 

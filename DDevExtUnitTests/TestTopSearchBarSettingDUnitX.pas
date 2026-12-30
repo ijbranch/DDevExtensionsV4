@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestTopSearchBarSettingDUnitX;
-
 /// <summary>
 /// Tests for <c>TopSearchBarSetting</c>, the IDE's own search-bar-at-the-top value, taken from Plus Pack's
 /// <c>PlusPack.Tests.IDETweaksSettings</c> with it.
 /// </summary>
+unit TestTopSearchBarSettingDUnitX;
 
 interface
 

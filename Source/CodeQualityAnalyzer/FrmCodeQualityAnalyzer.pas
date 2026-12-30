@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmCodeQualityAnalyzer;
-
 /// <summary>
 /// Singleton results window for the Code Quality Analyser plugin. Initiates project-wide scans,
 /// shows the issues in a sortable list view with category and severity filters, and supports
 /// navigation, clipboard copy, and CSV export.
 /// </summary>
+unit FrmCodeQualityAnalyzer;
 
 {$I ..\DelphiExtension.inc}
 
@@ -171,7 +170,7 @@ implementation
 {$R *.dfm}
 
 uses
-  ToolsAPIHelpers, IdeUnitSource, ProjectSources, CsvFormat;
+  ToolsAPIHelpers, IdeUnitSource, ProjectSources, CsvFormat, DeadCodeCore;
 
 var
   FormCodeQualityAnalyzerInstance: TFormCodeQualityAnalyzer = nil;
@@ -277,6 +276,9 @@ var
   ProjectName       : string;
   Unread            : TArray<string>;
   ProjectTypes      : TDeclaredTypes;
+  LibraryTypes      : TDeclaredTypes;
+  Contents          : TDictionary<string, UTF8String>;
+  SourceDirs, ScopeNames: TArray<string>;
   Identity          : IInterface;
 
   /// <summary>Shows how far the scan is, lets the window answer, and ends the scan when it has to.</summary>
@@ -319,11 +321,20 @@ begin
     project can change or close while the scan runs. }
   Identity          := ProjectIdentity( Project );
   var Files         := GetProjectCodeFiles( Project, [ '.pas', '.pp' ] );
+  if CodeQualityAnalyzerPlugin.CheckMissingTryFinally then
+  begin
+    SourceDirs      := ProjectSourceDirs( Project );
+    ScopeNames      := ProjectScopeNames( Project );
+  end;
 
   ProjectTypes      := nil;
+  LibraryTypes      := nil;
+  Contents          := nil;
   AllResults        := TList<TCodeQualityIssue>.Create;
   try
     ProjectTypes    := TDeclaredTypes.Create;
+    LibraryTypes    := TDeclaredTypes.Create;
+    Contents        := TDictionary<string, UTF8String>.Create;
     Screen.Cursor   := crHourGlass;
     btnScan.Visible := False;
     btnCancelScan.Visible := True;
@@ -337,15 +348,29 @@ begin
       Application.ProcessMessages;
 
       // First the types of every unit: a unit can create a record that a later one declares.  A file that cannot be read
-      // is named by the second pass.
+      // is named by the second pass.  Then those of the units outside the project that it uses; one whose source is not
+      // found or cannot be read leaves its types unknown.
       if CodeQualityAnalyzerPlugin.CheckMissingTryFinally then
+      begin
         for var sFile in Files do
         begin
           if not GoOn( 'Reading types: ' + ExtractFileName( sFile ) ) then
             Exit;
           if TryReadSource( sFile, Source ) then
+          begin
             ProjectTypes.Add( Source );
+            Contents.AddOrSetValue( sFile, Source );
+          end;
         end;
+        for var sFile in FindUsedSearchPathUnits( Contents, SourceDirs, ScopeNames ) do
+        begin
+          if not GoOn( 'Reading library types: ' + ExtractFileName( sFile ) ) then
+            Exit;
+          if TryReadSource( sFile, Source ) then
+            LibraryTypes.Add( Source, True );
+        end;
+        Contents.Clear;
+      end;
 
       Unread        := nil;
       for var sFile in Files do
@@ -361,7 +386,7 @@ begin
         begin
           FLines.Remember( sFile, Source );
           UnitResults := TCodeQualityAnalyzerPlugin.AnalyzeUnit( Source, sFile,
-            CodeQualityAnalyzerPlugin, ProjectTypes );
+            CodeQualityAnalyzerPlugin, ProjectTypes, LibraryTypes );
           for J := 0 to Length( UnitResults ) - 1 do
             AllResults.Add( UnitResults[ J ] );
         end;
@@ -381,6 +406,8 @@ begin
     end;
   finally
     AllResults.Free;
+    Contents.Free;
+    LibraryTypes.Free;
     ProjectTypes.Free;
     // CloseInstance arrived during the scan: the form is no longer the singleton and must go.
     if FormCodeQualityAnalyzerInstance <> Self then

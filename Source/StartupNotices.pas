@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit StartupNotices;
-
 /// <summary>
 /// What DDevExtensions has to tell the user while the IDE loads its experts: a message box then opens behind the splash
 /// screen, the IDE looks hung, and a command-line build waits for a click nobody can give.  So a notice is kept until
 /// the IDE's main form is up; after that one is shown at once.
 /// </summary>
+unit StartupNotices;
 
 interface
 

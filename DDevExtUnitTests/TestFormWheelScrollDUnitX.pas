@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestFormWheelScrollDUnitX;
-
 /// <summary>
 /// Tests for <c>FormWheelScroll</c>, the rules of Form Mouse Scroll: Plus Pack's
 /// <c>PlusPack.Tests.FormWheelScroll</c>, ported with the unit.
 /// </summary>
+unit TestFormWheelScrollDUnitX;
 
 interface
 

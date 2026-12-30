@@ -1,4 +1,10 @@
-﻿unit TestDfmPasConsistencyCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DfmPasConsistencyCore</c> - the comparison of a form resource's
@@ -10,6 +16,7 @@
 /// declares its own components ), class methods in the middle of a private section, and binary
 /// form resources, plus a genuine difference that must still be reported.
 /// </remarks>
+unit TestDfmPasConsistencyCoreDUnitX;
 
 interface
 

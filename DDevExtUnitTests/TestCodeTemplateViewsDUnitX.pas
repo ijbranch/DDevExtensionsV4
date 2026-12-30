@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestCodeTemplateViewsDUnitX;
-
 /// <summary>
 /// Tests of the Code Template Wizard's window ( <c>CodeTemplateViews</c> ), driven without showing it: the wizard hands
 /// each window to its themer just before it is shown, so the tests work on the wizard there and stop it with an
 /// exception.  A question the wizard asks is stopped the same way, its text kept.
 /// </summary>
+unit TestCodeTemplateViewsDUnitX;
 
 interface
 

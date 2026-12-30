@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ActivateProjectCore;
-
 /// <summary>
 /// The rules of Activate Project and of the project lists DDevExtensions draws, free of <c>ToolsAPI</c> so they are
 /// tested outside the IDE: a project as a list shows it ( <see cref="TProjectEntry"/> ), finding a project again by
@@ -21,6 +19,7 @@ unit ActivateProjectCore;
 /// edited.  Taken from Plus Pack's <c>PP.ActivateProjectSettings</c>, with its registry storage replaced by the
 /// published properties <c>ActivateProject.TActivateProjectConfig</c> streams to DDevExtensions' XML settings.
 /// </summary>
+unit ActivateProjectCore;
 
 {$I ..\DelphiExtension.inc}
 

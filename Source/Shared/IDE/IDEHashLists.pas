@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEHashLists;
-
 /// <summary>
 /// A string-keyed hash table and pointer-keyed bucket lists used by the plug-in, kept free of
 /// ToolsAPI and VCL so they can be unit-tested outside the IDE.  Moved out of <c>IDEUtils</c>,
 /// which re-exports every type and <c>HashString</c> for its existing callers.
 /// </summary>
+unit IDEHashLists;
 
 interface
 

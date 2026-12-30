@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ExternalModMonitorCore;
-
 /// <summary>
 /// The changes External Mod Monitor has been told of and not yet dealt with, and when it may deal with them.  A change
 /// is never dropped: one made while a project is being opened or compiled waits for the end of it.
 /// </summary>
 /// <remarks>RTL only and given the time by its caller, so the test suite covers it without the IDE.</remarks>
+unit ExternalModMonitorCore;
 
 interface
 

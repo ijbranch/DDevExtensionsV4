@@ -1,9 +1,16 @@
-﻿unit TestFeatureSwitchesDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>FeatureSwitches</c>: parsing <c>DDevExtensions.DisabledFeatures</c>, the switch used to
 /// turn features off one at a time when an IDE fault is being bisected.
 /// </summary>
+unit TestFeatureSwitchesDUnitX;
 
 interface
 

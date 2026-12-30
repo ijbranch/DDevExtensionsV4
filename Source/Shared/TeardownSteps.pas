@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TeardownSteps;
-
 /// <summary>
 /// Runs the expert's shutdown as a list of named steps: every step runs even if one raises, because a registration
 /// left behind faults the IDE at close; the first exception is re-raised once all have run.  RTL only, so the suite
 /// can test it.
 /// </summary>
+unit TeardownSteps;
 
 interface
 

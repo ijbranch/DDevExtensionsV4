@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DeadCodeDetector;
-
 /// <summary>
 /// Implements the Dead Code Detector DDevExtensions plugin: the menu item, the persisted options
 /// and the project scan that feeds every unit of the active project to the analysis core
@@ -18,6 +16,7 @@ unit DeadCodeDetector;
 /// constructors / destructors and event-handler-shaped methods are ignored, as are
 /// symbols matching user-supplied wildcard patterns.
 /// </remarks>
+unit DeadCodeDetector;
 
 {$I ..\DelphiExtension.inc}
 

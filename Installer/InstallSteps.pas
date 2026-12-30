@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit InstallSteps;
-
 /// <summary>The installer's steps on files and the registry, free of its form so the test suite can link them.</summary>
+unit InstallSteps;
 
 interface
 

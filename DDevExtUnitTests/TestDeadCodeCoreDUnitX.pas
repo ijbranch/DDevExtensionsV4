@@ -1,4 +1,10 @@
-﻿unit TestDeadCodeCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>DeadCodeCore</c>, the analysis core of the Dead Code Detector.  Each case
@@ -6,6 +12,7 @@
 /// symbols are reported.  The detector's danger is a false "never referenced": a user who trusts
 /// it deletes code that something still uses, so most cases prove a used symbol is NOT reported.
 /// </summary>
+unit TestDeadCodeCoreDUnitX;
 
 interface
 
@@ -271,6 +278,13 @@ type
     /// <summary>Proves the search stops when it is asked to.</summary>
     [ Test ]
     procedure TestSearchPathWalkCanBeStopped;
+    /// <summary>
+    /// Proves the units outside the project that it names itself are found, each once: by name, through a unit scope name,
+    /// in either branch of a conditional and from the main source, the first folder first.  And that a project unit, a
+    /// unit only a library uses, one nobody uses and one with no source are not.
+    /// </summary>
+    [ Test ]
+    procedure TestUsedSearchPathUnitsAreFound;
     /// <summary>
     /// Proves a unit outside the project marks what it uses, and nothing else: its own symbols are never reported, and the
     /// names it declares itself are not taken for uses.
@@ -1601,6 +1615,30 @@ begin
     Assert.AreEqual( TPath.Combine( sDir, 'Locked.pas' ), Trim( oUnread.Text ), True );
   finally
     oUnread.Free;
+    oSources.Free;
+    TDirectory.Delete( sDir, True );
+  end;
+end;
+
+procedure TTestDeadCodeCore.TestUsedSearchPathUnitsAreFound;
+begin
+  var sDir          := TPath.Combine( TPath.GetTempPath, TPath.GetGUIDFileName );
+  var sFirst        := TPath.Combine( sDir, 'first' );
+  TDirectory.CreateDirectory( sFirst );
+  var oSources      := TDictionary<string, UTF8String>.Create;
+  try
+    oSources.Add( 'C:\p\A.pas', 'unit A; interface uses B, Lib1, NoSource; implementation uses {$IFDEF X} Lib2 {$ELSE} Lib3 {$ENDIF}; end.' );
+    oSources.Add( 'C:\p\B.pas', 'unit B; interface uses lib1, Scoped; implementation end.' );
+    oSources.Add( 'C:\p\Main.dpr', 'program Main; uses A in ''A.pas'', Lib4; begin end.' );
+    for var sName in [ 'B', 'Lib1', 'Lib2', 'Lib3', 'Lib4', 'My.Scoped', 'Deeper', 'Unused' ] do
+      TFile.WriteAllText( TPath.Combine( sDir, sName + '.pas' ), 'unit ' + sName + '; interface uses Deeper; implementation end.' );
+    TFile.WriteAllText( TPath.Combine( sFirst, 'Lib2.pas' ), 'unit Lib2; interface implementation end.' );
+
+    var sFound      := '';
+    for var sUnit in FindUsedSearchPathUnits( oSources, [ sFirst, TPath.Combine( sDir, 'none' ), sDir ], [ 'System', 'My' ] ) do
+      sFound        := sFound + sUnit.Substring( Length( sDir ) + 1 ) + ' ';
+    Assert.AreEqual( 'first\Lib2.pas Lib1.pas Lib3.pas Lib4.pas My.Scoped.pas ', sFound, True );
+  finally
     oSources.Free;
     TDirectory.Delete( sDir, True );
   end;

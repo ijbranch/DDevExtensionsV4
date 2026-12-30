@@ -10,14 +10,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit SmartDesktop;
-
 /// <summary>
 /// Smart Desktop: chooses the desktops Delphi opens with by the number of monitors.  It works once, as the expert
 /// loads ( an expert loader, run inside <c>InitWizard</c> ): Delphi 13 reads the <c>Session</c> values naming its
 /// desktops only after the experts have loaded ( proved by Plus Pack, 2026-12-12 ), so writing them here decides the
 /// desktops this session opens with.  The rules are in <see cref="SmartDesktopCore"/>.
 /// </summary>
+unit SmartDesktop;
 
 {$I ..\DelphiExtension.inc}
 
@@ -53,7 +52,7 @@ type
     /// key ( its base registry key, which follows a <c>-r</c> profile ).  Nothing is written when switched off or
     /// nothing applies.</summary>
     /// <exception cref="System.Win.Registry.ERegistryException">The Session key or a value cannot be written.</exception>
-    /// <exception cref="EInOutError">The IDE's desktop folder cannot be listed.</exception>
+    /// <exception cref="System.SysUtils.EInOutError">The IDE's desktop folder cannot be listed.</exception>
     procedure ApplyDesktops;
   published
     /// <summary>True while Smart Desktop chooses the desktops at start-up.</summary>

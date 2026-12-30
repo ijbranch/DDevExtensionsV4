@@ -7,12 +7,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IconData;
-
 /// <summary>
 /// Reads an <c>.ico</c> file and hands out its images.  Free of ToolsAPI, so it can be tested; <c>ProjectResource</c>
 /// adds loading from and saving to a project.
 /// </summary>
+unit IconData;
 
 interface
 

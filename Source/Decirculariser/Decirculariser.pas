@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit Decirculariser;
-
 /// <summary>
 /// Plugin host for the Decirculariser: the DDevExtensions menu item, the persisted options and
 /// the IDE side of the analysis - reading the active project's units ( from the editor buffer
@@ -19,6 +17,7 @@ unit Decirculariser;
 /// The analysis and the text edit themselves are <c>DecirculariserCore</c>, which is tested
 /// outside the IDE. This unit only moves source between the IDE and that core.
 /// </remarks>
+unit Decirculariser;
 
 {$I ..\DelphiExtension.inc}
 

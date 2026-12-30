@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit LibraryPathSorter;
-
 /// <summary>
 /// Implements the IDE Path Sorter plugin: reads and writes the per-platform Library/Browsing/etc.
 /// path values stored in the Delphi registry, sorts them, and keeps a versioned backup history so
 /// any change can be rolled back.
 /// </summary>
+unit LibraryPathSorter;
 
 {$I ..\DelphiExtension.inc}
 

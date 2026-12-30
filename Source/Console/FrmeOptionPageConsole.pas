@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageConsole;
-
 /// <summary>
 /// Options page frame for the Console, shown under Tools > Options > Third Party > DDevExtensions: the shell ( one not
 /// installed is listed but cannot be chosen ), the font and the two colours, with a sample.  A change applies to the
 /// window at once and to the shell the next time it starts.
 /// </summary>
+unit FrmeOptionPageConsole;
 
 {$I ..\DelphiExtension.inc}
 

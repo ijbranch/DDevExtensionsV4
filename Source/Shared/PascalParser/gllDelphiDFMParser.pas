@@ -10,8 +10,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit gllDelphiDFMParser;
-
 /// <summary>
 /// Lossless DFM (Delphi Form Module) text parser and serialiser. The contract is that
 /// Serialize(Parse(Text)) produces the original text byte-for-byte: indentation, line endings
@@ -20,6 +18,7 @@ unit gllDelphiDFMParser;
 /// IDE writes it ( 324 of 324 real files, 2026-11-28 ); hand-made spacing around "=" or before
 /// an inherited component's "[n]", blank lines, and a missing final line break are normalised.
 /// </summary>
+unit gllDelphiDFMParser;
 
 interface
 

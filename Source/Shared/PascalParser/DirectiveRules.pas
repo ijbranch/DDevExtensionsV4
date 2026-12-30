@@ -6,14 +6,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DirectiveRules;
-
 /// <summary>How the source scanners read a compiler directive's text: the name ( or symbol ) it starts with, and whether
 /// it includes a file; and where a string literal ends, as nothing inside one is a directive.  The one set of
 /// rules the Unused Unit Detector, the Uses Clause Manager, the Dependency Viewer,
 /// the Unreachable Code Detector, the lexer and the preprocessor use: each had its own, and they disagreed ( a tab after
 /// <c>$I</c>, <c>{$I -}</c> ).  What an <c>{$IF}</c> condition says is <c>DelphiPreproc.JudgeDefinedCondition</c>.</summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit DirectiveRules;
 
 interface
 

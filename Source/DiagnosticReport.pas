@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DiagnosticReport;
-
 /// <summary>
 /// The text of the diagnostic report a user adds to a problem report.  Everybody can read that, so paths and the names of
 /// the user and the computer are taken out.  RTL only, so it can be tested; <c>DiagnosticCommand</c> collects the facts.
 /// </summary>
+unit DiagnosticReport;
 
 interface
 

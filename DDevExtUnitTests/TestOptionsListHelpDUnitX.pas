@@ -1,9 +1,16 @@
-﻿unit TestOptionsListHelpDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for F1 in the list of pages of the IDE's Options dialog.  The IDE's own dialog and tree cannot be made
 /// here, so a form and a tree with the same class name and members stand in; the live check covers the real ones.
 /// </summary>
+unit TestOptionsListHelpDUnitX;
 
 interface
 

@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UserGuide;
-
 /// <summary>
 /// Opens the user guide, the help file the installer puts beside the plug-in, in Windows' own help viewer.
 /// </summary>
+unit UserGuide;
 
 interface
 

@@ -106,7 +106,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestUseUnitCoreDUnitX.pas` | `UseUnitCore` - every move of a uses clause in both directions, refusals, wildcards | 37 |
 | `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 15 |
 | `TestVclAtomSweepDUnitX.pas` | `VclAtomSweepCore` - which global atoms no living program owns | 76 |
-| | **Total** | **2125 on Win64, 2135 on Win32 ( 2026-12-30 )** |
+| | **Total** | **2128 on Win64, 2138 on Win32 ( 2026-12-31 )** |
 
 Some of these units are not RTL-only cores (`FrmExcelExport`, `Hooking`, `ImportHooking`, `FileWatcher`):
 the fixtures test them in-process without the IDE.
@@ -272,7 +272,7 @@ One test per file below, plus a sweep that round-trips every `.dfm` in `TestData
 
 ## Test Results
 
-**✅ All 39 DFM-parser tests passing** (2125 tests across the whole suite on Win64: 2124 passing and 1 that ignores itself in a service, 2026-12-30):
+**✅ All 39 DFM-parser tests passing** (2128 tests across the whole suite on Win64: 2127 passing and 1 that ignores itself in a service, 2026-12-31):
 - Synthetic test cases covering all DFM features
 - Five sample forms the size of real ones
 

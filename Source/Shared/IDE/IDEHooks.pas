@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEHooks;
-
 /// <summary>
 /// Central per-Delphi-version constants and runtime helpers used by every other unit that
 /// performs IDE-level patching. Provides BPL/DLL filename mappings (coreide_bpl, designide_bpl,
 /// dcc32_dll, ...) and mangled RTL/VCL symbol names.
 /// </summary>
+unit IDEHooks;
 
 {$LEGACYIFEND ON}
 

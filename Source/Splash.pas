@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit Splash;
-
 /// <summary>
 /// Adds DDevExtensions to the Delphi splash screen and About box, and polls
 /// for the IDE main form becoming visible so <see cref="Main.IDELoaded"/>
@@ -17,6 +15,7 @@ unit Splash;
 /// The IDE-loaded detection uses a <c>SetTimer</c> poll because there is no
 /// reliable ToolsAPI notification for "main form is now visible".
 /// </remarks>
+unit Splash;
 
 {$I DelphiExtension.inc}
 

@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ProjectGroupSorterCore;
-
 /// <summary>
 /// Pure, RTL-only sorting logic for the "Sort Projects in Group" feature.
 /// Separated from <c>ProjectGroupSorter</c> (which is IDE/ToolsAPI-coupled) so
@@ -31,6 +29,7 @@ unit ProjectGroupSorterCore;
 /// <c>CallTarget</c> lists is rewritten. The result is checked to be a
 /// permutation of the input lines before it is returned.
 /// </remarks>
+unit ProjectGroupSorterCore;
 
 interface
 

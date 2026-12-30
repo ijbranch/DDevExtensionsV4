@@ -1,4 +1,10 @@
-﻿unit TestDependencyViewerCoreDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>DependencyViewerCore</c> - the uses-clause parser with conditional
@@ -8,6 +14,7 @@
 /// Units are fed as text through <c>ScanSource</c>, and include files through <c>OnReadSource</c>,
 /// so nothing touches the disk or the IDE.
 /// </remarks>
+unit TestDependencyViewerCoreDUnitX;
 
 interface
 

@@ -8,12 +8,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageActionHints;
-
 /// <summary>
 /// Options page frame for Action Hints ( its Active tick box, and whether the feature has joined the IDE's hint event
 /// ), shown under Tools > Options > Third Party > DDevExtensions.
 /// </summary>
+unit FrmeOptionPageActionHints;
 
 interface
 
@@ -34,20 +33,20 @@ type
     FConfig: TObject;
     /// <summary>The configuration this page edits.</summary>
     /// <returns>The TActionHintsConfig given to <see cref="SetUserData"/>.</returns>
-    /// <exception cref="EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
     function Config: TObject;
     /// <summary>Shows whether the feature is in place.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
     procedure ShowState;
   public
     /// <summary>Receives the TActionHintsConfig instance to edit.</summary>
     /// <param name="UserData">A TActionHintsConfig instance.</param>
     procedure SetUserData( UserData: TObject );
     /// <summary>Loads the configuration into the tick box.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
     procedure LoadData;
     /// <summary>Saves the tick box into the configuration and joins or leaves the hint event at once.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TActionHintsConfig.</exception>
     procedure SaveData;
     /// <summary>Called when the page becomes the selected page.</summary>
     procedure Selected;

@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit ResultRows;
-
 /// <summary>What the result lists of the code-analysis windows share: the rows of a virtual list ( Code Quality, Code
 /// Style ), which holds only a count, the rows being indexes into the results found, sorted and searched here; and the
 /// texts of the summary line.</summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit ResultRows;
 
 interface
 

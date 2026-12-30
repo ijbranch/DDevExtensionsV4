@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IDEModules;
-
 /// <summary>
 /// What a feature that writes files asks of the IDE's open modules: is a file open, does it hold changes not saved,
 /// and reload it once the file is written.  No module is kept beyond the call that looks it up.
 /// </summary>
+unit IDEModules;
 
 {$I ..\..\DelphiExtension.inc}
 
@@ -46,7 +45,7 @@ function IsOpenWithChanges( const AFileName: string ): Boolean;
 /// what a file held before it was written.  The reload is forced: the caller has checked
 /// <see cref="IsOpenWithChanges"/> before writing.</summary>
 /// <param name="AFileNames">The full paths of the files written.</param>
-/// <exception cref="Exception">The first failure of a reload, raised after every module has had its turn; a later one is
+/// <exception cref="System.SysUtils.Exception">The first failure of a reload, raised after every module has had its turn; a later one is
 /// written to the debugger output.</exception>
 procedure RefreshOpenFiles( const AFileNames: TArray<string> );
 

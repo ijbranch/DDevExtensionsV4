@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit InterceptDispatch;
-
 /// <summary>
 /// The interceptor registry and event dispatch behind <c>TCompileInterceptorServices</c>, free of any IDE
 /// dependency so it can be unit-tested.
@@ -21,6 +19,7 @@ unit InterceptDispatch;
 /// read lock and calls the interceptors with no lock held, so an interceptor may synchronise with the main
 /// thread without deadlocking it.</para>
 /// </remarks>
+unit InterceptDispatch;
 
 interface
 

@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit IntervalTimer;
-
 /// <summary>A timer that calls a procedure at an interval and stops by itself when its last reference goes.  Written
 /// from its callers and its tests alone ( 4.4.16 ), on a Windows timer of a hidden window of its own; ticks arrive on
 /// the thread that made it, through its message queue.</summary>
+unit IntervalTimer;
 
 interface
 

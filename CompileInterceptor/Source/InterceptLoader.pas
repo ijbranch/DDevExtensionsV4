@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit InterceptLoader;
-
 /// <summary>
 /// Lazy loader for <c>CompileInterceptorW.dll</c>. Resolves the
 /// <c>GetCompileInterceptorServices</c> export on first use so that DDevExtensions
 /// can degrade gracefully when the interceptor DLL is missing.
 /// </summary>
+unit InterceptLoader;
 
 interface
 

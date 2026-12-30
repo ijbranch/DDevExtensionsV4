@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeStyleCore;
-
 /// <summary>
 /// Analysis core of the Code Style Checker: lexes one Pascal unit and reports naming-convention
 /// violations ( T/I/F/E/P prefixes, parameter and variable prefix rules, missing unit-scope prefixes )
@@ -21,6 +19,7 @@ unit CodeStyleCore;
 /// fills a <see cref="TStyleCheckOptions"/> from its persisted settings and calls
 /// <see cref="CheckStyleSource"/>.
 /// </remarks>
+unit CodeStyleCore;
 
 interface
 

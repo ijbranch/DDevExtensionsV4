@@ -7,14 +7,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeQualityAnalyzer;
-
 /// <summary>
 /// DDevExtensions plugin that lexes Pascal sources and detects common code-quality issues —
 /// magic numbers, hardcoded strings, commented-out code, suspicious exception handlers, and
 /// constructor calls without matching try/finally protection. Results are surfaced via a
 /// dedicated form and persisted via <see cref="TPluginConfig"/>.
 /// </summary>
+unit CodeQualityAnalyzer;
 
 {$I ..\DelphiExtension.inc}
 
@@ -92,10 +91,11 @@ type
     /// <param name="FileName">Absolute path of the source file (used for report metadata).</param>
     /// <param name="Plugin">Configuration container that controls which checks run.</param>
     /// <param name="ProjectTypes">The types the project's units declare; it stays the caller's.</param>
+    /// <param name="LibraryTypes">Those of the units outside the project that it uses; it stays the caller's.</param>
     /// <returns>Array of <see cref="TCodeQualityIssue"/> values; empty when no issues are found.</returns>
     /// <exception cref="EArgumentNilException"><paramref name="Plugin"/> is nil.</exception>
     class function AnalyzeUnit( const Source: UTF8String; const FileName: string;
-      Plugin: TCodeQualityAnalyzerPlugin; ProjectTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
+      Plugin: TCodeQualityAnalyzerPlugin; ProjectTypes, LibraryTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
 
     /// <summary>Splits <see cref="MagicNumberWhitelist"/> into its individual values.</summary>
     /// <returns>The comma-separated values, each trimmed.</returns>
@@ -243,7 +243,8 @@ begin
 end;
 
 class function TCodeQualityAnalyzerPlugin.AnalyzeUnit( const Source: UTF8String;
-  const FileName: string; Plugin: TCodeQualityAnalyzerPlugin; ProjectTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
+  const FileName: string; Plugin: TCodeQualityAnalyzerPlugin;
+  ProjectTypes, LibraryTypes: TDeclaredTypes ): TArray<TCodeQualityIssue>;
 begin
   if Plugin = nil then
     raise EArgumentNilException.Create( 'AnalyzeUnit needs the plug-in whose options it uses' );
@@ -261,7 +262,7 @@ begin
   Options.CheckEmptyExcept := Plugin.CheckEmptyExcept;
   Options.CheckCatchAllException := Plugin.CheckCatchAllException;
   Options.CheckMissingTryFinally := Plugin.CheckMissingTryFinally;
-  Result            := AnalyzeCodeQuality( Source, FileName, Options, ProjectTypes );
+  Result            := AnalyzeCodeQuality( Source, FileName, Options, ProjectTypes, LibraryTypes );
 end;
 
 end.

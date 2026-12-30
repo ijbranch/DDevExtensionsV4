@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestIntervalTimerDUnitX;
-
 /// <summary>
 /// Tests for <c>IntervalTimer</c>, which was written to pass them ( 4.4.16 ): ticks while enabled, none while stopped or
 /// once released, a nil handler refused, a running timer started again by Enable.
 /// </summary>
+unit TestIntervalTimerDUnitX;
 
 interface
 

@@ -1,4 +1,10 @@
-﻿unit TestInterceptDispatchDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>InterceptDispatch</c>: the compile-interceptor registry and event dispatch that
@@ -7,6 +13,7 @@
 /// <remarks>
 /// Fake interceptors stand in for plug-ins, so no IDE or compiler is needed.
 /// </remarks>
+unit TestInterceptDispatchDUnitX;
 
 interface
 

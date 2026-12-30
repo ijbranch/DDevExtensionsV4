@@ -1,4 +1,10 @@
-﻿unit TestExcelExportDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX test fixture for <c>FrmExcelExport.ExcelCellText</c> - the text the Excel export
@@ -6,6 +12,7 @@
 /// '@' as a formula, so such list-view text must reach the sheet with Excel's text prefix
 /// (an apostrophe) and every other value must pass through unchanged.
 /// </summary>
+unit TestExcelExportDUnitX;
 
 interface
 

@@ -7,13 +7,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmEmptyEventHandlerDetector;
-
 /// <summary>
 /// Singleton results form for the Empty Event Handler Detector. Initiates project-wide scans and
 /// presents the empty handlers in a sortable list view with copy-to-clipboard, CSV export, and
 /// double-click navigation to the offending source line.
 /// </summary>
+unit FrmEmptyEventHandlerDetector;
 
 {$I ..\DelphiExtension.inc}
 

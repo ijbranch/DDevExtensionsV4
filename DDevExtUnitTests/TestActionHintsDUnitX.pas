@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestActionHintsDUnitX;
-
 /// <summary>
 /// Tests for Action Hints' IDE-free units: the text rules in <c>ActionHintsCore</c>, and in <c>ActionHintsViews</c>
 /// which hints are changed, the change made, and the hint window's check of the data it is given.
 /// </summary>
+unit TestActionHintsDUnitX;
 
 interface
 

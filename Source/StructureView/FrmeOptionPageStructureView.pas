@@ -8,13 +8,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FrmeOptionPageStructureView;
-
 /// <summary>
 /// Options page frame for Structure View collapse ( Active, give the tree the focus after the shortcut, auto-collapse
 /// on an editor switch ), shown under Tools > Options > Third Party > DDevExtensions.  The shortcut itself is edited
 /// on the Key Bindings page; this page shows it.
 /// </summary>
+unit FrmeOptionPageStructureView;
 
 {$I ..\DelphiExtension.inc}
 
@@ -43,25 +42,25 @@ type
     FConfig: TObject;
     /// <summary>The configuration this page edits.</summary>
     /// <returns>The TStructureViewConfig given to <see cref="SetUserData"/>.</returns>
-    /// <exception cref="EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
     function Config: TObject;
     /// <summary>Shows the stored collapse shortcut.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
     procedure ShowShortCut;
   public
     /// <summary>Receives the TStructureViewConfig instance to edit.</summary>
     /// <param name="UserData">A TStructureViewConfig instance.</param>
     procedure SetUserData( UserData: TObject );
     /// <summary>Loads the configuration into the tick boxes and shows the shortcut.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
     procedure LoadData;
     /// <summary>Saves the tick boxes into the configuration and applies them at once.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
-    /// <exception cref="ENotSupportedException">The IDE has no keyboard or editor services.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
+    /// <exception cref="System.SysUtils.ENotSupportedException">The IDE has no keyboard or editor services.</exception>
     procedure SaveData;
     /// <summary>Called when the page becomes the selected page: shows the shortcut again, which the Key Bindings page
     /// may have changed.</summary>
-    /// <exception cref="EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
+    /// <exception cref="System.SysUtils.EProgrammerNotFound">The page was given no TStructureViewConfig.</exception>
     procedure Selected;
     /// <summary>Called when the page is no longer selected.</summary>
     procedure Unselected;

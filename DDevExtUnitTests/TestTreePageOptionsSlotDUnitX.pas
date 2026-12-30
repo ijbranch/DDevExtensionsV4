@@ -1,9 +1,16 @@
-﻿unit TestTreePageOptionsSlotDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX tests for <c>TreePageOptionsSlot</c>, which shows one DDevExtensions page in the IDE's Options dialog: the
 /// cases of Plus Pack's <c>PlusPack.Tests.OptionsFrameSlot</c>, for our <c>ITreePageComponent</c> pages.
 /// </summary>
+unit TestTreePageOptionsSlotDUnitX;
 
 interface
 

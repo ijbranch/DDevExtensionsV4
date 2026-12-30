@@ -10,13 +10,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit VclAtomSweep;
-
 /// <summary>
 /// Runs the atom sweep of <see cref="VclAtomSweepCore"/> on this machine: the global atom table, the Toolhelp snapshots and
 /// the processes' memory behind <c>IAtomSystem</c>, one sweep at a time per Windows session, and the background thread that
 /// repeats it.  Free of the IDE, so it can be tested outside it.
 /// </summary>
+unit VclAtomSweep;
 
 interface
 

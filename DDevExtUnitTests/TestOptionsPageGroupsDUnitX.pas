@@ -6,9 +6,8 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestOptionsPageGroupsDUnitX;
-
 /// <summary>Tests of <c>OptionsPageGroups</c>: the group each DDevExtensions options page sits in.</summary>
+unit TestOptionsPageGroupsDUnitX;
 
 interface
 

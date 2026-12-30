@@ -8,8 +8,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit Main;
-
 /// <summary>
 /// Installer / uninstaller main form. Detects which Delphi or RAD Studio editions
 /// (and which IDE-host bitness) are installed on the user's machine, lets the user
@@ -18,6 +16,7 @@ unit Main;
 /// into <c>%APPDATA%\DDevExtensions</c> and registers the wizard under the IDE's per-bitness
 /// <c>Experts</c> / <c>Experts x64</c> registry key.
 /// </summary>
+unit Main;
 
 interface
 

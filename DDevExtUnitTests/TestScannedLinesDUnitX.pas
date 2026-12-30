@@ -1,9 +1,16 @@
-﻿unit TestScannedLinesDUnitX;
+﻿{******************************************************************************}
+{*                                                                            *}
+{* DDevExtensions                                                             *}
+{*                                                                            *}
+{* (C) 2026 Ian Branch, Claude Code                                           *}
+{*                                                                            *}
+{******************************************************************************}
 
 /// <summary>
 /// DUnitX fixture for <c>ScannedLines</c>: where a line of a scanned unit is after the unit was edited.  The code
 /// checkers' windows used to open the old line, which after a fix higher up is other code.
 /// </summary>
+unit TestScannedLinesDUnitX;
 
 interface
 

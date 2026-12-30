@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CompilerHooks;
-
 /// <summary>
 /// Hooks the running Delphi IDE's Pascal compiler I/O callbacks so registered
 /// CompileInterceptor plug-ins can intercept file open/create/read/write/seek operations
@@ -15,6 +13,7 @@ unit CompilerHooks;
 /// compiler callback table at startup; <see cref="FiniCompileInterceptor"/> tears it
 /// down at shutdown.
 /// </summary>
+unit CompilerHooks;
 
 {$I CompileInterceptor.inc}
 

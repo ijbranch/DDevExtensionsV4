@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestDebugVisualizerWizardCoreDUnitX;
-
 /// <summary>
 /// The Debug Visualizer Wizard's IDE-free rules ( <c>DebugVisualizerCore</c> ): the identifier and literal rules, the
 /// names suggested and derived, every problem that stops the files being made, the files each kind of visualizer
@@ -16,6 +14,7 @@ unit TestDebugVisualizerWizardCoreDUnitX;
 /// writing the files all or none ( a temporary folder per test ), and every variant compiled with <c>dcc64</c>.
 /// Brought from Plus Pack's <c>PlusPack.Tests.DebugVisualizer</c> with the code.
 /// </summary>
+unit TestDebugVisualizerWizardCoreDUnitX;
 
 interface
 

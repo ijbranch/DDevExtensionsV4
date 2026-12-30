@@ -117,6 +117,11 @@ DDevExtUnitTests/EExtraExceptionInfo.pas
 # build.bat puts the packed copy of the guide here
 /bin/DDevExtensions-User-Guide.chm
 
+# DocInsight: settings and output for the API documentation, kept out of the public copy
+*.diproj
+docinsight.json
+.docinsight/
+
 # The test libraries, cloned by the reader ( DDevExtUnitTests/README.md )
 Libs/
 .public-source-export

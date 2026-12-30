@@ -11,8 +11,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit FileActions;
-
 /// <summary>
 /// File Actions: commands on a file, in four places.  The Project Manager's right-click menu ( file, folder and project
 /// nodes, through <c>IOTAProjectMenuItemCreatorNotifier</c> ) and the code editor's local menu, which Delphi 13 shows
@@ -25,6 +23,7 @@ unit FileActions;
 /// or module is looked up again inside the call that uses it.  The rules are in <see cref="FileActionsCore"/>, the
 /// shell calls in <c>FileActionsShell</c>.
 /// </summary>
+unit FileActions;
 
 {$I ..\DelphiExtension.inc}
 

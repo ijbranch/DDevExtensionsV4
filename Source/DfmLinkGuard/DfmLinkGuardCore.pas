@@ -6,8 +6,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DfmLinkGuardCore;
-
 /// <summary>
 /// The decision behind the DFM Link Guard: given a form's <c>.dfm</c> text before and after an IDE
 /// save, which links to a component of another module ( <c>DataSource = dmMain.dsCustomers</c> ) the
@@ -21,6 +19,7 @@ unit DfmLinkGuardCore;
 /// saved versions of forms, 26 such links were removed, 7 because their target was deleted ( a
 /// deliberate edit ) and 19 lost and later restored by hand, one form's 11 bindings after a year.
 /// </remarks>
+unit DfmLinkGuardCore;
 
 interface
 

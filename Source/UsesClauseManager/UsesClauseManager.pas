@@ -7,8 +7,6 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit UsesClauseManager;
-
 /// <summary>
 /// Implements the Uses Clause Manager DDevExtensions plugin: scans the search path to
 /// build an identifier-export database, analyses a unit to determine the optimal
@@ -19,6 +17,7 @@ unit UsesClauseManager;
 /// <see cref="TUnitExportsDatabase"/>; the form in FrmUsesClauseManager drives the
 /// analyse/apply workflow.
 /// </remarks>
+unit UsesClauseManager;
 
 {$I ..\DelphiExtension.inc}
 

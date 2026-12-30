@@ -6,11 +6,10 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit GalleryItem;
-
 /// <summary>An item of ours under File > New > Other: the wizard object the IDE holds and its registration, for each
 /// feature that has one ( the Code Template Wizard and the Debug Visualizer Wizard ).  The feature says what the item is
 /// called and what it opens; how it is registered, taken out and let go of when the IDE drops it is here.</summary>
+unit GalleryItem;
 
 interface
 

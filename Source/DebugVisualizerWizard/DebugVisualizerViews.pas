@@ -9,14 +9,13 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit DebugVisualizerViews;
-
 /// <summary>
 /// The Debug Visualizer Wizard's window, free of <c>ToolsAPI</c>: seven pages ( Type, Details, Class, Value Replacer
 /// code, External Viewer code, Output, Summary ) built in code.  The feature unit ( <c>DebugVisualizerWizard</c> )
 /// hands in the starting values and the host services through <see cref="TDebugVisualizerWizardContext"/>; the rules
 /// are in <see cref="DebugVisualizerCore"/>.
 /// </summary>
+unit DebugVisualizerViews;
 
 {$I ..\DelphiExtension.inc}
 

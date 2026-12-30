@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TestSettingsTransferDUnitX;
-
 /// <summary>
 /// Tests for Export Options' IDE-free unit <c>SettingsTransferCore</c>: what a settings export holds, that it reads
 /// back as written, that files which are not one are refused, and that per-machine values never travel.
 /// </summary>
+unit TestSettingsTransferDUnitX;
 
 interface
 

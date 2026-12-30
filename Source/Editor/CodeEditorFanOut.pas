@@ -6,12 +6,11 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit CodeEditorFanOut;
-
 /// <summary>A guarded fan-out: one source of events ( the shared code-editor notifier ) calling several clients in
 /// turn.  A client that raises is dropped and told once, and the others go on being called, so one feature's fault
 /// can neither stop another's nor raise into the IDE again and again.  Free of <c>ToolsAPI</c>, so its rules are
 /// tested outside the IDE.</summary>
+unit CodeEditorFanOut;
 
 interface
 

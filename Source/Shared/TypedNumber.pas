@@ -6,13 +6,12 @@
 {*                                                                            *}
 {******************************************************************************}
 
-unit TypedNumber;
-
 /// <summary>
 /// Reading a number typed in an options page's box.  Not through the up-down's <c>Position</c>: that follows a typed
 /// number, but gives the least allowed for a box left blank, which would replace a setting nobody changed.
 /// </summary>
 /// <remarks>RTL only, so the test suite links it.</remarks>
+unit TypedNumber;
 
 interface
 

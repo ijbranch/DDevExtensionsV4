@@ -29,13 +29,12 @@
     Larry Steeger
 }
 
-unit UnitVersionInfo;
-
 /// <summary>
 /// Reads the VS_VERSION_INFO resource of a loaded module or raw resource buffer.
 /// Originally by Miha Remec; provides indexed access to StringFileInfo entries plus the fixed
 /// file info structure.
 /// </summary>
+unit UnitVersionInfo;
 
 interface
 
