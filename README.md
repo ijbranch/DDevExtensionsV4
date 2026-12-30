@@ -92,7 +92,7 @@ The product version lives in `Source/version.inc` and in every configuration of 
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
 
-Version 4.1.2 stops the Code Quality Analyser reporting records as objects without a clean-up, and mends Reload Changed Files and Release Compiler Unit Cache.
+Version 4.1.2 ( 2026-12-30 ) is the second public release, and holds 4.0.1 and 4.1.1 too.  It stops the Code Quality Analyser reporting records as objects without a clean-up, and mends Reload Changed Files and Release Compiler Unit Cache.
 
 Version 4.1.1 adds Tools > DDevExtensions > Copy Diagnostic Report: the facts a problem report needs, on the clipboard.
 
