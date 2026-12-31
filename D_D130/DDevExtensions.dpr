@@ -244,6 +244,7 @@ uses
   ActivateProject in '..\Source\ActivateProject\ActivateProject.pas',
   FrmeOptionPageProjects in '..\Source\ActivateProject\FrmeOptionPageProjects.pas' {FrameOptionPageProjects: TFrame},
   FileActionsCore in '..\Source\FileActions\FileActionsCore.pas',
+  FileActionsMenuAction in '..\Source\FileActions\FileActionsMenuAction.pas',
   FileActionsShell in '..\Source\FileActions\FileActionsShell.pas',
   FileActions in '..\Source\FileActions\FileActions.pas',
   FrmeOptionPageFileActions in '..\Source\FileActions\FrmeOptionPageFileActions.pas' {FrameOptionPageFileActions: TFrame},

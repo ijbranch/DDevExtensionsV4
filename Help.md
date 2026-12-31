@@ -1352,7 +1352,7 @@ What the disk, the shell or another program refuses is reported in a message box
 
 #### For a Developer
 
-- `FileActionsCore` holds every rule and is free of `ToolsAPI` ( tested in `TestFileActionsCoreDUnitX` ); `FileActionsShell` makes the Windows calls behind `IFileActionsShell` ( a recorder takes its place in the tests ); `FileActions` is the IDE side; `FrmeOptionPageFileActions` the page.
+- `FileActionsCore` holds every rule and is free of `ToolsAPI` ( tested in `TestFileActionsCoreDUnitX` ); `FileActionsShell` makes the Windows calls behind `IFileActionsShell` ( a recorder takes its place in the tests ); `FileActionsMenuAction` is the action behind one command of the main, Tools and editor menus ( tested in `TestFileActionsMenuActionDUnitX` ), which never keeps the command in `Tag`: Delphi writes the cursor's line there for the editor's local menu ( 4.1.5 ); `FileActions` is the IDE side; `FrmeOptionPageFileActions` the page.
 - When the IDE has no Component menu ( or no services to add a main menu with ), only the top-level File Actions menu is left out, with a note in the Messages view naming which; the Project Manager, editor tab and Tools menus still work.
 - Everything registered is removed when the feature is destroyed at wizard shutdown: the Project Manager notifier by its index ( `TIndexedLifetime`, released with `ReleaseAndNil`, never a swallowed failure ), the editor local menu's action list, both menus and their actions.  The notifier is detached first, so a menu item the IDE still holds does nothing.
 - Reload Files' Show in Explorer now uses `FileActionsShell` and `OpenContainingFolderCommand` ( the Overlaps rule: one way to open Explorer at a file ).

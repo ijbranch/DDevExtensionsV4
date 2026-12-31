@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [4.1.5] - 2027-01-01
 
 ### Fixed
+- (2027-01-01) File Actions in the editor's right-click menu showed and ran the wrong command, depending on the line the cursor was in, or raised an error.  This was added to 4.1.5 a few hours after it was first published: if you downloaded it before, please download it again.  The file version of the first one is 4.1.5.25.
 - (2027-01-01) Code Quality Analyser: an object held by an interface was reported as missing a try/finally when the variable was declared without a type and took it from a parameter or another variable ( `var Test := ATest;` ).
 - (2027-01-01) Code Quality Analyser: an object assigned to a parameter of a nested routine was reported when a variable of the routine around it had the same name.
 

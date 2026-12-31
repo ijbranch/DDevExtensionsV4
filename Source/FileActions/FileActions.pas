@@ -72,16 +72,21 @@ type
     /// <summary>Setter for <see cref="MenuNameLength"/>; keeps it within its range.</summary>
     /// <param name="AValue">The length asked for.</param>
     procedure SetMenuNameLength( const AValue: Integer );
-    /// <summary>Makes one action.</summary>
+    /// <summary>Makes an action without a command: a submenu's root or a separator.</summary>
     /// <param name="AList">Its list, which owns it.</param>
     /// <param name="ACaption">Its caption.</param>
     /// <param name="ACategory">Its category ( the local menu's nesting ).</param>
-    /// <param name="ATag">The command's ordinal, or -1.</param>
     /// <param name="AExecute">Runs it; nil for none.</param>
-    /// <param name="AUpdate">Updates it; nil for none.</param>
     /// <returns>The action.</returns>
-    function AddAction( const AList: TActionList; const ACaption, ACategory: string; const ATag: Integer;
-      const AExecute, AUpdate: TNotifyEvent ): TAction;
+    function AddAction( const AList: TActionList; const ACaption, ACategory: string;
+      const AExecute: TNotifyEvent ): TAction;
+    /// <summary>Makes a command's action.</summary>
+    /// <param name="AList">Its list, which owns it.</param>
+    /// <param name="ACommand">The command.</param>
+    /// <param name="ACategory">Its category ( the local menu's nesting ).</param>
+    /// <returns>The action.</returns>
+    function AddCommandAction( const AList: TActionList; const ACommand: TFileActionCommand;
+      const ACategory: string ): TAction;
     /// <summary>Makes the action lists ( plain VCL objects, nothing registered ).</summary>
     procedure CreateActions;
     /// <summary>Registers the editor local menu and makes the top-level and Tools menus.  When the IDE has no Component
@@ -202,6 +207,7 @@ uses
   Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.Clipbrd,
   ToolsAPI,
   Main, MenuGroups, ToolsAPIHelpers, DDevExtOptionsPages, ProjectActivation, ActivateProjectCore, FileActionsShell,
+  FileActionsMenuAction,
   IDEDialogs, IDEModules,
   FrmeOptionPageFileActions;
 
@@ -839,14 +845,23 @@ begin
 end;
 
 function TFileActionsConfig.AddAction( const AList: TActionList; const ACaption, ACategory: string;
-  const ATag: Integer; const AExecute, AUpdate: TNotifyEvent ): TAction;
+  const AExecute: TNotifyEvent ): TAction;
 begin
   Result            := TAction.Create( AList );
   Result.Caption    := ACaption;
   Result.Category   := ACategory;
-  Result.Tag        := ATag;
   Result.OnExecute  := AExecute;
-  Result.OnUpdate   := AUpdate;
+  Result.ActionList := AList;
+end;
+
+function TFileActionsConfig.AddCommandAction( const AList: TActionList; const ACommand: TFileActionCommand;
+  const ACategory: string ): TAction;
+begin
+  Result            := TFileActionMenuAction.CreateForCommand( AList, ACommand );
+  Result.Caption    := CommandName( ACommand );
+  Result.Category   := ACategory;
+  Result.OnExecute  := CommandExecute;
+  Result.OnUpdate   := CommandUpdate;
   Result.ActionList := AList;
 end;
 
@@ -854,19 +869,17 @@ procedure TFileActionsConfig.CreateActions;
 begin
   FMenuActions      := TActionList.Create( nil );
   for var Command := Low( TFileActionCommand ) to High( TFileActionCommand ) do
-    FCommandActions[ Command ] := AddAction( FMenuActions, CommandName( Command ), '', Ord( Command ), CommandExecute,
-      CommandUpdate );
+    FCommandActions[ Command ] := AddCommandAction( FMenuActions, Command, '' );
   // The local menu: the root first, its items after it in the root's category plus '.Items' ( the
   // INTAEditorLocalMenu contract; one level of nesting only )
   FLocalActions     := TActionList.Create( nil );
-  AddAction( FLocalActions, cFileActionsCaption, cLocalMenuCategory, -1, RootExecute, nil );
+  AddAction( FLocalActions, cFileActionsCaption, cLocalMenuCategory, RootExecute );
   var Items         := cLocalMenuCategory + '.Items';
   for var Entry in MenuLayout( CommandsShown( fapEditorTab, ftkFile ) ) do
     if Entry.IsSeparator then
-      AddAction( FLocalActions, '-', Items, -1, nil, nil ).Enabled := False
+      AddAction( FLocalActions, '-', Items, nil ).Enabled := False
     else
-      AddAction( FLocalActions, CommandName( Entry.Command ), Items, Ord( Entry.Command ), CommandExecute,
-        CommandUpdate );
+      AddCommandAction( FLocalActions, Entry.Command, Items );
 end;
 
 procedure TFileActionsConfig.InstallMenus;
@@ -892,7 +905,7 @@ begin
     FMainItem       := TMenuItem.Create( nil );
     FMainItem.FreeNotification( Self );
     FillMenu( FMainItem );
-    var Root        := AddAction( FMenuActions, cFileActionsCaption, '', -1, RootExecute, nil );
+    var Root        := AddAction( FMenuActions, cFileActionsCaption, '', RootExecute );
     Services.AddActionMenu( cComponentMenuName, Root, FMainItem, True, False );
   end;
 
@@ -968,8 +981,9 @@ end;
 
 procedure TFileActionsConfig.CommandUpdate( Sender: TObject );
 begin
-  var Action        := Sender as TAction;
-  var Command       := TFileActionCommand( Action.Tag );
+  // Never the Tag: Delphi writes the cursor's line there for the editor's menu ( see FileActionsMenuAction )
+  var Action        := Sender as TFileActionMenuAction;
+  var Command       := Action.Command;
   var Target        := TFileActionsTarget.Make( ftkFile, CurrentEditorFile );
   Action.Caption    := CommandCaption( Command, Target, FSettings.MenuNameLength );
   Action.Enabled    := CommandEnabled( Command, Target );
@@ -978,7 +992,7 @@ end;
 
 procedure TFileActionsConfig.CommandExecute( Sender: TObject );
 begin
-  RunCommand( TFileActionCommand( ( Sender as TAction ).Tag ), ftkFile, CurrentEditorFile );
+  RunCommand( ( Sender as TFileActionMenuAction ).Command, ftkFile, CurrentEditorFile );
 end;
 
 procedure TFileActionsConfig.OptionsExecute( Sender: TObject );

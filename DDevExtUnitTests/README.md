@@ -60,6 +60,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestSizeGuideSettingsDUnitX.pas` | `SizeGuideSettings` - the Window Size Guides' settings and rules | 23 |
 | `TestActivateProjectCoreDUnitX.pas` | `ActivateProjectCore` - Activate Project's rules | 18 |
 | `TestActivateProjectViewsDUnitX.pas` | `ActivateProjectCore` / `ActivateProjectViews` - the Switch Project popup's layout and keys, a project's picture | 15 |
+| `TestFileActionsMenuActionDUnitX.pas` | `FileActionsMenuAction` - a menu action keeps its command whatever Delphi writes into its `Tag` | 1 |
 | `TestFileActionsCoreDUnitX.pas` | `FileActionsCore` - File Actions' rules and the settings' text round trip | 37 |
 | `TestCodeTemplateCoreDUnitX.pas` | `CodeTemplateCore` - code template XML written and read back, checks, saving and loading | 25 |
 | `TestWatchPropertyGroupsCoreDUnitX.pas` | `WatchPropertyGroupsCore` - property lines, the expression per property, group names, the stored text, what makes the values be read again | 66 |
@@ -106,7 +107,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestUseUnitCoreDUnitX.pas` | `UseUnitCore` - every move of a uses clause in both directions, refusals, wildcards | 37 |
 | `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 15 |
 | `TestVclAtomSweepDUnitX.pas` | `VclAtomSweepCore` - which global atoms no living program owns | 76 |
-| | **Total** | **2134 on Win64, 2144 on Win32 ( 2027-01-01 )** |
+| | **Total** | **2135 on Win64, 2145 on Win32 ( 2027-01-01 )** |
 
 Some of these units are not RTL-only cores (`FrmExcelExport`, `Hooking`, `ImportHooking`, `FileWatcher`):
 the fixtures test them in-process without the IDE.
@@ -274,7 +275,7 @@ One test per file below, plus a sweep that round-trips every `.dfm` in `TestData
 
 ## Test Results
 
-**✅ All 39 DFM-parser tests passing** (2134 tests across the whole suite on Win64: 2133 passing and 1 that ignores itself in a service, 2027-01-01):
+**✅ All 39 DFM-parser tests passing** (2135 tests across the whole suite on Win64: 2134 passing and 1 that ignores itself in a service, 2027-01-01):
 - Synthetic test cases covering all DFM features
 - Five sample forms the size of real ones
 
