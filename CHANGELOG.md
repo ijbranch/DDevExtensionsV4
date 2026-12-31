@@ -8,6 +8,12 @@ The betas had higher numbers than the release 4.0.0, which holds everything in t
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [4.1.5] - 2027-01-01
+
+### Fixed
+- (2027-01-01) Code Quality Analyser: an object held by an interface was reported as missing a try/finally when the variable was declared without a type and took it from a parameter or another variable ( `var Test := ATest;` ).
+- (2027-01-01) Code Quality Analyser: an object assigned to a parameter of a nested routine was reported when a variable of the routine around it had the same name.
+
 ## [4.1.4] - 2026-12-31
 
 ### Fixed

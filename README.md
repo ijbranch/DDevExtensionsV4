@@ -109,6 +109,8 @@ The product version lives in `Source/version.inc` and in every configuration of 
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
 
+Version 4.1.5 ( 2027-01-01 ) is the fifth public release.  It stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a variable declared without a type that takes an interface from a parameter or another variable, and a parameter of a nested routine with the name of a variable outside it.
+
 Version 4.1.4 ( 2026-12-31 ) is the fourth public release.  It stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a record declared inside a class, when another class has the same name, and a component created with an owner of any name or with an owner and more parameters.
 
 Version 4.1.3 ( 2026-12-31 ) is the third public release.  It stops the Code Quality Analyser reporting records and interfaces of the libraries a project uses as objects without a clean-up, when their source can be found.

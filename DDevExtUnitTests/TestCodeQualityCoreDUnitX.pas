@@ -105,6 +105,32 @@ type
     [ Test ]
     procedure TestDeclaredInterfaceIsKnownByAnyName;
     /// <summary>
+    /// Proves an inline variable with no type of its own is known for an interface by its value ( public issue 2 ): a
+    /// parameter, a local, another such variable, or anything cast with <c>as</c>.  And that a variable that takes a
+    /// class from there still is reported, the nearest declaration of a name counts, and a routine's parameters are gone
+    /// after it.
+    /// </summary>
+    [ Test ]
+    procedure TestInlineVariableTakesTheTypeOfItsValue;
+    /// <summary>
+    /// Proves an object assigned to a parameter itself is still not reported, whatever its type and also where a local of
+    /// the routine around has the same name; and that a local which hides a parameter of the routine around it is.
+    /// </summary>
+    [ Test ]
+    procedure TestParameterIsNoLocal;
+    /// <summary>
+    /// Proves the parameters of an anonymous method count inside it, before those of the routine around it, and no longer
+    /// after it.
+    /// </summary>
+    [ Test ]
+    procedure TestAnonymousMethodHasItsOwnParameters;
+    /// <summary>
+    /// Proves a source that breaks off anywhere in a declaration or a value, or ends a routine within one, is read to its
+    /// end without an error: the code scanned may be half typed.
+    /// </summary>
+    [ Test ]
+    procedure TestSourceMayBreakOffAnywhere;
+    /// <summary>
     /// Proves a record declared inside a class is known by the class it is called through ( <c>TClass.TItem.Create</c>,
     /// issue 2 of the public repository ), though another unit has a class with the same short name; that the nested class
     /// of the other one is still reported; and that what stands between the two declarations does not lose the nesting.
@@ -745,6 +771,115 @@ begin
   finally
     oTypes.Free;
   end;
+end;
+
+// The names of the variables reported in the routines of a unit that declares the interface Intf and the class TTest, each
+// followed by a bar
+function ReportedIn( const ARoutines: string ): string;
+begin
+  Result            := '';
+  var Options       := Default( TCodeQualityOptions );
+  Options.CheckMissingTryFinally := True;
+  for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF +
+    'type Intf = interface end; TTest = class( TInterfacedObject, Intf ) end;' + CRLF + 'implementation' + CRLF + ARoutines +
+    CRLF + 'end.' ), 'C:\p\Sample.pas', Options ) do
+    if Issue.Category = icMissingTryFinally then
+      Result        := Result + Issue.Description.Split( [ '.' ] )[ 0 ] + '|';
+end;
+
+procedure TTestCodeQualityCore.TestInlineVariableTakesTheTypeOfItsValue;
+
+  // What is reported in one routine
+  function Run( const AParameters, ABody: string; const AVars: string = '' ): string;
+  begin
+    Result          := ReportedIn( 'procedure Run' + AParameters + ';' + CRLF + AVars + CRLF + 'begin' + CRLF + ABody + CRLF + 'end;' );
+  end;
+
+const
+  CCreate           = ' if V = nil then begin V := TTest.Create( 0 ); end; Use( V );';
+begin
+  Assert.AreEqual( '', Run( '( ATest: Intf )', 'var V := ATest;' + CCreate ), 'the example of the issue' );
+  Assert.AreEqual( '', Run( '( ATest: ITest )', 'var V := ATest;' + CCreate ), 'known by its name alone' );
+  Assert.AreEqual( '', Run( '( const [ Ref ] AOne: TTest; var ATwo, ATest: Sample.Intf; out AEnd: TTest )',
+    'var V := ATest;' + CCreate ), 'among others, with modifiers and a unit name' );
+  Assert.AreEqual( '', Run( '( AOne: Integer = Max( 1, 2 ); ATest: IList<Intf> = nil )', 'var V := ATest;' + CCreate ), 'after a default value' );
+  Assert.AreEqual( '', Run( '', 'var V := oTest;' + CCreate, 'var oTest: Intf;' ), 'a local' );
+  Assert.AreEqual( '', Run( '( ATest: Intf )', 'var U := ATest; var V := U;' + CCreate ), 'a chain' );
+  Assert.AreEqual( '', Run( '( V: Intf )', 'begin var V := V; end; begin var V := V;' + CCreate + ' end;' ), 'its own name' );
+  Assert.AreEqual( '', Run( '', 'var V := Find( 1 ) as Intf;' + CCreate ), 'as' );
+  Assert.AreEqual( '', Run( '', 'var V := Find( 1 ) as Spring.Collections.IList<Intf>;' + CCreate ), 'as a generic one of a unit' );
+  Assert.AreEqual( '', Run( '', 'var V := TTest.Create( 0 ) as Intf; Use( V );' ), 'created and cast' );
+
+  Assert.AreEqual( 'V|', Run( '( ATest: TTest )', 'var V := ATest;' + CCreate ), 'a class' );
+  Assert.AreEqual( 'V|', Run( '( AOther: Intf; ATest: TTest )', 'var V := ATest;' + CCreate ), 'a class after an interface' );
+  Assert.AreEqual( 'V|', Run( '( ATest: TTest = nil; AOther: Intf = nil )', 'var V := ATest;' + CCreate ), 'a class before an interface' );
+  Assert.AreEqual( 'V|', Run( '( ATest: array of Intf )', 'var V := ATest;' + CCreate ), 'an array' );
+  Assert.AreEqual( 'V|', Run( '( ATest: TFunc<Sample.Intf> )', 'var V := ATest;' + CCreate ), 'a type argument' );
+  Assert.AreEqual( 'V|', Run( '( ATest: Intf )', 'var V := ATest.Owner;' + CCreate ), 'something of the interface' );
+  Assert.AreEqual( 'V|', Run( '( ATest: Intf )', 'var V := Find( ATest );' + CCreate ), 'something found with it' );
+  Assert.AreEqual( 'V|', Run( '', 'var V := TTest.Create( X as Intf );' ), 'as in a parameter' );
+  Assert.AreEqual( 'V|', Run( '', 'var V := ( X as Intf ).Item;' + CCreate ), 'as in parentheses' );
+  Assert.AreEqual( 'V|', Run( '', 'var V := X as TTest;' + CCreate ), 'as a class' );
+  Assert.AreEqual( 'V|', Run( '', 'var V := TTest.Create( 0 ); Use( X as Intf );' ), 'as in the next statement' );
+
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( ATest: Intf ); begin end; ' +
+    'procedure B; begin var V := ATest;' + CCreate + ' end;' ), 'a parameter of the routine before' );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( ATest: Intf ); external ''a.dll''; ' +
+    'procedure B; begin var V := ATest;' + CCreate + ' end;' ), 'a parameter of an external routine' );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( ATest: Intf ); procedure B( ATest: TTest ); begin var V := ATest;' +
+    CCreate + ' end; begin end;' ), 'the nearest parameter counts' );
+  Assert.AreEqual( '', ReportedIn( 'procedure A( ATest: Intf ); procedure B( AOther: TTest ); begin var V := ATest;' +
+    CCreate + ' end; begin end;' ), 'a parameter of the routine around' );
+  Assert.AreEqual( '', ReportedIn( 'function TFoo.A( ATest: Intf ): TTest; begin var V := ATest;' + CCreate + ' end;' ), 'a method' );
+end;
+
+procedure TTestCodeQualityCore.TestParameterIsNoLocal;
+begin
+  Assert.AreEqual( '', ReportedIn( 'procedure A( ATest: TTest; out AOut: TTest ); begin ATest := TTest.Create; AOut := TTest.Create; end;' ),
+    'a parameter' );
+  Assert.AreEqual( '', ReportedIn( 'procedure A; var X: TTest; procedure B( out X: TTest ); begin X := TTest.Create; end; begin end;' ),
+    'a parameter that hides a local' );
+  Assert.AreEqual( 'X|', ReportedIn( 'procedure A( X: TTest ); procedure B; var X: TTest; begin X := TTest.Create; end; begin end;' ),
+    'a local that hides a parameter' );
+  Assert.AreEqual( 'X|', ReportedIn( 'procedure A( AOne: TTest ); var X: TTest; begin X := TTest.Create; end;' ), 'a local beside one' );
+end;
+
+procedure TTestCodeQualityCore.TestAnonymousMethodHasItsOwnParameters;
+const
+  CTake             = ' begin var V := ATest; if V = nil then V := TTest.Create; end';
+begin
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( ATest: Intf ); begin F := procedure( ATest: TTest )' + CTake + '; end;' ),
+    'a class, an interface outside' );
+  Assert.AreEqual( '', ReportedIn( 'procedure A( ATest: TTest ); begin F := procedure( ATest: Intf )' + CTake + '; end;' ),
+    'an interface, a class outside' );
+  Assert.AreEqual( '', ReportedIn( 'procedure A( ATest: Intf ); begin F := procedure( AOther: TTest )' + CTake + '; end;' ),
+    'the parameter of the routine around' );
+  Assert.AreEqual( '', ReportedIn( 'procedure A( ATest: Intf ); begin F := procedure( ATest: TTest ) begin if X then begin end; end;' +
+    CTake + '; end;' ), 'after it the outer one counts, an interface' );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( ATest: TTest ); begin F := function( ATest: Intf ): Integer begin end;' +
+    CTake + '; end;' ), 'after it the outer one counts, a class' );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A; var V: TTest; begin F := procedure( V: TTest ) begin V := TTest.Create; end; ' +
+    'V := TTest.Create; end;' ), 'only the local outside is one' );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A; var V: TTest; begin var H: array of procedure( V: Integer ); V := TTest.Create; end;' ),
+    'an array of a procedural type is no method' );
+end;
+
+procedure TTestCodeQualityCore.TestSourceMayBreakOffAnywhere;
+const
+  CSource           = 'unit Sample; interface implementation procedure A( const [ Ref ] X: B.IList<Intf>; Y: Integer = 1 ); ' +
+    'begin var V := X; var W := Find( 1 ) as B.IList<Intf>; F := procedure( Z: Intf ) begin var U := Z; end; end; end.';
+begin
+  var Options       := Default( TCodeQualityOptions );
+  Options.CheckMissingTryFinally := True;
+  for var i := 1 to Length( CSource ) do
+  begin
+    AnalyzeCodeQuality( UTF8String( Copy( CSource, 1, i ) ), 'C:\p\Sample.pas', Options );
+    // And with the routine ended right there
+    AnalyzeCodeQuality( UTF8String( Copy( CSource, 1, i ) + ' end end begin Z := W' ), 'C:\p\Sample.pas', Options );
+  end;
+  AnalyzeCodeQuality( 'unit S; interface implementation procedure A( X: Intf ); begin var end begin Z := W', 'C:\p\S.pas', Options );
+  Assert.AreEqual( 'V|', ReportedIn( 'procedure A( X: Intf ); begin var end; procedure B; begin var V := TTest.Create; end;' ),
+    'and the next routine is still read' );
 end;
 
 procedure TTestCodeQualityCore.TestNestedRecordIsKnownByItsOuterType;

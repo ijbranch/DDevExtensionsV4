@@ -324,6 +324,16 @@ type
     ExceptReraises: Boolean;
   end;
 
+  /// <summary>A name one of the open routines declares.</summary>
+  TQALocal = record
+    /// <summary>The variable or parameter.</summary>
+    Name: string;
+    /// <summary>The type it is declared with, or takes from its first value; empty when that is not known.</summary>
+    TypeName: string;
+    /// <summary>A parameter: its type counts, but the routine need not free what is assigned to it.</summary>
+    IsParameter: Boolean;
+  end;
+
   /// <summary>One creation that waits for what protects it.</summary>
   TQAPendingCreate = record
     /// <summary>The variable the object was assigned to.</summary>
@@ -419,15 +429,18 @@ type
     /// <summary>The class of that .Create is known to be a component, so its first parameter is taken for its owner.</summary>
     FCreatesComponent: Boolean;
 
-    /// <summary>Local variables of the open routines ( var sections and inline vars ), so a local named like a field
-    /// ( FS ) is still tracked: name, and the type it is declared with ( empty when none is given ).</summary>
-    FLocals: TList<TPair<string, string>>;
+    /// <summary>Parameters and local variables of the open routines ( var sections and inline vars ), so a local named
+    /// like a field ( FS ) is still tracked.  The innermost declaration of a name is the last one.</summary>
+    FLocals: TList<TQALocal>;
     /// <summary>Index in FLocals of the first name of the declaration being read.</summary>
     FDeclarationStart: Integer;
     /// <summary>After the colon of a local's declaration, while its type's name is read.</summary>
     FInLocalType: Boolean;
     /// <summary>Per routine heading, where its locals start in FLocals.</summary>
     FMarks: TList<Integer>;
+    /// <summary>Per open anonymous method with parameters: the block count at its heading, and where its names start in
+    /// FLocals.</summary>
+    FAnonymousMarks: TList<TPair<Integer, Integer>>;
     /// <summary>In a var section ( outside any code ).</summary>
     FInVarSection: Boolean;
     /// <summary>Between an inline var and its ':' or ':='.</summary>
@@ -440,6 +453,28 @@ type
     procedure AddIssue( ALine, AColumn: Integer; ACategory: TIssueCategory; ASeverity: TIssueSeverity;
       const ADescription, ACodePreview: string );
     function IsInWhitelist( const Value: string ): Boolean;
+    /// <summary>Adds a name to those of the open routines, its type not known yet.</summary>
+    /// <param name="AName">The variable or parameter.</param>
+    /// <param name="AIsParameter">True for a parameter.</param>
+    procedure AddLocal( const AName: string; AIsParameter: Boolean );
+    /// <summary>Gives the names one declaration lists ( <c>A, B: TFoo</c> ) their type.</summary>
+    /// <param name="AFirst">Index in FLocals of the first of them; the others are all that follow it.</param>
+    /// <param name="ATypeName">The type's name.</param>
+    procedure SetLocalType( AFirst: Integer; const ATypeName: string );
+    /// <summary>Reads a type's name ahead, with a unit's or an outer type's name before it.</summary>
+    /// <param name="AIndex">Index of its first token in the lexer's list; moved to the token after the name, -1 at the
+    /// end of the source.</param>
+    /// <returns>The last part of the name; empty when no name stands there.</returns>
+    function ReadTypeName( var AIndex: Integer ): string;
+    /// <summary>Drops the names from an index on, and with them a declaration that was never finished.</summary>
+    /// <param name="ACount">How many names stay.</param>
+    procedure DropLocals( ACount: Integer );
+    /// <summary>At the heading of a routine or an anonymous method: adds the parameters it lists, with their types.</summary>
+    procedure AddParameters;
+    /// <summary>At the <c>:=</c> of an inline var without a type: the type its value gives it, as far as the routine tells.</summary>
+    /// <returns>The type of the parameter or local that is the whole value, or the one after an <c>as</c> that ends it;
+    /// otherwise empty.</returns>
+    function TypeOfValue: string;
     function IsLocal( const Name: string ): Boolean;
     function IsInterfaceLocal( const Name: string ): Boolean;
     function IsOwnerHeldTarget( const Name: string; Qualified: Boolean ): Boolean;
@@ -892,12 +927,14 @@ begin
   FOwnTypes         := TDeclaredTypes.Create;
   FResults          := TList<TCodeQualityIssue>.Create;
   FPendingCreates   := TList<TQAPendingCreate>.Create;
-  FLocals           := TList<TPair<string, string>>.Create;
+  FLocals           := TList<TQALocal>.Create;
   FMarks            := TList<Integer>.Create;
+  FAnonymousMarks   := TList<TPair<Integer, Integer>>.Create;
 end;
 
 destructor TCodeQualityAnalysis.Destroy;
 begin
+  FAnonymousMarks.Free;
   FMarks.Free;
   FLocals.Free;
   FPendingCreates.Free;
@@ -985,11 +1022,12 @@ begin
 end;
 
 function TCodeQualityAnalysis.IsLocal( const Name: string ): Boolean;
+// The innermost declaration counts: a parameter hides a local of the routine around, and the other way round.
 begin
   Result            := False;
-  for var rLocal in FLocals do
-    if SameText( rLocal.Key, Name ) then
-      Exit( True );
+  for var i := FLocals.Count - 1 downto 0 do
+    if SameText( FLocals[ i ].Name, Name ) then
+      Exit( not FLocals[ i ].IsParameter );
 end;
 
 function TCodeQualityAnalysis.IsInterfaceLocal( const Name: string ): Boolean;
@@ -998,9 +1036,9 @@ function TCodeQualityAnalysis.IsInterfaceLocal( const Name: string ): Boolean;
 begin
   Result            := False;
   for var i := FLocals.Count - 1 downto 0 do
-    if SameText( FLocals[ i ].Key, Name ) then
+    if SameText( FLocals[ i ].Name, Name ) then
     begin
-      var sType     := FLocals[ i ].Value;
+      var sType     := FLocals[ i ].TypeName;
       Exit( ( ( Length( sType ) >= 2 ) and ( sType[ 1 ] = 'I' ) and CharInSet( sType[ 2 ], [ 'A'..'Z' ] ) ) or
         ( DeclaredKind( sType ) = dtkInterface ) );
     end;
@@ -1171,8 +1209,9 @@ begin
   FBlockCount       := iKept;
   FOpenTryCount     := 0;
   FBodyOpen         := False;
-  FLocals.Clear;
+  DropLocals( 0 );
   FMarks.Clear;
+  FAnonymousMarks.Clear;
   ReportPendingCreates;
 end;
 
@@ -1478,6 +1517,164 @@ begin
   end; // 0: no creation is being looked at
 end;
 
+procedure TCodeQualityAnalysis.AddLocal( const AName: string; AIsParameter: Boolean );
+begin
+  var rLocal        : TQALocal;
+  rLocal.Name       := AName;
+  rLocal.TypeName   := '';
+  rLocal.IsParameter := AIsParameter;
+  FLocals.Add( rLocal );
+end;
+
+procedure TCodeQualityAnalysis.SetLocalType( AFirst: Integer; const ATypeName: string );
+begin
+  for var i := AFirst to FLocals.Count - 1 do
+  begin
+    var rLocal      := FLocals[ i ];
+    rLocal.TypeName := ATypeName;
+    FLocals[ i ]    := rLocal;
+  end;
+end;
+
+function TCodeQualityAnalysis.ReadTypeName( var AIndex: Integer ): string;
+begin
+  Result            := '';
+  while ( AIndex >= 0 ) and ( FLexer.Tokens[ AIndex ].Kind >= tkIdent ) do
+  begin
+    Result          := string( FLexer.Tokens[ AIndex ].Value );
+    AIndex          := NextCodeToken( AIndex );
+    if ( AIndex < 0 ) or ( FLexer.Tokens[ AIndex ].Kind <> tkQualifier ) then
+      Exit;
+    AIndex          := NextCodeToken( AIndex );
+  end;
+end;
+
+procedure TCodeQualityAnalysis.DropLocals( ACount: Integer );
+begin
+  FLocals.Count     := ACount;
+  FDeclarationStart := ACount;
+  FInInlineVar      := False;
+  FInlineTyped      := False;
+  FInLocalType      := False;
+end;
+
+procedure TCodeQualityAnalysis.AddParameters;
+// A parameter's name is the word right before a comma, a colon or the end of its group; that leaves out const, var, out
+// and an attribute such as [ Ref ].
+begin
+  var iIndex        := FToken.TokenIndex;
+  repeat
+    iIndex          := NextCodeToken( iIndex );
+    if ( iIndex < 0 ) or ( FLexer.Tokens[ iIndex ].Kind = tkSemicolon ) then
+      Exit; // it has none
+  until FLexer.Tokens[ iIndex ].Kind = tkLParan;
+
+  var iNesting      := 1;
+  var iGroup        := FLocals.Count;
+  var bNames        := True; // false from a group's colon to its semicolon: its type and default value
+  iIndex            := NextCodeToken( iIndex );
+  while iIndex >= 0 do
+  begin
+    var oToken      := FLexer.Tokens[ iIndex ];
+    var iNext       := NextCodeToken( iIndex );
+    case oToken.Kind of
+      tkLParan, tkLBracket:
+        Inc( iNesting );
+      tkRParan, tkRBracket:
+        begin
+          Dec( iNesting );
+          if iNesting = 0 then
+            Exit;
+        end;
+      tkSemicolon:
+        if iNesting = 1 then
+        begin
+          iGroup    := FLocals.Count;
+          bNames    := True;
+        end;
+      tkColon:
+        if ( iNesting = 1 ) and bNames then
+        begin
+          bNames    := False;
+          SetLocalType( iGroup, ReadTypeName( iNext ) );
+        end;
+    else
+      if bNames and ( iNesting = 1 ) and ( oToken.Kind >= tkIdent ) and ( iNext >= 0 ) and
+        ( FLexer.Tokens[ iNext ].Kind in [ tkComma, tkColon, tkSemicolon, tkRParan ] ) then
+        AddLocal( string( oToken.Value ), True );
+    end;
+    iIndex          := iNext;
+  end;
+end;
+
+function TCodeQualityAnalysis.TypeOfValue: string;
+// The type of a function's result, a property or a field is not known here, so a value made of more than one name gives
+// none, unless "as" names it.
+
+  // Whether the statement ends at a token
+  function IsEnd( AIndex: Integer ): Boolean;
+  begin
+    Result          := ( AIndex < 0 ) or
+      ( FLexer.Tokens[ AIndex ].Kind in [ tkSemicolon, tkI_end, tkI_else, tkI_until, tkI_except, tkI_finally ] );
+  end;
+
+  // Moves past the <...> after a generic type's name, when there is one
+  procedure SkipTypeArguments( var AIndex: Integer );
+  begin
+    if ( AIndex < 0 ) or ( FLexer.Tokens[ AIndex ].Kind <> tkLessThan ) then
+      Exit;
+    var iDepth      := 0;
+    repeat
+      case FLexer.Tokens[ AIndex ].Kind of
+        tkLessThan:
+          Inc( iDepth );
+        tkGreaterThan:
+          Dec( iDepth );
+      end;
+      AIndex        := NextCodeToken( AIndex );
+    until ( iDepth = 0 ) or IsEnd( AIndex );
+  end;
+
+begin
+  Result            := '';
+  var iIndex        := NextCodeToken( FToken.TokenIndex );
+  if ( iIndex < 0 ) or ( FLexer.Tokens[ iIndex ].Kind = tkI_if ) then // the branches of a condition may differ
+    Exit;
+
+  if ( FLexer.Tokens[ iIndex ].Kind >= tkIdent ) and IsEnd( NextCodeToken( iIndex ) ) then
+  begin
+    // The name being declared does not count: "var X := X" takes the X around it
+    for var i := FDeclarationStart - 1 downto 0 do
+      if SameText( FLocals[ i ].Name, string( FLexer.Tokens[ iIndex ].Value ) ) then
+        Exit( FLocals[ i ].TypeName );
+    Exit;
+  end;
+
+  var iNesting      := 0;
+  while not IsEnd( iIndex ) do
+  begin
+    case FLexer.Tokens[ iIndex ].Kind of
+      tkLParan, tkLBracket:
+        Inc( iNesting );
+      tkRParan, tkRBracket:
+        Dec( iNesting );
+      tkI_begin, tkI_procedure, tkI_function: // an anonymous method
+        Exit;
+      tkI_as:
+        if iNesting = 0 then
+        begin
+          iIndex    := NextCodeToken( iIndex );
+          var sType := ReadTypeName( iIndex );
+          SkipTypeArguments( iIndex );
+          if IsEnd( iIndex ) then
+            Exit( sType );
+          Continue; // on the token after the type
+        end;
+    end;
+    iIndex          := NextCodeToken( iIndex );
+  end;
+end;
+
 procedure TCodeQualityAnalysis.TrackLocals;
 // Track the locals of the open routines.  A routine heading outside any code ( not a
 // procedural type, after '=', ':' or 'to' ) marks where its locals start; its body's end
@@ -1487,8 +1684,7 @@ begin
   begin
     // The last part of Winapi.ActiveX.IStream, and the name before the type arguments of IList<T>
     if ( FToken.Kind >= tkIdent ) and ( FPrevToken.Kind in [ tkColon, tkQualifier ] ) then
-      for var i := FDeclarationStart to FLocals.Count - 1 do
-        FLocals[ i ] := TPair<string, string>.Create( FLocals[ i ].Key, string( FToken.Value ) )
+      SetLocalType( FDeclarationStart, string( FToken.Value ) )
     else if FToken.Kind <> tkQualifier then
       FInLocalType  := False;
   end
@@ -1500,12 +1696,21 @@ begin
   begin
     FMarks.Add( FLocals.Count );
     FInVarSection   := False;
+    AddParameters;
+  end
+  else if ( FToken.Kind in [ tkI_procedure, tkI_function ] ) and FBodyOpen and ( FPrevToken <> nil ) and
+    not ( FPrevToken.Kind in [ tkEqual, tkColon, tkI_to, tkI_of ] ) and ( FLexer.LookAheadNoComment <> nil ) and
+    ( FLexer.LookAheadNoComment.Kind = tkLParan ) then
+  begin
+    // An anonymous method: its parameters hide the names around it, up to the end of its body
+    FAnonymousMarks.Add( TPair<Integer, Integer>.Create( FBlockCount, FLocals.Count ) );
+    AddParameters;
   end
   else if ( FToken.Kind in [ tkI_external, tkI_forward ] ) and ( FBlockCount = 0 ) and ( FMarks.Count > 0 ) and
     ( FPrevToken <> nil ) and ( FPrevToken.Kind = tkSemicolon ) then
   begin
     // An external or forward declaration has no body to drop its mark.
-    FLocals.Count   := FMarks.Last;
+    DropLocals( FMarks.Last );
     FMarks.Delete( FMarks.Count - 1 );
   end
   else if ( FToken.Kind = tkI_var ) and ( FParenDepth = 0 ) then
@@ -1524,7 +1729,9 @@ begin
     if FToken.Kind = tkColon then
       FInlineTyped  := FInlineTyped or FInInlineVar
     else if FToken.Kind <> tkAssign then // CheckCreations has yet to see that one
-      FInlineTyped  := False;
+      FInlineTyped  := False
+    else if FInInlineVar then
+      SetLocalType( FDeclarationStart, TypeOfValue );
     FInInlineVar    := False;
   end
   else if ( FToken.Kind >= tkIdent ) and ( FParenDepth = 0 ) and ( FPrevToken <> nil ) and
@@ -1533,7 +1740,7 @@ begin
   begin
     if FPrevToken.Kind = tkSemicolon then
       FDeclarationStart := FLocals.Count;
-    FLocals.Add( TPair<string, string>.Create( string( FToken.Value ), '' ) );
+    AddLocal( string( FToken.Value ), False );
   end;
 
   if ( FToken.Kind in [ tkI_begin, tkI_asm ] ) and ( FBlockCount = 1 ) then
@@ -1541,13 +1748,19 @@ begin
   else if ( FToken.Kind = tkI_end ) and ( FBlockCount = 0 ) and FBodyOpen then
   begin
     FBodyOpen       := False;
+    FAnonymousMarks.Clear;
     if FMarks.Count > 0 then
     begin
-      FLocals.Count := FMarks.Last;
+      DropLocals( FMarks.Last );
       FMarks.Delete( FMarks.Count - 1 );
     end
     else
-      FLocals.Clear;
+      DropLocals( 0 );
+  end
+  else if ( FToken.Kind = tkI_end ) and ( FAnonymousMarks.Count > 0 ) and ( FAnonymousMarks.Last.Key = FBlockCount ) then
+  begin
+    DropLocals( FAnonymousMarks.Last.Value );
+    FAnonymousMarks.Delete( FAnonymousMarks.Count - 1 );
   end;
 end;
 
@@ -1781,7 +1994,7 @@ begin
     begin
       sTarget       := ''; // a declaration still being typed may have no name
       if FLocals.Count > FDeclarationStart then
-        sTarget     := FLocals.Last.Key;
+        sTarget     := FLocals.Last.Name;
       bQualified    := False;
     end;
     var bInline     := ( FPrevPrevToken <> nil ) and ( FPrevPrevToken.Kind = tkI_var );
