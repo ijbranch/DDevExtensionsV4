@@ -22,7 +22,7 @@ This version has been extensively re-worked.  Version 4 supports Delphi 13 and l
 
 ## Version numbers
 
-A version has four numbers, such as 4.1.3.1: **major . feature . fix . build**.
+A version has four numbers, such as 4.1.4.21: **major . feature . fix . build**.
 
 | Number | Goes up when |
 |---|---|
@@ -109,7 +109,7 @@ The product version lives in `Source/version.inc` and in every configuration of 
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
 
-Version 4.1.4 ( 2026-12-31 ) stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a record declared inside a class, when another class has the same name, and a component created with an owner of any name or with an owner and more parameters.
+Version 4.1.4 ( 2026-12-31 ) is the fourth public release.  It stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a record declared inside a class, when another class has the same name, and a component created with an owner of any name or with an owner and more parameters.
 
 Version 4.1.3 ( 2026-12-31 ) is the third public release.  It stops the Code Quality Analyser reporting records and interfaces of the libraries a project uses as objects without a clean-up, when their source can be found.
 
