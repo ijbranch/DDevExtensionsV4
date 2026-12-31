@@ -2,9 +2,17 @@
 
 What changed in DDevExtensions 4, for the people who use it.
 
+A version is numbered major.feature.fix: the second number goes up when a feature is added, changed or removed, the third when something is repaired.  The third does not go back to 0 when the second goes up, and releases can skip numbers.
+
 The betas had higher numbers than the release 4.0.0, which holds everything in them: a version marked `-beta` below is older.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [4.1.4] - 2026-12-31
+
+### Fixed
+- (2026-12-31) Code Quality Analyser: creating a record declared inside a class ( `TClass.TItem.Create` ) was still reported as missing a try/finally when another class had the same short name.
+- (2026-12-31) Code Quality Analyser: a component created with an owner was reported when the owner was not called `Self`, `Owner`, `AOwner` or `Application`, or when more parameters followed it.
 
 ## [4.1.3] - 2026-12-31
 

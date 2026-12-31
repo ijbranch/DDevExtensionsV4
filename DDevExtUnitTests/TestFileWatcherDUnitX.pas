@@ -145,7 +145,7 @@ type
 implementation
 
 uses
-  Winapi.Windows, Winapi.TlHelp32, System.IOUtils, System.Generics.Collections, FileWatcher, ModulePin;
+  Winapi.Windows, System.IOUtils, System.Rtti, FileWatcher, ModulePin;
 
 procedure TTestFileWatcher.Setup;
 begin
@@ -358,25 +358,23 @@ const
 function OpenThread( dwDesiredAccess: DWORD; bInheritHandle: BOOL; dwThreadId: DWORD ): THandle; stdcall;
   external kernel32 name 'OpenThread';
 
-/// <summary>Lists the ids of this process's threads.</summary>
-/// <returns>The thread ids.</returns>
-function ProcessThreadIds: TList<DWORD>;
+/// <summary>Opens the thread that watches a watcher's local folders.  It is read from the watcher's private field, for a
+/// new thread of the process may be one that Windows started for itself.</summary>
+/// <param name="AWatcher">The watcher.</param>
+/// <param name="AAccess">Access rights requested.</param>
+/// <returns>The thread handle, to be closed by the caller; 0 when no such thread runs.</returns>
+function OpenWorker( AWatcher: TFileWatcher; AAccess: DWORD ): THandle;
+type
+  PWorkers          = ^TWorkers;
+  TWorkers          = array[ TFolderKind ] of TThread;
 begin
-  Result            := TList<DWORD>.Create;
-  var hSnap         := CreateToolhelp32Snapshot( TH32CS_SNAPTHREAD, 0 );
-  if hSnap = INVALID_HANDLE_VALUE then
-    RaiseLastOSError;
-  try
-    var rEntry      : TThreadEntry32;
-    rEntry.dwSize   := SizeOf( rEntry );
-    if Thread32First( hSnap, rEntry ) then
-      repeat
-        if rEntry.th32OwnerProcessID = GetCurrentProcessId then
-          Result.Add( rEntry.th32ThreadID );
-      until not Thread32Next( hSnap, rEntry );
-  finally
-    CloseHandle( hSnap );
-  end;
+  var oContext      := TRttiContext.Create;
+  var oField        := oContext.GetType( TFileWatcher ).GetField( 'FWatchThreads' );
+  Assert.IsNotNull( oField, 'TFileWatcher.FWatchThreads was renamed' );
+  var oWorker       := PWorkers( PByte( AWatcher ) + oField.Offset )^[ fkLocal ];
+  if oWorker = nil then
+    Exit( 0 );
+  Result            := OpenThread( AAccess, False, oWorker.ThreadID );
 end;
 
 procedure TTestFileWatcher.TestReportsOverflow;
@@ -394,7 +392,6 @@ begin
     CreateFileQuietly( aFiles[ iFile ] );
   end;
 
-  var oBefore       := ProcessThreadIds;
   var oWatcher      := TFileWatcher.Create;
   try
     oWatcher.OnFileChanged := HandleChange;
@@ -408,18 +405,7 @@ begin
 
     // The worker re-arms its read faster than files can be written, so hold it still: the
     // changes then pile up in Windows' own buffer, which overflows.
-    var oAfter      := ProcessThreadIds;
-    var hWorker     : THandle := 0;
-    try
-      for var iId in oAfter do
-        if not oBefore.Contains( iId ) then
-        begin
-          Assert.AreEqual( THandle( 0 ), hWorker, 'More than one new thread' );
-          hWorker   := OpenThread( cThreadSuspendResume, False, iId );
-        end;
-    finally
-      oAfter.Free;
-    end;
+    var hWorker     := OpenWorker( oWatcher, cThreadSuspendResume );
     Assert.AreNotEqual( THandle( 0 ), hWorker, 'Worker thread not found' );
     try
       Assert.AreNotEqual( DWORD( -1 ), SuspendThread( hWorker ), 'SuspendThread' );
@@ -446,7 +432,6 @@ begin
         end, aFiles[ 1 ], 10000 ), 'The watch stopped after the overflow' );
   finally
     oWatcher.Free;
-    oBefore.Free;
   end;
 end;
 
@@ -674,7 +659,6 @@ begin
   CreateFileQuietly( sFile );
   var iKept         := KeepLoadedRequests;
 
-  var oBefore       := ProcessThreadIds;
   var oWatcher      := TFileWatcher.Create;
   oWatcher.OnFileChanged := HandleChange;
   oWatcher.OnOverflow := HandleOverflow;
@@ -684,13 +668,7 @@ begin
     begin
       TFile.AppendAllText( sFile, 'two' );
     end, sFile, 10000 );
-  var hWorker       : THandle := 0;
-  var oAfter        := ProcessThreadIds;
-  for var iId in oAfter do
-    if not oBefore.Contains( iId ) then
-      hWorker       := OpenThread( cThreadSuspendResume or SYNCHRONIZE, False, iId );
-  oAfter.Free;
-  oBefore.Free;
+  var hWorker       := OpenWorker( oWatcher, cThreadSuspendResume or SYNCHRONIZE );
   Assert.IsTrue( bStarted, 'The watcher never started' );
   Assert.AreNotEqual( THandle( 0 ), hWorker, 'Worker thread not found' );
 

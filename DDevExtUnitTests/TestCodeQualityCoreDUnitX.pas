@@ -105,6 +105,20 @@ type
     [ Test ]
     procedure TestDeclaredInterfaceIsKnownByAnyName;
     /// <summary>
+    /// Proves a record declared inside a class is known by the class it is called through ( <c>TClass.TItem.Create</c>,
+    /// issue 2 of the public repository ), though another unit has a class with the same short name; that the nested class
+    /// of the other one is still reported; and that what stands between the two declarations does not lose the nesting.
+    /// </summary>
+    [ Test ]
+    procedure TestNestedRecordIsKnownByItsOuterType;
+    /// <summary>
+    /// Proves a component created with an owner of any name, alone or before other parameters, is not reported ( issue 2 of
+    /// the public repository ), its class being known by its ancestors, through other units as well; and that without an
+    /// owner, or when the class is no component, the creation still is.
+    /// </summary>
+    [ Test ]
+    procedure TestComponentWithAnOwnerIsNotMissingTryFinally;
+    /// <summary>
     /// Proves prose comments are not reported as commented-out code: "beginning" used to match
     /// <c>begin</c> and a DocInsight line's "function" the routine keyword, each scoring the
     /// default threshold alone.
@@ -730,6 +744,103 @@ begin
     Assert.AreEqual( 1, Run( '' ), 'a class in a third unit' );
   finally
     oTypes.Free;
+  end;
+end;
+
+procedure TTestCodeQualityCore.TestNestedRecordIsKnownByItsOuterType;
+const
+  CNested           = 'type TItem = record X: Integer; end; ';
+var
+  oTypes            : TDeclaredTypes;
+
+  function Run( const AType, AOuterBody: string ): Integer;
+  begin
+    Result          := 0;
+    oTypes          := TDeclaredTypes.Create;
+    try
+      oTypes.Add( UTF8String( 'unit A; interface type TOuter = class' + AOuterBody + ' end; TLast = class end; implementation end.' ) );
+      oTypes.Add( 'unit B; interface type TOther = class public type TItem = class end; end; implementation end.' );
+      for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF + 'implementation' + CRLF +
+        'procedure Run;' + CRLF + 'begin' + CRLF + '  var M := ' + AType + '.Create( 1 );' + CRLF + 'end;' + CRLF + 'end.' ),
+        'C:\p\Sample.pas', TCodeQualityOptions.Defaults, oTypes ) do
+        if Issue.Category = icMissingTryFinally then
+          Inc( Result );
+    finally
+      oTypes.Free;
+    end;
+  end;
+
+begin
+  Assert.AreEqual( 0, Run( 'TOuter.TItem', ' public ' + CNested ), 'a nested record' );
+  Assert.AreEqual( 0, Run( 'A.TOuter.TItem', ' public ' + CNested ), 'with the unit as well' );
+  Assert.AreEqual( 1, Run( 'TOther.TItem', ' public ' + CNested ), 'the nested class of the other one' );
+  Assert.AreEqual( 1, Run( 'TItem', ' public ' + CNested ), 'no outer type to tell them apart' );
+  Assert.AreEqual( 0, Run( 'TOuter.TItem', '( TBase, IFoo ) public ' + CNested ), 'a class with ancestors' );
+  Assert.AreEqual( 0, Run( 'TOuter.TItem', ' sealed ( TBase<Integer> ) public ' + CNested ), 'a sealed class' );
+  Assert.AreEqual( 0, Run( 'TOuter<Integer>.TItem', ' public ' + CNested ), 'a generic outer type' );
+  Assert.AreEqual( 0, Run( 'TOuter.TItem', ' F: record Y: Integer; end; class var G: Byte; class function H: Byte; public ' + CNested ),
+    'after a record without a name and class members' );
+  Assert.AreEqual( 0, Run( 'TOuter.TItem', ' public type TFwd = class; TRef = class of TOuter; TErr = class( Exception ); ' +
+    'TFwd = class end; ' + CNested ), 'after nested types with and without a body' );
+  Assert.AreEqual( 0, Run( 'TOuter.TMid.TItem', ' public type TMid = class ' + CNested + ' end;' ), 'two levels down' );
+  Assert.AreEqual( 1, Run( 'TLast.TItem', ' public ' + CNested ), 'a class that does not declare it' );
+end;
+
+procedure TTestCodeQualityCore.TestComponentWithAnOwnerIsNotMissingTryFinally;
+var
+  oProject, oLibrary: TDeclaredTypes;
+
+  function Run( const ACreation: string ): Integer;
+  begin
+    Result          := 0;
+    for var Issue in AnalyzeCodeQuality( UTF8String( 'unit Sample;' + CRLF + 'interface' + CRLF +
+      'type TOwn = class( TMine ) end;' + CRLF + 'implementation' + CRLF + 'procedure Run;' + CRLF + 'begin' + CRLF +
+      '  var M := ' + ACreation + ';' + CRLF + 'end;' + CRLF + 'end.' ), 'C:\p\Sample.pas', TCodeQualityOptions.Defaults,
+      oProject, oLibrary ) do
+      if Issue.Category = icMissingTryFinally then
+        Inc( Result );
+  end;
+
+begin
+  oLibrary          := nil;
+  oProject          := TDeclaredTypes.Create;
+  try
+    oLibrary        := TDeclaredTypes.Create;
+    oProject.Add( 'unit A; interface type TMine = class; TMine = class( Lib.TGauge, IFoo ) end; TPlain = class( TObject ) end; ' +
+      'TBare = class end; TLoop = class( TLoop2 ) end; TLoop2 = class( TLoop ) end; TTwice = class( TComponent ) end; ' +
+      'implementation end.' );
+    oProject.Add( 'unit B; interface type TTwice = class( TStream ) end; implementation end.' );
+    oProject.Add( 'unit C; interface type TFrame = class( TObject ) end; TDataSet = class end; ' +
+      'TForm = class( Vcl.Forms.TForm ) end; TPart = class( TComponent ) end; implementation end.' );
+    oLibrary.Add( 'unit Lib; interface type TGauge = class( TGraphicControl ) end; TPart = class end; TOuter = class ' +
+      'type TPart = class( TStream ) end; TPiece = class( TComponent ) end; end; TPiece = class end; implementation end.', True );
+
+    Assert.AreEqual( 0, Run( 'TOwn.Create( Form1 )' ), 'an owner of any name' );
+    Assert.AreEqual( 0, Run( 'TOwn.Create( Self, 1 )' ), 'an owner before other parameters' );
+    Assert.AreEqual( 0, Run( 'TOwn.Create( Self.Owner )' ), 'a qualified owner' );
+    Assert.AreEqual( 0, Run( 'TGauge.Create( FOwner, 1 )' ), 'a library component' );
+    Assert.AreEqual( 0, Run( 'TComponent.Create( Form1 )' ), 'a component of the VCL' );
+    Assert.AreEqual( 0, Run( 'TPlain.Create( Self )' ), 'Self alone, as before' );
+    Assert.AreEqual( 0, Run( 'TForm.Create( Main )' ), 'a class the project puts in front of the VCL''s own' );
+    Assert.AreEqual( 0, Run( 'TOuter.TPiece.Create( Main )' ), 'a nested component' );
+
+    Assert.AreEqual( 1, Run( 'TOwn.Create( nil )' ), 'no owner' );
+    Assert.AreEqual( 1, Run( 'TOwn.Create' ), 'no parameters' );
+    Assert.AreEqual( 1, Run( 'TOwn.Create( 1 )' ), 'a number' );
+    Assert.AreEqual( 1, Run( 'TOwn.Create( True )' ), 'a Boolean' );
+    Assert.AreEqual( 1, Run( 'TOwn.Create( Find( 1 ) )' ), 'a call, which may give nil' );
+    Assert.AreEqual( 1, Run( 'TPlain.Create( Form1 )' ), 'a class that is no component' );
+    Assert.AreEqual( 1, Run( 'TPlain.Create( Self, 1 )' ), 'the same with Self' );
+    Assert.AreEqual( 1, Run( 'TBare.Create( Form1 )' ), 'a class without an ancestor' );
+    Assert.AreEqual( 1, Run( 'TUnknown.Create( Form1 )' ), 'a class nothing is known of' );
+    Assert.AreEqual( 1, Run( 'TFrame.Create( Data )' ), 'the project''s own class, named like a component' );
+    Assert.AreEqual( 1, Run( 'TDataSet.Create( Data )' ), 'the same without an ancestor' );
+    Assert.AreEqual( 1, Run( 'TOuter.TPart.Create( Data )' ), 'a nested class, named like a component elsewhere' );
+    Assert.AreEqual( 1, Run( 'TTwice.Create( Form1 )' ), 'a name with two ancestors' );
+    Assert.AreEqual( 1, Run( 'TLoop.Create( Form1 )' ), 'ancestors that go in a circle' );
+  finally
+    oLibrary.Free;
+    oProject.Free;
   end;
 end;
 

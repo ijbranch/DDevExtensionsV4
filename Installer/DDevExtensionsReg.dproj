@@ -61,15 +61,15 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_Build>21</VerInfo_Build>
         <VerInfo_AutoIncVersion>true</VerInfo_AutoIncVersion>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.3.1;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.3.1;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.4.21;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.4.21;Comments=</VerInfo_Keys>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
         <DCC_Namespace>Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
         <VerInfo_MinorVer>1</VerInfo_MinorVer>
-        <VerInfo_Release>3</VerInfo_Release>
+        <VerInfo_Release>4</VerInfo_Release>
         <DCC_ImageBase>00400000</DCC_ImageBase>
         <DCC_DependencyCheckOutputName>..\bin\DDevExtensionsReg.exe</DCC_DependencyCheckOutputName>
         <DCC_MapFile>3</DCC_MapFile>
@@ -103,8 +103,8 @@
         <DCC_Namespace>Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
         <VerInfo_MinorVer>1</VerInfo_MinorVer>
-        <VerInfo_Release>3</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.3.1;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.3.1;Comments=</VerInfo_Keys>
+        <VerInfo_Release>4</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.4.21;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.4.21;Comments=</VerInfo_Keys>
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -114,28 +114,28 @@
         <DCC_DebugInformation>0</DCC_DebugInformation>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win32)'!=''">
-        <VerInfo_Build>1</VerInfo_Build>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.3.1;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.3.1;Comments=</VerInfo_Keys>
+        <VerInfo_Build>21</VerInfo_Build>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.4.21;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.4.21;Comments=</VerInfo_Keys>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
-        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_Build>21</VerInfo_Build>
         <VerInfo_MajorVer>4</VerInfo_MajorVer>
         <VerInfo_MinorVer>1</VerInfo_MinorVer>
-        <VerInfo_Release>3</VerInfo_Release>
-        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.3.1;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.3.1;Comments=</VerInfo_Keys>
+        <VerInfo_Release>4</VerInfo_Release>
+        <VerInfo_Keys>CompanyName=Andreas Hausladen;FileDescription=DDevExtensions installer;FileVersion=4.1.4.21;InternalName=DDevExtensionsReg;LegalCopyright=(C) 2006-2024 Andreas Hausladen, (C) 2021-2025 DelphiPraxis, (C) 2026 Ian Branch, Claude Code;LegalTrademarks=;OriginalFilename=DDevExtensionsReg.exe;ProductName=DDevExtensions;ProductVersion=4.1.4.21;Comments=</VerInfo_Keys>
         <BT_BuildType>Debug</BT_BuildType>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2)'!=''">
         <VerInfo_MinorVer>1</VerInfo_MinorVer>
-        <VerInfo_Release>3</VerInfo_Release>
+        <VerInfo_Release>4</VerInfo_Release>
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
         <VerInfo_Debug>true</VerInfo_Debug>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win32)'!=''">
-        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_Build>21</VerInfo_Build>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_2_Win64)'!=''">
-        <VerInfo_Build>1</VerInfo_Build>
+        <VerInfo_Build>21</VerInfo_Build>
     </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">

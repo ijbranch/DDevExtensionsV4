@@ -113,31 +113,44 @@ type
     /// <summary>An interface: what a variable of it holds is counted, and has no <c>Free</c>.</summary>
     dtkInterface );
 
-  /// <summary>The names of the types some units declare, and which of them are records or interfaces.  Units are known by
-  /// their text alone, so a name is looked up without its unit.</summary>
+  /// <summary>The names of the types some units declare, which of them are records or interfaces, and what each class
+  /// descends from.  Units are known by their text alone, so a name is looked up without its unit.</summary>
   TDeclaredTypes = class
   private
     /// <summary>What each name is, by name in upper case.</summary>
     FKinds: TDictionary<string, TDeclaredTypeKind>;
+    /// <summary>The ancestor each class or interface names first, by its own name in upper case; empty when it names none, or
+    /// when two declarations of the name differ.</summary>
+    FAncestors: TDictionary<string, string>;
     /// <summary>Notes one declaration.  A name declared in two ways counts as <c>dtkOther</c>.</summary>
     /// <param name="AName">The type's name, in any case.</param>
     /// <param name="AKind">What this declaration is.</param>
     procedure Note( const AName: string; AKind: TDeclaredTypeKind );
+    /// <summary>Notes what one declaration descends from.</summary>
+    /// <param name="AName">The type's name, in any case.</param>
+    /// <param name="AAncestor">The ancestor's name without its unit; empty when it names none.</param>
+    procedure NoteAncestor( const AName, AAncestor: string );
   public
     /// <summary>Starts with no type known.</summary>
     constructor Create;
     /// <summary>Frees the names.</summary>
     destructor Destroy; override;
-    /// <summary>Adds the records, classes, objects and interfaces a unit declares, nested ones included.</summary>
+    /// <summary>Adds the records, classes, objects and interfaces a unit declares, nested ones included: those by their own
+    /// name and by that of the type around them ( <c>TOuter.TItem</c> ).</summary>
     /// <param name="ASource">The unit's UTF-8 text.</param>
     /// <param name="AInterfaceOnly">True leaves out what the unit declares in its implementation section, which no other
     /// unit can see.</param>
     procedure Add( const ASource: UTF8String; AInterfaceOnly: Boolean = False );
     /// <summary>Looks a type up by its name, without regard to case.</summary>
-    /// <param name="AName">The name, without its unit and type arguments.</param>
+    /// <param name="AName">The name, without its unit and type arguments; <c>TOuter.TItem</c> for a nested type.</param>
     /// <param name="AKind">What every declaration of the name is; <c>dtkOther</c> when they differ.</param>
     /// <returns>False when none of the units declares it.</returns>
     function TryFind( const AName: string; out AKind: TDeclaredTypeKind ): Boolean;
+    /// <summary>Looks up what a class descends from, by its name without regard to case.</summary>
+    /// <param name="AName">The name, without its unit and type arguments; <c>TOuter.TItem</c> for a nested class.</param>
+    /// <param name="AAncestor">The ancestor's name without its unit; empty when it has none or the units differ.</param>
+    /// <returns>False when none of the units declares the class.</returns>
+    function TryFindAncestor( const AName: string; out AAncestor: string ): Boolean;
   end;
 
 /// <summary>Returns a human-readable label for the supplied <paramref name="Category"/>.</summary>
@@ -227,6 +240,14 @@ const
     'TPoint3D', 'TPtrWrapper', 'TLightweightMREW', 'TNameValuePair', 'TNetEndpoint',
     'TRegEx', 'Tuple', 'TStopwatch', 'TTimeSpan', 'TRttiContext', 'TSpinLock',
     'THashMD5', 'THashSHA1', 'THashSHA2', 'THashBobJenkins', 'THashFNV1a32', 'THashFNV1a64' );
+
+  /// <summary>Component classes many others descend from, known without the source of their units.</summary>
+  cComponentClasses: array[ 0..11 ] of string = (
+    'TComponent', 'TControl', 'TGraphicControl', 'TWinControl', 'TCustomControl', 'TCustomForm', 'TForm', 'TCustomFrame',
+    'TFrame', 'TDataModule', 'TDataSet', 'TBasicAction' );
+
+  /// <summary>How many ancestors are followed; more means they go in a circle.</summary>
+  cMaxAncestors     = 50;
 
 { TCodeQualityOptions }
 
@@ -378,6 +399,8 @@ type
     FLastAssignedLine: Integer;
     /// <summary>The last name read in that assignment outside type arguments: before .Create, the type created.</summary>
     FAssignedType: string;
+    /// <summary>The name before it, when a point joins them: the outer type, or the unit; else empty.</summary>
+    FAssignedOuter: string;
     /// <summary>Nesting of the type arguments being read ( <c>TPair&lt;string, Integer&gt;</c> ).</summary>
     FTypeArgumentDepth: Integer;
     /// <summary>How many brackets are open in the assigned value whose content is not the value itself: a call's
@@ -390,8 +413,11 @@ type
     FOperandDepth: Integer;
     /// <summary>How many conditional expressions of the value still await their <c>else</c>.</summary>
     FValueConditions: Integer;
-    /// <summary>After a pending .Create: 1 awaits "(", 2 the owner, 3 the ")" of Create( Self ).</summary>
+    /// <summary>After a pending .Create: 1 awaits "(", 2 the owner, 3 the ")" of Create( Self ), 4 what follows a
+    /// component's owner.</summary>
     FOwnerStep: Integer;
+    /// <summary>The class of that .Create is known to be a component, so its first parameter is taken for its owner.</summary>
+    FCreatesComponent: Boolean;
 
     /// <summary>Local variables of the open routines ( var sections and inline vars ), so a local named like a field
     /// ( FS ) is still tracked: name, and the type it is declared with ( empty when none is given ).</summary>
@@ -476,8 +502,14 @@ type
     /// <summary>What a type is: the unit's own declaration counts first, then the project's, then the list of well-known
     /// records ( and the dynamic array ), then the libraries'.</summary>
     /// <param name="AName">The type's name, without its unit.</param>
+    /// <param name="AOuter">What stands before the name and a point: the type around a nested one, or a unit; else empty.</param>
     /// <returns><c>dtkOther</c> also for a type nobody knows.</returns>
-    function DeclaredKind( const AName: string ): TDeclaredTypeKind;
+    function DeclaredKind( const AName: string; const AOuter: string = '' ): TDeclaredTypeKind;
+    /// <summary>Whether a class descends from <c>TComponent</c>, as far as the units read declare its ancestors.</summary>
+    /// <param name="AName">The class's name, without its unit.</param>
+    /// <param name="AOuter">What stands before the name and a point: the type around a nested one, or a unit; else empty.</param>
+    /// <returns>False also for a class nobody knows.</returns>
+    function IsComponent( const AName, AOuter: string ): Boolean;
     procedure CheckCreations;
   public
     /// <summary>Prepares one run.</summary>
@@ -633,10 +665,12 @@ constructor TDeclaredTypes.Create;
 begin
   inherited Create;
   FKinds            := TDictionary<string, TDeclaredTypeKind>.Create;
+  FAncestors        := TDictionary<string, string>.Create;
 end;
 
 destructor TDeclaredTypes.Destroy;
 begin
+  FAncestors.Free;
   FKinds.Free;
   inherited Destroy;
 end;
@@ -653,23 +687,112 @@ begin
     FKinds.AddOrSetValue( sKey, AKind );
 end;
 
+procedure TDeclaredTypes.NoteAncestor( const AName, AAncestor: string );
+begin
+  var sKey          := AName.TrimLeft( [ '&' ] ).ToUpper;
+  var sKnown        : string;
+  if FAncestors.TryGetValue( sKey, sKnown ) and not SameText( sKnown, AAncestor ) then
+    FAncestors[ sKey ] := ''
+  else
+    FAncestors.AddOrSetValue( sKey, AAncestor );
+end;
+
 procedure TDeclaredTypes.Add( const ASource: UTF8String; AInterfaceOnly: Boolean );
 // Looks for "Name = [packed] record" and the like, with or without type parameters after the name.  Another name for a
 // type counts as a record only when the type is a well-known one.
+var
+  oOuter            : TStringList; // the types whose bodies are open; empty for a record without a name
+  sHeader           : string; // the class or interface whose heading is being read, up to its body or semicolon
+  sAncestor         : string;
+  iParens           : Integer; // open around its ancestors
+  bAncestorRead     : Boolean;
+
+  procedure NoteType( const AName: string; AKind: TDeclaredTypeKind );
+  begin
+    Note( AName, AKind );
+    if ( oOuter.Count > 0 ) and ( oOuter[ oOuter.Count - 1 ] <> '' ) then
+      Note( oOuter[ oOuter.Count - 1 ] + '.' + AName, AKind );
+  end;
+
+  procedure OpenHeader( const AName: string );
+  begin
+    sHeader         := AName;
+    sAncestor       := '';
+    iParens         := 0;
+    bAncestorRead   := False;
+  end;
+
+  procedure NoteHeaderAncestor;
+  begin
+    NoteAncestor( sHeader, sAncestor );
+    if ( oOuter.Count > 0 ) and ( oOuter[ oOuter.Count - 1 ] <> '' ) then
+      NoteAncestor( oOuter[ oOuter.Count - 1 ] + '.' + sHeader, sAncestor );
+  end;
+
+  { Reads a token of a heading: "sealed ( TBase, IFoo )".  False when it is no part of it, and the heading ended before. }
+  function ReadHeader( AToken: TToken ): Boolean;
+  begin
+    if iParens > 0 then
+    begin
+      case AToken.Kind of
+        tkLParan:
+          Inc( iParens );
+        tkRParan:
+          Dec( iParens );
+        tkComma, tkLessThan:
+          bAncestorRead := True;
+      else
+        if AToken.IsFreeUsableIdent and not bAncestorRead then
+          sAncestor := string( AToken.Value ); // of "Unit.TBase" the last part
+      end;
+      Exit( True );
+    end;
+
+    case AToken.Kind of
+      tkLParan:
+        begin
+          iParens   := 1;
+          Exit( True );
+        end;
+      tkI_sealed, tkI_abstract, tkI_helper:
+        Exit( True );
+      tkI_of: // "class of TBase"
+        ;
+      tkSemicolon: // "class;" is a forward declaration, "class( TBase );" has no body
+        if sAncestor <> '' then
+          NoteHeaderAncestor;
+    else
+      NoteHeaderAncestor;
+      oOuter.Add( sHeader );
+    end;
+    sHeader         := '';
+    Result          := False;
+  end;
+
 begin
+  OpenHeader( '' );
   var sName         := '';
   var sAliased      := ''; // the type another name is given to
   var iDepth        := 0; // nesting of the type parameters being read
   var bAfterEqual   := False;
   var Token         : TToken;
-  var Lexer         := TDelphiLexer.Create( '', ASource );
+  var Lexer         : TDelphiLexer := nil;
+  oOuter            := TStringList.Create;
   try
+    Lexer           := TDelphiLexer.Create( '', ASource );
     while Lexer.NextToken( Token ) do
     begin
       if Token.Kind in [ tkComment, tkDirective ] then
         Continue;
       if AInterfaceOnly and ( Token.Kind = tkI_implementation ) then
         Break;
+
+      if ( sHeader <> '' ) and ReadHeader( Token ) then
+        Continue;
+      if ( Token.Kind = tkI_end ) and ( oOuter.Count > 0 ) then
+        oOuter.Delete( oOuter.Count - 1 )
+      else if ( Token.Kind = tkI_record ) and ( iDepth = 0 ) and not bAfterEqual then
+        oOuter.Add( '' ); // "F: record"
 
       if iDepth > 0 then
         case Token.Kind of
@@ -704,18 +827,27 @@ begin
           begin
             case Token.Kind of
               tkI_record:
-                Note( sName, dtkRecord );
+                begin
+                  NoteType( sName, dtkRecord );
+                  oOuter.Add( sName );
+                end;
               tkI_interface, tkI_dispinterface:
-                Note( sName, dtkInterface );
+                begin
+                  NoteType( sName, dtkInterface );
+                  OpenHeader( sName );
+                end;
               tkI_class, tkI_object:
-                Note( sName, dtkOther );
+                begin
+                  NoteType( sName, dtkOther );
+                  OpenHeader( sName );
+                end;
             end; // any other type is none a Create can be called on
           end
           else if not SameText( sAliased, sName ) then // "TPoint = System.Types.TPoint" says nothing new
             if MatchText( sAliased, cRecordsWithCreate ) then
-              Note( sName, dtkRecord )
+              NoteType( sName, dtkRecord )
             else
-              Note( sName, dtkOther );
+              NoteType( sName, dtkOther );
           bAfterEqual := False;
           sAliased  := '';
           sName     := '';
@@ -732,12 +864,18 @@ begin
     end;
   finally
     Lexer.Free;
+    oOuter.Free;
   end;
 end;
 
 function TDeclaredTypes.TryFind( const AName: string; out AKind: TDeclaredTypeKind ): Boolean;
 begin
   Result            := FKinds.TryGetValue( AName.TrimLeft( [ '&' ] ).ToUpper, AKind );
+end;
+
+function TDeclaredTypes.TryFindAncestor( const AName: string; out AAncestor: string ): Boolean;
+begin
+  Result            := FAncestors.TryGetValue( AName.TrimLeft( [ '&' ] ).ToUpper, AAncestor );
 end;
 
 { TCodeQualityAnalysis }
@@ -1303,7 +1441,8 @@ end;
 procedure TCodeQualityAnalysis.SkipOwnedCreation;
 // "X := TButton.Create( Self )": the owner frees it, so it needs no try/finally.  Owner, AOwner and
 // Application likewise.  Inside an open try any single name may be the owner ( a form's controls are made there:
-// "TLabel.Create( Form )" ), and the type is not known here to tell it from a stream.
+// "TLabel.Create( Form )" ), and the type is not known here to tell it from a stream.  A class known to be a component
+// takes any name as its owner, "Form.Panel" and one before other parameters included.
 begin
   case FOwnerStep of
     1:
@@ -1312,7 +1451,9 @@ begin
       else
         FOwnerStep  := 0;
     2:
-      if ( FToken.Kind >= tkIdent ) and ( SameText( string( FToken.Value ), 'Self' ) or
+      if FCreatesComponent and FToken.IsFreeUsableIdent and not MatchText( string( FToken.Value ), [ 'True', 'False' ] ) then
+        FOwnerStep  := 4
+      else if ( FToken.Kind >= tkIdent ) and ( SameText( string( FToken.Value ), 'Self' ) or
         SameText( string( FToken.Value ), 'Owner' ) or SameText( string( FToken.Value ), 'AOwner' ) or
         SameText( string( FToken.Value ), 'Application' ) or
         ( FPendingCreates.Last.InTry and FToken.IsFreeUsableIdent ) ) then
@@ -1322,6 +1463,15 @@ begin
     3:
       begin
         if ( FToken.Kind = tkRParan ) and ( FPendingCreates.Count > 0 ) then
+          FPendingCreates.Delete( FPendingCreates.Count - 1 );
+        FOwnerStep  := 0;
+      end;
+    4:
+      if FToken.Kind = tkQualifier then
+        FOwnerStep  := 2
+      else
+      begin
+        if ( FToken.Kind in [ tkRParan, tkComma ] ) and ( FPendingCreates.Count > 0 ) then
           FPendingCreates.Delete( FPendingCreates.Count - 1 );
         FOwnerStep  := 0;
       end;
@@ -1556,10 +1706,16 @@ begin
     FOperandDepth   := -1;
 end;
 
-function TCodeQualityAnalysis.DeclaredKind( const AName: string ): TDeclaredTypeKind;
+function TCodeQualityAnalysis.DeclaredKind( const AName: string; const AOuter: string ): TDeclaredTypeKind;
 // The nearest declaration counts.  The well-known records come before the libraries: Winapi.Windows gives TSize another
-// name, which would count as no record.
+// name, which would count as no record.  A nested type is looked for with the type around it first: other classes may
+// have one of the same name.
 begin
+  if AOuter <> '' then
+    for var oTypes in [ FOwnTypes, FProjectTypes, FLibraryTypes ] do
+      if ( oTypes <> nil ) and oTypes.TryFind( AOuter + '.' + AName, Result ) then
+        Exit;
+
   if FOwnTypes.TryFind( AName, Result ) then
     Exit;
   if ( FProjectTypes <> nil ) and FProjectTypes.TryFind( AName, Result ) then
@@ -1568,6 +1724,43 @@ begin
     Exit( dtkRecord );
   if ( FLibraryTypes = nil ) or not FLibraryTypes.TryFind( AName, Result ) then
     Result          := dtkOther;
+end;
+
+function TCodeQualityAnalysis.IsComponent( const AName, AOuter: string ): Boolean;
+// Follows the ancestors.  The nearest declaration counts, as in DeclaredKind: the project's own TFrame may be a frame of a
+// film, so the known component classes come after the project and before the libraries.
+
+  { "TButton = class( Vcl.StdCtrls.TButton )" is passed over: the units further away tell what it descends from. }
+  function FindIn( ATypes: TDeclaredTypes; const AClass: string; out AAncestor: string ): Boolean;
+  begin
+    Result          := ( ATypes <> nil ) and ATypes.TryFindAncestor( AClass, AAncestor ) and not SameText( AAncestor, AClass );
+  end;
+
+begin
+  var sName         := AName;
+  var sNext         : string;
+  if AOuter <> '' then
+  begin
+    var sNested     := AOuter + '.' + AName;
+    if FindIn( FOwnTypes, sNested, sNext ) or FindIn( FProjectTypes, sNested, sNext ) or
+      FindIn( FLibraryTypes, sNested, sNext ) then
+      sName         := sNext;
+  end;
+
+  for var i := 1 to cMaxAncestors do
+  begin
+    if SameText( sName, 'TComponent' ) then
+      Exit( True );
+    if not FindIn( FOwnTypes, sName, sNext ) and not FindIn( FProjectTypes, sName, sNext ) then
+    begin
+      if MatchText( sName, cComponentClasses ) then
+        Exit( True );
+      if not FindIn( FLibraryTypes, sName, sNext ) then
+        Exit( False );
+    end;
+    sName           := sNext; // empty when it has none: nobody declares that
+  end;
+  Result            := False;
 end;
 
 procedure TCodeQualityAnalysis.CheckCreations;
@@ -1599,6 +1792,7 @@ begin
       FLastAssignedVar := sTarget;
       FLastAssignedLine := FToken.Line + 1;
       FAssignedType := '';
+      FAssignedOuter := '';
       FTypeArgumentDepth := 0;
       FValueNesting := 0;
       FCastDepth    := 0;
@@ -1615,7 +1809,7 @@ begin
     // A record has nothing to free.  The other branch of a conditional expression may have been noted for the same assignment already
     var bNoted      := ( FPendingCreates.Count > 0 ) and SameText( FPendingCreates.Last.Name, FLastAssignedVar ) and
       ( FPendingCreates.Last.Line = FLastAssignedLine );
-    if not bNoted and ( DeclaredKind( FAssignedType ) <> dtkRecord ) then
+    if not bNoted and ( DeclaredKind( FAssignedType, FAssignedOuter ) <> dtkRecord ) then
     begin
       var rPending: TQAPendingCreate;
       rPending.Name := FLastAssignedVar;
@@ -1623,6 +1817,7 @@ begin
       rPending.InTry := FOpenTryCount > 0;
       FPendingCreates.Add( rPending );
       FOwnerStep    := 1;
+      FCreatesComponent := IsComponent( FAssignedType, FAssignedOuter );
     end;
     if FValueConditions = 0 then // else its other branch may create one too
       FLastAssignedVar := '';
@@ -1660,7 +1855,10 @@ begin
       Dec( FTypeArgumentDepth );
   else
     if ( FToken.Kind >= tkIdent ) and ( FTypeArgumentDepth <= 0 ) then
+    begin
+      FAssignedOuter := if ( FPrevToken <> nil ) and ( FPrevToken.Kind = tkQualifier ) then FAssignedType else '';
       FAssignedType := string( FToken.Value );
+    end;
   end;
 
   // The assignment ends with its statement, so a later .Create ( raise EFoo.Create ) is

@@ -23,7 +23,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestDelphiPreprocDUnitX.pas` | `DelphiPreproc` - conditional branch selection | 15 |
 | `TestDelphiDesignerParserDUnitX.pas` | `DelphiDesignerParser` - `ParseError` reporting, package clauses at end of input, absolute includes | 11 |
 | `TestDeadCodeCoreDUnitX.pas` | `DeadCodeCore` - Dead Code Detector analysis, include files found through the search path, declaration shapes | 48 |
-| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 37 |
+| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 41 |
 | `TestCodeStyleCoreDUnitX.pas` | `CodeStyleCore` - Code Style Checker: nesting, long methods, field and variable prefixes, unit scope names, parameter-list length, file order, rule conflicts | 48 |
 | `TestUnreachableCodeCoreDUnitX.pas` | `UnreachableCodeCore` - Unreachable Code Detector scan | 29 |
 | `TestUnusedUnitCoreDUnitX.pas` | `UnusedUnitCore` - Unused Unit Detector analysis, form words, the ignore list | 37 |
@@ -106,7 +106,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestUseUnitCoreDUnitX.pas` | `UseUnitCore` - every move of a uses clause in both directions, refusals, wildcards | 37 |
 | `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 15 |
 | `TestVclAtomSweepDUnitX.pas` | `VclAtomSweepCore` - which global atoms no living program owns | 76 |
-| | **Total** | **2128 on Win64, 2138 on Win32 ( 2026-12-31 )** |
+| | **Total** | **2130 on Win64, 2140 on Win32 ( 2026-12-31 )** |
 
 Some of these units are not RTL-only cores (`FrmExcelExport`, `Hooking`, `ImportHooking`, `FileWatcher`):
 the fixtures test them in-process without the IDE.
@@ -169,6 +169,8 @@ bin/DDevExtUnitTestsDUnitX.exe --exitbehavior:Continue
 Runs the Release build headless: console output, `DDevExtUnitTestsDUnitX-results.xml` beside the
 exe, non-zero exit code on red.  One fixture:
 `bin/DDevExtUnitTestsDUnitX.exe --run:TestDelphiExprDUnitX.TTestDelphiExpr`.
+
+The whole suite takes about five minutes ( 308 s on Win64, 298 s on Win32, 2026-12-31 ), so give a runner with a time limit 600 s.
 
 The whole suite can also run in parts at the same time: give each process its own list of fixtures ( `--runlist:<file>`, one
 `Unit.TFixture` on a line ) and its own `--xmlfile:`, and check that the parts add up to the total above.  Files are safe, because each test
@@ -272,7 +274,7 @@ One test per file below, plus a sweep that round-trips every `.dfm` in `TestData
 
 ## Test Results
 
-**✅ All 39 DFM-parser tests passing** (2128 tests across the whole suite on Win64: 2127 passing and 1 that ignores itself in a service, 2026-12-31):
+**✅ All 39 DFM-parser tests passing** (2130 tests across the whole suite on Win64: 2129 passing and 1 that ignores itself in a service, 2026-12-31):
 - Synthetic test cases covering all DFM features
 - Five sample forms the size of real ones
 

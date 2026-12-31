@@ -20,7 +20,24 @@ DDevExtensions adds new features to RAD Studio.
 
 This version has been extensively re-worked.  Version 4 supports Delphi 13 and later only, in its 32-bit and 64-bit IDEs.  Any identified issues have been resolved.  New features have been added.
 
-**About the version numbers.**  The IDE's splash screen and About box show the version with the build as its fourth number.  The numbers from 4.0.0.0 to 4.28.16 in the version history below, in `CHANGELOG.md` and in marks such as "since 4.18.11" in [Help.md](Help.md) are those of the development builds and betas that led to the release 4.0.0, which holds them all: a higher number there is an older build.
+## Version numbers
+
+A version has four numbers, such as 4.1.3.1: **major . feature . fix . build**.
+
+| Number | Goes up when |
+|---|---|
+| Major | DDevExtensions gets a major rewrite or update |
+| Feature | A feature is added, changed or removed |
+| Fix | Something is repaired |
+| Build | The files are built again; it counts on by itself, from one version to the next |
+
+- **The fix number does not go back to 0 when the feature number goes up:** a new feature after 4.0.3 makes 4.1.3.
+- **Releases can skip numbers.**  Each change moves the number as it is made, and one release can hold several: 4.1.2 followed 4.0.0.
+- **The build number counts on from 1 in version 4.0.0.**  Up to 4.1.3 each version wrongly began at 1 again; 4.1.4 goes on at 21.
+- The higher of two releases is the newer.  Releases are named by the first three numbers; the IDE's splash screen and About box show all four.
+- A version marked **Beta** is for trying out and is not a formal release.
+
+The numbers from 4.0.0.0 to 4.28.16 in the version history below, in `CHANGELOG.md` and in marks such as "since 4.18.11" in [Help.md](Help.md) are those of the development builds and betas that led to the release 4.0.0, which holds them all: a higher number there is an older build.
 
 ## Supported Delphi Versions
 
@@ -91,6 +108,8 @@ The product version lives in `Source/version.inc` and in every configuration of 
 ## Version History
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
+
+Version 4.1.4 ( 2026-12-31 ) stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a record declared inside a class, when another class has the same name, and a component created with an owner of any name or with an owner and more parameters.
 
 Version 4.1.3 ( 2026-12-31 ) is the third public release.  It stops the Code Quality Analyser reporting records and interfaces of the libraries a project uses as objects without a clean-up, when their source can be found.
 
@@ -395,13 +414,6 @@ Version 3.2 adds two Form Designer options to prevent PixelsPerInch and TextHeig
 Version 3.1 adds code metrics (LOC and Cyclomatic Complexity) to the Build Statistics feature, plus three new code quality tools: TODO/FIXME Aggregator, Code Style Checker, and Dead Code Detector.
 
 Version 3.0 was set to clearly break from the old version 2.88. 
-
-### Version Number Interpretation
-
-- **First digit** - Major re-write/update
-- **Second digit** - Feature change (Add/Modify/Delete)
-- **Third digit** - Bug fixes
-- **Fourth digit** - The build, counted by itself
 
 > **Note:** DDevExtensions V4 supports Delphi 13 and later, in both the 32-bit IDE (`bin\bds.exe`) and the 64-bit IDE (`bin64\bds.exe`), verified in the Delphi 13 RAD Studio personality. A subset of features that depend on x86 asm / 5-byte JMP hooks are inactive on the 64-bit IDE; Help.md "64-bit IDE Host Notice" lists them.
 
