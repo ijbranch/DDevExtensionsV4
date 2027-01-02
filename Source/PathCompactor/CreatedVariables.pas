@@ -9,7 +9,8 @@
 /// <summary>
 /// The Path Compactor's record of the IDE variables it created: one registry value for each variable, which the 32-bit
 /// and the 64-bit IDE share.  Nothing is kept in memory between two calls, so neither IDE can write back what the other
-/// has changed since.
+/// has changed since.  A profile of the IDE ( <c>bds.exe -rTest</c> ) has variables of its own, so it has a record of its
+/// own too: judged against another profile's variables, every record would look like one of a variable that is gone.
 /// </summary>
 unit CreatedVariables;
 
@@ -38,6 +39,8 @@ type
   private
     /// <summary>The key of the store, under HKEY_CURRENT_USER.</summary>
     FKey: string;
+    /// <summary>True for the record of a profile other than the normal one.</summary>
+    FOtherProfile: Boolean;
     /// <summary>Opens a key of the store for a change, and creates it when it is not there.</summary>
     /// <param name="AKey">The key, under HKEY_CURRENT_USER.</param>
     /// <returns>The open registry, owned by the caller.</returns>
@@ -50,6 +53,11 @@ type
     /// <summary>Names the store; nothing is read or written yet.</summary>
     /// <param name="AKey">Its key, under HKEY_CURRENT_USER.</param>
     constructor Create( const AKey: string );
+    /// <summary>Names the store of the running IDE's profile.  The normal profile's is AKey itself, where every version
+    /// keeps its record, so what older versions recorded, in whatever profile, belongs to it.</summary>
+    /// <param name="AKey">The normal profile's key, under HKEY_CURRENT_USER.</param>
+    /// <param name="ABaseRegistryKey">The IDE's base registry key.</param>
+    constructor CreateForIde( const AKey, ABaseRegistryKey: string );
 
     /// <summary>Lists the variables.  A value damaged by hand is left out: it does not say what may be removed.</summary>
     /// <returns>The records, sorted by name.</returns>
@@ -68,7 +76,8 @@ type
 
     /// <summary>Takes over, once, the lists that builds up to 4.18.10 kept in the settings file.  After that they are never
     /// read again, whatever an older build still saves there.  A takeover that did not finish is repeated the next time; a
-    /// variable recorded meanwhile keeps its newer record.</summary>
+    /// variable recorded meanwhile keeps its newer record.  The normal profile's record takes them; any other leaves them
+    /// for it.</summary>
     /// <param name="ANode">The Path Compactor's settings node.  It is only read.</param>
     /// <exception cref="ECreatedVariablesError">A variable could not be recorded; the takeover is not finished.</exception>
     procedure TakeOverLists( const ANode: IXmlNode );
@@ -84,6 +93,8 @@ const
   cVariablesKey     = '\CreatedVariables';
   /// <summary>The value, beside that sub-key, which says the older builds' lists were taken over.</summary>
   cTakenOver        = 'ListsTakenOver';
+  /// <summary>The sub-key with the store of each other profile.  Older versions do not read it.</summary>
+  cProfilesKey      = '\Profiles\';
 
 /// <summary>Converts a location set to the integer stored in the settings.</summary>
 /// <param name="ALocations">The set.</param>
@@ -161,6 +172,16 @@ constructor TCreatedVariables.Create( const AKey: string );
 begin
   inherited Create;
   FKey              := AKey;
+end;
+
+constructor TCreatedVariables.CreateForIde( const AKey, ABaseRegistryKey: string );
+begin
+  var sProfile      := IdeProfileName( ABaseRegistryKey );
+  FOtherProfile     := sProfile <> '';
+  if FOtherProfile then
+    Create( AKey + cProfilesKey + sProfile )
+  else
+    Create( AKey );
 end;
 
 function TCreatedVariables.VariablesKey: string;
@@ -241,6 +262,8 @@ var
   Store, Registry   : TRegistry;
   Names, InEnvironment, Locations: TStringList;
 begin
+  if FOtherProfile then
+    Exit;
   Registry          := nil;
   Names             := nil;
   InEnvironment     := nil;

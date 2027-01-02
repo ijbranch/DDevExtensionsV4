@@ -184,7 +184,9 @@ type
     /// <summary>Tells the user, once a session, that a change to the groups is lost when the IDE closes, when this
     /// session saves no settings ( the save itself is then left out without an error ).</summary>
     procedure TellNotSavedOnce;
-    /// <summary>Opens the Modify Property Group dialog and stores the group.</summary>
+    /// <summary>Opens the Modify Property Group dialog and stores the group.  What was typed is not lost when it cannot
+    /// be stored ( the stored groups cannot be read, the name is taken, or the user does not want another IDE's change to
+    /// the group replaced ): the dialog opens again with it.</summary>
     /// <param name="AIndex">The group's index, or -1 for a new group.</param>
     procedure RunEditDialog( const AIndex: Integer );
     /// <summary>Says the stored groups cannot be changed while they cannot be read.</summary>
@@ -332,9 +334,6 @@ const
   cWatchFollowMessage = WM_APP + 3;
   /// <summary>The evaluator's timer that takes the run up again.</summary>
   cRetryTimer       = 1;
-  /// <summary>How long until a busy debugger, or a window that cannot be seen, is looked at again, in milliseconds.
-  /// </summary>
-  cRetryDelayMs     = 200;
 
 var
   /// <summary>The evaluation buffer, kept until the DLL unloads.  ToolsAPI calls its contents undefined after
@@ -513,8 +512,9 @@ type
     /// <returns>True when another process is current now.</returns>
     function ProcessSwitched: Boolean;
     /// <summary>Starts the timer that calls the run again once.</summary>
+    /// <param name="ADelayMs">How long until then, in milliseconds.</param>
     /// <exception cref="System.SysUtils.EOSError">Windows has no timer left.</exception>
-    procedure RetryLater;
+    procedure RetryLater( const ADelayMs: Cardinal );
     /// <summary>Stops that timer.</summary>
     procedure StopRetry;
   end;
@@ -912,10 +912,10 @@ begin
 
 end;
 
-procedure TOTAWatchEvaluator.RetryLater;
+procedure TOTAWatchEvaluator.RetryLater( const ADelayMs: Cardinal );
 begin
 
-  if FWindow <> 0 then Win32Check( SetTimer( FWindow, cRetryTimer, cRetryDelayMs, nil ) <> 0 );
+  if ( FWindow <> 0 ) and ( SetTimer( FWindow, cRetryTimer, ADelayMs, nil ) = 0 ) then RaiseLastOSError;
 
 end;
 
@@ -1959,43 +1959,76 @@ end;
 
 procedure TWatchPropertyGroupsConfig.RunEditDialog( const AIndex: Integer );
 var
-  rGroup            : TWatchPropertyGroup;
+  rGroup, rStored   : TWatchPropertyGroup;
 begin
 
   if FShutDown or StoreRefused then Exit;
   if AIndex >= 0 then
   begin
     CheckIndex( AIndex );
-    rGroup          := FStore.Groups[ AIndex ];
+    var sName       := FStore.Groups[ AIndex ].Name;
+    // The other IDE's changes are taken in first, so the edit starts from the group as it is stored now
+    if not ReadyToChange or FShutDown then Exit;
+    var iGroup      := IndexOfGroup( FStore.Groups, sName );
+    if iGroup < 0 then
+    begin
+      WatchMessageBox( Format( 'Another IDE has deleted the group %s.', [ sName ] ), mtInformation, [ mbOK ], mbOK,
+        ApplyIDETheme );
+      Exit;
+    end;
+    rGroup          := FStore.Groups[ iGroup ];
   end
   else
     rGroup          := TWatchPropertyGroup.New( '', [ ] );
   // The group is known by its name from here on: the other IDE can change the groups while the dialog is open
   var sOriginal     := rGroup.Name;
+  var rBefore       := rGroup;
 
   var iWidth        := FEditWidth;
   var iHeight       := FEditHeight;
   ClampEditSize( iWidth, iHeight );
-  var bAccepted     := TWatchGroupEditForm.Execute( rGroup, FStore.Groups, iWidth, iHeight, ApplyIDETheme );
-  // The feature may have shut down while the dialog was open ( the IDE closing behind it )
-  if FShutDown then Exit;
-  FEditWidth        := iWidth;
-  FEditHeight       := iHeight;
-  if not bAccepted then
+  // Until the group can be stored, or the user cancels: the dialog opens again with what was typed
+  var bEdit         := True;
+  while True do
   begin
-    SaveSettings;
-    Exit;
-  end;
+    if bEdit then
+    begin
+      var bAccepted := TWatchGroupEditForm.Execute( rGroup, sOriginal, FStore.Groups, iWidth, iHeight, ApplyIDETheme );
+      // The feature may have shut down while the dialog, or a box below, was open ( the IDE closing behind it )
+      if FShutDown then Exit;
+      FEditWidth    := iWidth;
+      FEditHeight   := iHeight;
+      if not bAccepted then
+      begin
+        SaveSettings;
+        Exit;
+      end;
+    end;
+    bEdit           := True;
 
-  if not ReadyToChange or FShutDown then Exit;
-  // The name checked again, against what the other IDE stored meanwhile; the group as typed is not lost
-  while GroupNameProblem( rGroup.Name, sOriginal, FStore.Groups ) <> '' do
-  begin
-    WatchMessageBox( Format( 'Another IDE has stored a group named %s meanwhile: give this one another name.',
-      [ rGroup.Name ] ), mtWarning, [ mbOK ], mbOK, ApplyIDETheme );
+    var bReady      := ReadyToChange;
     if FShutDown then Exit;
-    if not TWatchGroupEditForm.Execute( rGroup, FStore.Groups, iWidth, iHeight, ApplyIDETheme ) then Exit;
-    if FShutDown or not ReadyToChange then Exit;
+    if not bReady then Continue;
+    // The name checked again, against what the other IDE stored meanwhile
+    if GroupNameProblem( rGroup.Name, sOriginal, FStore.Groups ) <> '' then
+    begin
+      WatchMessageBox( Format( 'Another IDE has stored a group named %s meanwhile: give this one another name.',
+        [ rGroup.Name ] ), mtWarning, [ mbOK ], mbOK, ApplyIDETheme );
+      if FShutDown then Exit;
+      Continue;
+    end;
+    if not EditUndoesStored( FStore.Groups, rBefore, rGroup, rStored ) then Break;
+    var bReplace    := WatchMessageBox( Format( 'Another IDE has changed the group %s while you were editing it.  It now ' +
+      'holds:', [ rStored.Name ] ) + sLineBreak + sLineBreak + string.Join( ', ', rStored.Properties ) + sLineBreak +
+      sLineBreak + 'Replace it with yours?  No takes you back to your changes.', mtWarning, [ mbYes, mbNo ], mbNo,
+      ApplyIDETheme ) = mrYes;
+    if FShutDown then Exit;
+    if bReplace then
+    begin
+      // Agreed for the group as shown: the stored groups are read once more, as they can have changed behind the box
+      rBefore       := rStored;
+      bEdit         := False;
+    end;
   end;
   // A group renamed while its values are shown is followed under its new name
   if ( sOriginal <> '' ) and SameText( FRun.GroupName, sOriginal ) then FRun.Rename( rGroup.Name );

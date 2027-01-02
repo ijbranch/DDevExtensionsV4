@@ -24,7 +24,7 @@ interface
 
 uses
   Vcl.Forms,
-  CodeTemplateCore, GuideForms, ThemedDialogs;
+  CodeTemplateCore, GuideForms, ThemedDialogs, StartParameterClasses;
 
 type
   /// <summary>Themes the wizard and its dialogs.</summary>
@@ -57,8 +57,12 @@ type
     /// <summary>The folder Save to Folder writes to.</summary>
     Folder: string;
     /// <summary>The full path of the template file being edited; empty for a new template.  Writing over it asks
-    /// nothing ( unless it would drop something ); writing over any other file asks first.</summary>
+    /// nothing ( unless it would drop something, or the file has changed since ); writing over any other file asks
+    /// first.</summary>
     EditedFile: string;
+    /// <summary>The edited file's state on disk from just before it was read, to tell whether it has changed since; not
+    /// used for a new template.</summary>
+    EditedState: TFileSnapshot;
     /// <summary>What the edited file holds that the wizard does not keep; the first write over that file lists it
     /// and asks before going on.</summary>
     Dropped: TArray<string>;
@@ -277,6 +281,9 @@ type
     procedure ShowPage( const AIndex: Integer );
     procedure Finish( const AInstall: Boolean );
     function InstallFolder: string;
+    /// <summary>Whether the file being edited has changed on disk since it was read.</summary>
+    /// <returns>True when it has, or has gone; False for a new template.</returns>
+    function EditedFileChanged: Boolean;
     function Ask( const AText: string; const AType: TMsgDlgType ): Boolean;
     procedure Tell( const AText: string; const AType: TMsgDlgType );
     procedure TellNotWritten( const AError: Exception );
@@ -995,6 +1002,14 @@ begin
 
 end;
 
+function TCodeTemplateWizardForm.EditedFileChanged: Boolean;
+begin
+
+  Result            := ( FContext.EditedFile <> '' ) and
+    not TFileSnapshot.Take( FContext.EditedFile ).SameAs( FContext.EditedState );
+
+end;
+
 function TCodeTemplateWizardForm.Ask( const AText: string; const AType: TMsgDlgType ): Boolean;
 begin
 
@@ -1405,7 +1420,7 @@ begin
   end;
 
   var eDecision     := CodeTemplateWriteDecision( sFullTarget, FContext.EditedFile, bExists, Length( FContext.Dropped ),
-    FDropAccepted );
+    FDropAccepted, EditedFileChanged );
   if eDecision = twdAskDrop then
   begin
     // What the wizard does not keep is lost wherever the template is written: said once, before the first write
@@ -1415,7 +1430,7 @@ begin
       Exit;
     FDropAccepted   := True;
     eDecision       := CodeTemplateWriteDecision( sFullTarget, FContext.EditedFile, bExists, Length( FContext.Dropped ),
-      FDropAccepted );
+      FDropAccepted, EditedFileChanged );
   end;
 
   case eDecision of
@@ -1423,6 +1438,10 @@ begin
       ;
     twdAskReplace:
       if not Ask( Format( '%s already exists.  Replace it?', [ sTarget ] ), mtConfirmation ) then Exit;
+    twdAskChanged:
+      if not Ask( Format( '%s has been changed by another program, or the other IDE, since the wizard read it.  ' +
+        'Replace it with your template?  That change will be lost.', [ sTarget ] ), mtWarning ) then
+        Exit;
   else
     raise EArgumentOutOfRangeException.Create( 'Code Template Wizard: a write decision with no rule here' );
   end;

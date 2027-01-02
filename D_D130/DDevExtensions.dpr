@@ -59,6 +59,8 @@ uses
   FrmeOptionPageCompilerProgress in '..\Source\CompileProgress\FrmeOptionPageCompilerProgress.pas' {FrameOptionPageCompilerProgress: TFrame},
   FrmExcelExport in '..\Source\ExcelExport\FrmExcelExport.pas' {FormExcelExport},
   FrmeOptionPageUnitSelector in '..\Source\UnitSelector\FrmeOptionPageUnitSelector.pas' {FrameOptionPageUnitSelector: TFrame},
+  KeybindingsCore in '..\Source\Keybindings\KeybindingsCore.pas',
+  LineMoveBreakpoints in '..\Source\Keybindings\LineMoveBreakpoints.pas',
   FrmeOptionPageKeybindings in '..\Source\Keybindings\FrmeOptionPageKeybindings.pas' {FrameOptionPageKeybindings: TFrame},
   PluginConfig in '..\Source\PluginConfig.pas',
   PluginConfigCore in '..\Source\PluginConfigCore.pas',

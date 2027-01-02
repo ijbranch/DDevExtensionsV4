@@ -10,7 +10,7 @@ import.
 
 With no arguments it checks both DLLs in Bin.  Exit code 0 when every static
 import resolves, 1 when one does not ( the DLL will not load ), 2 on a usage or file error.  A missing
-DELAYED import ( Win64 ) is a warning only: that feature fails when it is first used.
+DELAYED import is a warning only: that feature fails when it is first used.  Neither DLL has had one from an IDE package since 4.1.6.
 
 The names are read from the import tables here, not taken from pefile, which leaves out a name with a `%` in
 it ( every generic interface parameter has one ) without a word.
@@ -157,12 +157,16 @@ def newer_units(dll):
 
 def counted_texts(data, start, whole):
     """The texts beginning with start that have their length in the two bytes before them, as an attribute's text has:
-    nothing marks the end of one, so it is found by its length only."""
+    nothing marks the end of one, so it is found by its length only.  One that runs on to a zero as a longer name is no
+    such text: the last letter and the zero of the literal before it were taken for a length."""
     texts = set()
     for match in re.finditer(b'(?=' + start + b')', data):
         at = match.start()
         size = int.from_bytes(data[at - 2:at], 'little') if at >= 2 else 0
         if 4 < size <= 1024 and re.fullmatch(whole, data[at:at + size]):
+            literal = re.match(whole + rb'(?=\0)', data[at:at + 1100])
+            if literal and literal.end() > size:
+                continue
             texts.add(data[at:at + size])
     return texts
 

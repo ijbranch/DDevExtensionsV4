@@ -50,7 +50,7 @@ Include, Macro and Param can have a "Condition" attribute:
   <Macro Name="DB" Condition=" exists('$(ParamFileName).local') and true ">value</Macro>
   <Macro Name="DB" Condition=" '$(DB)' == '' ">value</Macro>
 Available condition functions:
-  Exists('filename')   returns true if the file exists
+  Exists('filename')   returns true if the file exists; a name without a folder is looked for beside this file
 
 Include-Tag attributes:
   File:        File that should be included
@@ -121,6 +121,15 @@ type
     function SameAs( const AOther: TFileSnapshot ): Boolean;
   end;
 
+  /// <summary>How an entry stands to the file on disk, which decides how its list can be saved.</summary>
+  TStartParamFileState = (
+    /// <summary>The file does not have it yet.</summary>
+    pfsNew,
+    /// <summary>The file has it with other content, or in a way an older build wrote.</summary>
+    pfsChanged,
+    /// <summary>The file has it as it is: a save leaves its text alone.</summary>
+    pfsAsInFile );
+
   /// <summary>Abstract base class for Include, Macro and Param items in a TStartParamList.</summary>
   TStartParamBase = class( TObject )
   private
@@ -138,6 +147,11 @@ type
     /// <summary>True for an entry whose element holds more than was read of it: it has no name, or attributes or text its
     /// kind has no place for.  A save leaves the element as it was found, until a property is changed.</summary>
     FKeepAsFound: Boolean;
+    /// <summary>How the entry stands to the file on disk.</summary>
+    FFileState: TStartParamFileState;
+    /// <summary>What was wrong with the element when it was read, one text for each; nil when nothing was, or the entry was
+    /// changed since.</summary>
+    FLoadProblems: TArray<string>;
     /// <summary>Setter for Condition; resets the cached result and marks the list modified.</summary>
     /// <param name="AValue">The new condition expression.</param>
     procedure SetCondition( const AValue: string );
@@ -187,9 +201,18 @@ type
     FStartParamList: TStartParamList;
     /// <summary>If True, missing include files raise an error; otherwise they are silently skipped.</summary>
     FForce: Boolean;
-    /// <summary>True when the file had a problem at load ( a forced one was missing, or it could not be read ) but the
-    /// Condition did not hold, so nothing was reported: it is reported once the Condition holds.</summary>
-    FProblemUnreported: Boolean;
+    /// <summary>Why the file could not be read; empty when it could, or is missing.  It counts only while the list is not
+    /// loaded.</summary>
+    FFileProblem: string;
+    /// <summary>What is wrong with the file as a whole as things stand: it could not be read, or a forced one is missing.  Asked
+    /// each time, because a save can write the file and picking none can delete it.</summary>
+    /// <returns>The problem; empty when there is none.</returns>
+    function FileProblem: string;
+    /// <summary>Reads the included file; what is wrong with it is kept, not raised.  A file that cannot be read costs only its
+    /// own entries.</summary>
+    /// <param name="ARecursionCount">The depth of the included file.</param>
+    /// <exception cref="EStartParameterDepthError">The include depth exceeds 30.</exception>
+    procedure ReadFile( ARecursionCount: Integer );
     /// <summary>Returns the include file name with macros and relative paths resolved.</summary>
     /// <returns>The include file name, macros expanded and made absolute relative to the owning .params file.</returns>
     function GetResolvedFileName: string;
@@ -361,6 +384,10 @@ type
     FModified: Boolean;
     /// <summary>Persisted name of the active parameter (root list only).</summary>
     FActiveParamName: string;
+    /// <summary>The choice differs from the one in the file.</summary>
+    FActiveParamChanged: Boolean;
+    /// <summary>The element of an entry was removed and the file still has it.</summary>
+    FElementRemoved: Boolean;
     /// <summary>The .params file this list stands for, whether or not it exists or could be read.</summary>
     FFileName: string;
     /// <summary>The file on disk as it was when this list read ( or wrote ) it, taken before the read.</summary>
@@ -375,14 +402,33 @@ type
     /// <param name="Index">Zero-based item index.</param>
     /// <returns>The item at Index.</returns>
     function GetItem( Index: Integer ): TStartParamBase;
-    /// <summary>Loads an &lt;Include&gt; XML node into the list (recursively loading the included file).  A file that
-    /// cannot be read costs only its own entries.</summary>
-    /// <param name="ANode">The &lt;Include&gt; XML element.</param>
-    /// <param name="AErrors">Receives the included file's problems, each with the file's name, including a missing file
-    /// when the include is forced; none while the include's Condition does not hold.</param>
-    /// <param name="ARecursionCount">Current include depth; the included file is loaded at one level deeper.</param>
-    /// <exception cref="EStartParameterDepthError">The include depth exceeds 30.</exception>
-    procedure LoadIncludeNode( ANode: IXMLNode; AErrors: TStrings; ARecursionCount: Integer );
+    /// <summary>Adds an entry and reads it from its element; what is wrong with the element is kept with the entry.</summary>
+    /// <param name="AItem">The new entry; the list takes ownership.</param>
+    /// <param name="ANode">Its element.</param>
+    procedure ReadItem( AItem: TStartParamBase; const ANode: IXMLNode );
+    /// <summary>What was wrong in the file and those it includes when they were read, and still is.</summary>
+    /// <returns>One text for each, one from an included file with that file's name; nil when there is none.  An Include
+    /// whose Condition does not hold now is not looked into.</returns>
+    function LoadProblems: TArray<string>;
+    /// <summary>Raises what <c>LoadProblems</c> returns, and with it the Conditions that cannot be evaluated: this hides them
+    /// from the caller otherwise.</summary>
+    /// <exception cref="EStartParameterError">There are such problems; what could be read is in use.</exception>
+    procedure RequireNoLoadProblems;
+    /// <summary>Loads the .params file, or empties the list when there is no such file.  What is wrong with an entry is kept,
+    /// not raised.</summary>
+    /// <param name="AFileName">The file; it becomes <c>FileName</c> either way.</param>
+    /// <exception cref="EStartParameterError">The file is not a valid .params file, or includes nest too deeply.</exception>
+    procedure Read( const AFileName: string );
+    /// <summary>Makes the list match the disk, as <c>Reload</c>, but raises only when the file itself cannot be read.</summary>
+    /// <returns>True if the list was read again.</returns>
+    /// <exception cref="EStartParameterError">As <c>Read</c>.</exception>
+    function Update: Boolean;
+    /// <summary>The file with the new entries and the choice put into its text, every other byte as it was.  XML written
+    /// anew gives a file another indentation, which version control shows as a change of every line.</summary>
+    /// <param name="ASource">The file as it is; nil when there is none.</param>
+    /// <returns>The new file; nil when it has to be written anew: there is no file, an entry was changed or removed, or its
+    /// text is not one this can change.</returns>
+    function EditedFile( const ASource: TBytes ): TBytes;
     /// <summary>The active parameter as things stand now.  A name that is not offered is kept: its Condition may hold
     /// again.</summary>
     /// <returns>The name; empty when none is set, or it is not declared or its Condition does not hold now.</returns>
@@ -396,13 +442,11 @@ type
     procedure SetActiveParamName( const AValue: string );
     /// <summary>Internal recursive loader that enforces the include depth limit.</summary>
     /// <param name="AFileName">The .params file to load.</param>
-    /// <param name="AErrors">Receives a message for each item of this file, and of those it includes, that is not valid;
-    /// the load goes on.</param>
     /// <param name="ARecursionCount">Current include depth; loading fails beyond 30.</param>
     /// <exception cref="EStartParameterDepthError">The include depth exceeds 30.</exception>
     /// <exception cref="EStartParameterError">The file is being included by itself, or its root element is not
     /// StartParameters.</exception>
-    procedure InternLoadFromFile( const AFileName: string; AErrors: TStrings; ARecursionCount: Integer );
+    procedure InternLoadFromFile( const AFileName: string; ARecursionCount: Integer );
     /// <summary>Empties the list and forgets what it had read.</summary>
     procedure Unload;
     /// <summary>Makes the list stand for a file that does not exist: empty, but named, so macros and a later save know
@@ -464,11 +508,14 @@ type
     /// <param name="AFileName">The .params file to load.</param>
     /// <exception cref="EStartParameterError">The file is not a valid .params file, includes nest too deeply, or an item failed to load.</exception>
     procedure LoadFromFile( const AFileName: string );
-    /// <summary>Saves the list to the supplied .params file in one step: after a failure the file is as it was.</summary>
+    /// <summary>Saves the list to the supplied .params file in one step: after a failure the file is as it was.  New entries
+    /// and the choice are put into the text of the file, and the rest of it stays as it was typed; a changed or removed entry
+    /// makes it write the file anew.</summary>
     /// <param name="AFileName">The .params file to write; it becomes <c>FileName</c>.</param>
     /// <exception cref="EStartParameterError">The file holds something this list did not read: it was never read, its
     /// load failed, or it has changed since.  Nothing is written.</exception>
-    /// <exception cref="System.SysUtils.EInOutError">The file could not be replaced ( it is read-only, say ).</exception>
+    /// <exception cref="System.SysUtils.EInOutError">The file could not be replaced ( it is read-only, say ), or is there but
+    /// could not be read, so that its text could not be kept.  Nothing is written.</exception>
     procedure SaveToFile( const AFileName: string );
     /// <summary>Saves the list to its currently associated file (or the parent's resolved file).</summary>
     /// <exception cref="EStartParameterError">The list has no file name and no parent Include to take one from.</exception>
@@ -479,7 +526,8 @@ type
     /// <exception cref="System.SysUtils.EOSError">Windows refused to delete the file.</exception>
     procedure DeleteSavedFile;
     /// <summary>Makes the root list match the disk: reads everything again when a file of it appeared, changed or went
-    /// away, or when the last load failed.  Conditions are evaluated afresh either way.</summary>
+    /// away, or when the last load failed.  Conditions are evaluated afresh either way, and a problem that lasts is raised
+    /// each time.</summary>
     /// <returns>True if the list was read again, which frees every item it held.</returns>
     /// <exception cref="EStartParameterError">As <c>LoadFromFile</c>.</exception>
     function Reload: Boolean;
@@ -550,11 +598,11 @@ type
     /// <param name="AFileName">The file's full name.</param>
     /// <returns>True when <c>HasUnsavedEdits</c> says so; False when nobody was given to ask.</returns>
     function IsBeingEdited( const AFileName: string ): Boolean;
-    /// <summary>Whether a choice can be saved although the last refresh failed: the project's own two files were read, and
-    /// the failure was that of another included file.  Such a file is read, and its problem reported, again at each
-    /// refresh, so nothing is hidden by going on.</summary>
+    /// <summary>Whether a choice can be saved although the last refresh raised: the project's own two files were read, and
+    /// what is wrong is an entry or another included file.  Every refresh reports that, so nothing is hidden by going on.
+    /// </summary>
     /// <returns>True when it can.</returns>
-    function OnlyAnotherIncludeFailed: Boolean;
+    function OwnFilesRead: Boolean;
     /// <summary>Finds the include that is the .params.local file, however the .params file words its name.</summary>
     /// <returns>Its list, or nil when there is no such include.</returns>
     function FindLocal: TStartParamList;
@@ -578,7 +626,8 @@ type
     /// <summary>Makes the lists match the disk.  When something is read again every TStartParam held before is freed.
     /// </summary>
     /// <param name="AParamFileName">The project's .params file; neither it nor the .local file need exist.</param>
-    /// <exception cref="EStartParameterError">A file is not valid; what could be read is there.</exception>
+    /// <exception cref="EStartParameterError">A file is not valid; what could be read is there.  Raised at every refresh while
+    /// that lasts, with the same message.</exception>
     procedure Refresh( const AParamFileName: string );
     /// <summary>Makes a parameter the chosen one and saves that, reading changed files first so no edit is lost.  A name
     /// the files no longer declare is ignored: the list it was picked from was out of date.</summary>
@@ -630,7 +679,7 @@ implementation
 
 uses
   Winapi.Windows, AtomicFileReplace, TextDecoding, System.Types, System.StrUtils, System.IOUtils, System.RegularExpressions,
-  System.Variants, System.DateUtils, DelphiLexer, DelphiExpr, FaultRules;
+  System.Variants, System.DateUtils, System.Character, Xml.xmldom, DelphiLexer, DelphiExpr, FaultRules;
 
 const
   /// <summary>The misspelling of "FromFile" that builds before 3.26.22 wrote; read, never written.</summary>
@@ -656,6 +705,7 @@ resourcestring
   RsMissingParamName = 'Start Parameter: Param-Tag is missing the "Name" attribute';
   RsNoFileNameSet   = 'No file name set for the Start Parameter List';
   RsFileNotAsRead   = 'Start Parameters: %s has changed since it was read, or could not be read.  It was left as it is.';
+  RsFileNotRead     = 'Start Parameters: %s could not be read, so it was left as it is: %s';
   RsFileNotReachable = 'Start Parameters: %s cannot be reached.  It was left as it is.';
   RsMaxIncludeRecursionReached = 'Start Parameters: Maximum include file recursion reached.';
   RsIncludesItself  = 'Start Parameters: the file includes itself: %s';
@@ -739,7 +789,7 @@ resourcestring
     end;
 
     // absolute path
-    if StartsStr( '\\', RelFileName ) or ( ( Length( RelFileName ) > 1 ) and ( RelFileName[ 2 ] = ':' ) ) then
+    if StartsStr( '\\', RelFileName ) or StartsStr( '//', RelFileName ) or ( ( Length( RelFileName ) > 1 ) and ( RelFileName[ 2 ] = ':' ) ) then
     begin
       Result        := RelFileName;
       Exit;
@@ -756,13 +806,335 @@ resourcestring
   end;
 
 type
+  /// <summary>The text of a .params file, to change one place of it and leave every other byte alone.  Only for a file the XML
+  /// reader has accepted: the text is taken to be well formed.</summary>
+  TParamsFileText = record
+  private const
+    /// <summary>The attribute of the root element that holds the choice.</summary>
+    cActiveParam    = 'ActiveParam';
+    /// <summary>What XML takes for white space.</summary>
+    cBlanks         = [ #9, #10, #13, ' ' ];
+  private
+    /// <summary>The text, byte-order mark included.  Of a file that is not UTF-16 each character is one byte.</summary>
+    FText: string;
+    /// <summary>The UTF-16 encoding of the file, which the RTL owns; nil for a file of bytes.</summary>
+    FUtf16: TEncoding;
+    /// <summary>A file of bytes is UTF-8; otherwise only its ASCII characters are known.</summary>
+    FUtf8: Boolean;
+    /// <summary>The name of the root element, as written.</summary>
+    FRootName: string;
+    /// <summary>Where the last attribute of the root element, or its name, has ended.</summary>
+    FAttributesEnd: Integer;
+    /// <summary>Where the start tag of the root element ends: its closing bracket.</summary>
+    FRootTagEnd: Integer;
+    /// <summary>Where the end tag of the root element begins; 0 when it has none.</summary>
+    FRootEnd: Integer;
+    /// <summary>Where the last element inside the root begins; 0 when there is none.</summary>
+    FLastElement: Integer;
+    /// <summary>Where the white space before the choice's attribute begins; 0 when there is no such attribute.</summary>
+    FActiveStart: Integer;
+    /// <summary>Where the choice's value begins, after its quote.</summary>
+    FActiveValue: Integer;
+    /// <summary>The quote that ends the choice's value.</summary>
+    FActiveQuote: Integer;
+    /// <summary>Whether the text holds something at a position.</summary>
+    /// <param name="APart">What to look for.</param>
+    /// <param name="AIndex">The position.</param>
+    /// <returns>True when it does.</returns>
+    function IsAt( const APart: string; AIndex: Integer ): Boolean;
+    /// <summary>The position after the next occurrence of something.</summary>
+    /// <param name="APart">What to look for.</param>
+    /// <param name="AIndex">Where to begin.</param>
+    /// <returns>The position; 0 when it does not occur.</returns>
+    function After( const APart: string; AIndex: Integer ): Integer;
+    /// <summary>The closing bracket of a start tag; one inside an attribute's value does not count.</summary>
+    /// <param name="AIndex">Where the tag begins.</param>
+    /// <returns>The position; 0 when there is none.</returns>
+    function TagEnd( AIndex: Integer ): Integer;
+    /// <summary>Notes the places of the root element's start tag.</summary>
+    /// <param name="AIndex">Where the tag begins.</param>
+    procedure ReadRootTag( AIndex: Integer );
+    /// <summary>Finds the places that can be changed.</summary>
+    /// <returns>False when they cannot be told.</returns>
+    function Parse: Boolean;
+    /// <summary>Puts text into the form <c>FText</c> has.  A character the file's encoding may lack becomes a reference.</summary>
+    /// <param name="AValue">The text, with markup.</param>
+    /// <returns>The text to insert.</returns>
+    function Encoded( const AValue: string ): string;
+  public
+    /// <summary>Takes the content of a file.</summary>
+    /// <param name="ABytes">The content.</param>
+    /// <returns>False when this cannot change such a file.</returns>
+    function Load( const ABytes: TBytes ): Boolean;
+    /// <summary>Changes, adds or removes the choice.</summary>
+    /// <param name="AName">The name; empty for none.</param>
+    /// <returns>False when the text could not be followed any more.</returns>
+    function SetActiveParam( const AName: string ): Boolean;
+    /// <summary>Adds an element on a line of its own before the root's end tag, indented as the last one.</summary>
+    /// <param name="AXml">The element.</param>
+    /// <returns>False when the text could not be followed any more.</returns>
+    function AddElement( const AXml: string ): Boolean;
+    /// <summary>The content to write.</summary>
+    /// <returns>The bytes.</returns>
+    function ToBytes: TBytes;
+  end;
+
+  { TParamsFileText }
+
+  function TParamsFileText.IsAt( const APart: string; AIndex: Integer ): Boolean;
+  begin
+    Result          := string.CompareOrdinal( FText, AIndex - 1, APart, 0, Length( APart ) ) = 0;
+  end;
+
+  function TParamsFileText.After( const APart: string; AIndex: Integer ): Integer;
+  begin
+    Result          := Pos( APart, FText, AIndex );
+    if Result > 0 then
+      Inc( Result, Length( APart ) );
+  end;
+
+  function TParamsFileText.TagEnd( AIndex: Integer ): Integer;
+  begin
+    var LQuote      := #0;
+    for var I := AIndex to Length( FText ) do
+      if LQuote <> #0 then
+      begin
+        if FText[ I ] = LQuote then
+          LQuote    := #0;
+      end
+      else if CharInSet( FText[ I ], [ '"', '''' ] ) then
+        LQuote      := FText[ I ]
+      else if FText[ I ] = '>' then
+        Exit( I );
+    Result          := 0;
+  end;
+
+  procedure TParamsFileText.ReadRootTag( AIndex: Integer );
+  begin
+    FRootTagEnd     := TagEnd( AIndex );
+    var I           := AIndex + 1;
+    while not CharInSet( FText[ I ], cBlanks + [ '/', '>' ] ) do
+      Inc( I );
+    FRootName       := Copy( FText, AIndex + 1, I - AIndex - 1 );
+    repeat
+      FAttributesEnd := I;
+      while CharInSet( FText[ I ], cBlanks ) do
+        Inc( I );
+      if CharInSet( FText[ I ], [ '/', '>' ] ) then
+        Exit;
+      var LName     := I;
+      while not CharInSet( FText[ I ], cBlanks + [ '=' ] ) do
+        Inc( I );
+      var LIsActive := Copy( FText, LName, I - LName ) = cActiveParam;
+      while not CharInSet( FText[ I ], [ '"', '''' ] ) do
+        Inc( I );
+      var LQuote    := Pos( FText[ I ], FText, I + 1 );
+      if LIsActive then
+      begin
+        FActiveStart := FAttributesEnd;
+        FActiveValue := I + 1;
+        FActiveQuote := LQuote;
+      end;
+      I             := LQuote + 1;
+    until False;
+  end;
+
+  function TParamsFileText.Parse: Boolean;
+  begin
+    FRootEnd        := 0;
+    FLastElement    := 0;
+    FActiveStart    := 0;
+    var LDepth      := 0;
+    var I           := Pos( '<', FText );
+    while I > 0 do
+    begin
+      if IsAt( '<!--', I ) then
+        I           := After( '-->', I + 4 )
+      else if IsAt( '<![CDATA[', I ) then
+        I           := After( ']]>', I )
+      else if IsAt( '<?', I ) then
+        I           := After( '?>', I )
+      else if IsAt( '<!', I ) then
+        Exit( False ) // a document type can hold anything
+      else if IsAt( '</', I ) then
+      begin
+        Dec( LDepth );
+        if LDepth = 0 then
+        begin
+          FRootEnd  := I;
+          Exit( True );
+        end;
+        I           := After( '>', I );
+      end
+      else
+      begin
+        var LEnd    := TagEnd( I );
+        if LEnd = 0 then
+          Exit( False );
+        var LIsEmpty := FText[ LEnd - 1 ] = '/';
+        if LDepth = 0 then
+        begin
+          ReadRootTag( I );
+          if LIsEmpty then
+            Exit( True );
+        end
+        else if LDepth = 1 then
+          FLastElement := I;
+        if not LIsEmpty then
+          Inc( LDepth );
+        I           := LEnd + 1;
+      end;
+      if I > 0 then
+        I           := Pos( '<', FText, I );
+    end;
+    Result          := False;
+  end;
+
+  function TParamsFileText.Encoded( const AValue: string ): string;
+  begin
+    if FUtf16 <> nil then
+      Exit( AValue );
+    Result          := '';
+    if FUtf8 then
+    begin
+      for var LByte in TEncoding.UTF8.GetBytes( AValue ) do
+        Result      := Result + Char( LByte );
+      Exit;
+    end;
+    var I           := 0;
+    while I < AValue.Length do
+    begin
+      if Ord( AValue.Chars[ I ] ) < $80 then
+        Result      := Result + AValue.Chars[ I ]
+      else
+      begin
+        var LCode   := Char.ConvertToUtf32( AValue, I );
+        Result      := Result + Format( '&#x%x;', [ LCode ] );
+        if LCode > $FFFF then
+          Inc( I );
+      end;
+      Inc( I );
+    end;
+  end;
+
+  function TParamsFileText.Load( const ABytes: TBytes ): Boolean;
+  begin
+    FText           := '';
+    FUtf16          := nil;
+    FUtf8           := False;
+    if ( Length( ABytes ) >= 2 ) and ( PWord( @ABytes[ 0 ] )^ = $FEFF ) then
+      FUtf16        := TEncoding.Unicode
+    else if ( Length( ABytes ) >= 2 ) and ( PWord( @ABytes[ 0 ] )^ = $FFFE ) then
+      FUtf16        := TEncoding.BigEndianUnicode;
+    if FUtf16 <> nil then
+    begin
+      if Odd( Length( ABytes ) ) then
+        Exit( False );
+      FText         := FUtf16.GetString( ABytes );
+    end
+    else
+    begin
+      SetLength( FText, Length( ABytes ) );
+      for var I := 0 to High( ABytes ) do
+        FText[ I + 1 ] := Char( ABytes[ I ] );
+      var LDeclared := TRegEx.Match( FText, '\A(?:\x{EF}\x{BB}\x{BF})?<\?xml\s[^>]*?encoding\s*=\s*["'']([^"'']+)' );
+      FUtf8         := ( not LDeclared.Success ) or SameText( LDeclared.Groups[ 1 ].Value, 'utf-8' );
+    end;
+    // UTF-16 or UTF-32 in a way this does not read
+    Result          := ( Pos( #0, FText ) = 0 ) and Parse;
+  end;
+
+  function TParamsFileText.SetActiveParam( const AName: string ): Boolean;
+  begin
+    if AName = '' then
+    begin
+      if FActiveStart > 0 then
+        Delete( FText, FActiveStart, FActiveQuote + 1 - FActiveStart );
+      Exit( Parse );
+    end;
+    var LQuote      := '"';
+    if FActiveStart > 0 then
+      LQuote        := FText[ FActiveQuote ];
+    var LValue      := AName.Replace( '&', '&amp;' ).Replace( '<', '&lt;' ).Replace( '>', '&gt;' ).Replace( #9, '&#9;' )
+      .Replace( #10, '&#10;' ).Replace( #13, '&#13;' );
+    if LQuote = '"' then
+      LValue        := LValue.Replace( '"', '&quot;' )
+    else
+      LValue        := LValue.Replace( '''', '&apos;' );
+    LValue          := Encoded( LValue );
+    if FActiveStart > 0 then
+    begin
+      Delete( FText, FActiveValue, FActiveQuote - FActiveValue );
+      Insert( LValue, FText, FActiveValue );
+    end
+    else
+      Insert( ' ' + cActiveParam + '="' + LValue + '"', FText, FAttributesEnd );
+    Result          := Parse;
+  end;
+
+  function TParamsFileText.AddElement( const AXml: string ): Boolean;
+
+    // Where the blanks before a position begin, when nothing else is before it on its line; otherwise the position
+    function LineStart( APosition: Integer ): Integer;
+    begin
+      Result        := APosition;
+      while ( Result > 1 ) and CharInSet( FText[ Result - 1 ], [ ' ', #9 ] ) do
+        Dec( Result );
+      if ( Result = 1 ) or ( FText[ Result - 1 ] <> #10 ) then
+        Result      := APosition;
+    end;
+
+  begin
+    if FRootEnd = 0 then
+    begin
+      // <StartParameters/>
+      Delete( FText, FAttributesEnd, FRootTagEnd + 1 - FAttributesEnd );
+      Insert( '></' + FRootName + '>', FText, FAttributesEnd );
+      if not Parse then
+        Exit( False );
+    end;
+    var LIndent     := '  ';
+    if ( FLastElement > 0 ) and ( FText[ LineStart( FLastElement ) - 1 ] = #10 ) then
+      LIndent       := Copy( FText, LineStart( FLastElement ), FLastElement - LineStart( FLastElement ) );
+    var LAt         := LineStart( FRootEnd );
+    var LOwnLine    := FText[ LAt - 1 ] = #10;
+    var LBreakAt    := LAt - 1;
+    if not LOwnLine then
+      LBreakAt      := Pos( #10, FText );
+    var LBreak: string := sLineBreak;
+    if ( LBreakAt > 0 ) and ( ( LBreakAt = 1 ) or ( FText[ LBreakAt - 1 ] <> #13 ) ) then
+      LBreak        := #10;
+    var LLine       := LIndent + Encoded( AXml ) + LBreak;
+    if not LOwnLine then
+      LLine         := LBreak + LLine;
+    Insert( LLine, FText, LAt );
+    Result          := Parse;
+  end;
+
+  function TParamsFileText.ToBytes: TBytes;
+  begin
+    if FUtf16 <> nil then
+      Exit( FUtf16.GetBytes( FText ) );
+    SetLength( Result, Length( FText ) );
+    for var I := 0 to High( Result ) do
+      Result[ I ]   := Byte( FText[ I + 1 ] );
+  end;
+
+type
   TConditionParser = class( TExpressionParser )
+  private
+    /// <summary>The folder a file named without one is in.</summary>
+    FBaseDir: string;
   protected
     function IsBoolFunction( const Name: string ): Boolean; override;
     function EvalBoolFunction( IdentToken: TToken; const Args: TDynTokenArray ): Boolean; override;
     class function FixCRelations( const S: string ): string; static;
   public
-    class function EvalBoolExpression( const Expression: string ): Boolean; static;
+    /// <summary>Evaluates an expression whose macros are resolved.</summary>
+    /// <param name="Expression">The expression; an empty one is True.</param>
+    /// <param name="ABaseDir">The folder in which <c>exists()</c> looks for a file named without one.</param>
+    /// <returns>Its value.</returns>
+    class function EvalBoolExpression( const Expression, ABaseDir: string ): Boolean; static;
   end;
 
   { TConditionParser }
@@ -775,7 +1147,8 @@ type
         Error( 'Invalid exists() syntax. Usage: exists(''filename'')' )
       else if Args[ 0 ].Kind <> tkString then
         Error( Format( 'exists(): string expected but "%s" found', [ Args[ 0 ].Value ] ) );
-      Result        := FileExists( AnsiDequotedStr( Args[ 0 ].Value, '''' ) );
+      // A bare name would be looked for in the IDE's current folder, which every file dialog changes
+      Result        := FileExists( ResolveRelativePath( FBaseDir, AnsiDequotedStr( Args[ 0 ].Value, '''' ) ) );
     end
     else
       Result        := inherited EvalBoolFunction( IdentToken, Args );
@@ -815,7 +1188,7 @@ type
     Result          := SameText( Name, 'exists' );
   end;
 
-  class function TConditionParser.EvalBoolExpression( const Expression: string ): Boolean;
+  class function TConditionParser.EvalBoolExpression( const Expression, ABaseDir: string ): Boolean;
   var
     Lexer           : TDelphiLexer;
     Parser          : TConditionParser;
@@ -829,6 +1202,7 @@ type
       try
         Parser      := TConditionParser.Create( Lexer );
         try
+          Parser.FBaseDir := ABaseDir;
           Result    := Parser.Parse;
         finally
           Parser.Free;
@@ -893,7 +1267,8 @@ type
     begin
       FConditionProblem := '';
       try
-        FConditionEvalValue := Ord( TConditionParser.EvalBoolExpression( FOwner.ResolveValue( Self, Condition, True ) ) );
+        FConditionEvalValue := Ord( TConditionParser.EvalBoolExpression( FOwner.ResolveValue( Self, Condition, True ),
+          ExtractFileDir( FOwner.FileName ) ) );
       except
         // Written by hand, with macros that read files and use regular expressions, so it can fail in more ways than a list
         // of classes would name.  Raised, it took every other entry with it.
@@ -917,6 +1292,7 @@ type
   procedure TStartParamBase.LoadFromXml( ANode: IXMLNode; AErrors: TStrings );
   begin
     FNode           := ANode;
+    FFileState      := pfsAsInFile;
     if ANode.HasAttribute( 'Condition' ) then
       FCondition    := ANode.Attributes[ 'Condition' ]
     else
@@ -945,6 +1321,9 @@ type
   procedure TStartParamBase.MarkModified;
   begin
     FKeepAsFound    := False;
+    FLoadProblems   := nil;
+    if FFileState = pfsAsInFile then
+      FFileState    := pfsChanged;
     if FOwner <> nil then
       FOwner.MarkModified;
   end;
@@ -999,6 +1378,38 @@ type
       FForce        := ANode.HasAttribute( 'Force' ) and SameText( ANode.Attributes[ 'Force' ], 'true' );
       FFileName     := ANode.Attributes[ 'File' ];
     end;
+  end;
+
+  procedure TStartParamInclude.ReadFile( ARecursionCount: Integer );
+  begin
+    FFileProblem    := '';
+    var LFileName   := ResolvedFileName;
+    if not FileExists( LFileName ) then
+    begin
+      FStartParamList.AttachMissingFile( LFileName );
+      Exit;
+    end;
+    try
+      FStartParamList.InternLoadFromFile( LFileName, ARecursionCount );
+    except
+      // The file is written by hand and read by MSXML, so it can fail in more ways than a list of classes would name.
+      // Its list stays "not loaded": it is read again at the next Reload, and never saved over.
+      on E: Exception do
+      begin
+        if ( E is EStartParameterDepthError ) or ( E is EAbort ) or IsOurFault( E ) then
+          raise;
+        FFileProblem := E.Message;
+      end;
+    end;
+  end;
+
+  function TStartParamInclude.FileProblem: string;
+  begin
+    Result          := '';
+    if not FStartParamList.FLoaded then
+      Result        := FFileProblem
+    else if Force and ( FStartParamList.FSeen.State <> fssPresent ) then
+      Result        := Format( RsFileNotFound, [ FStartParamList.FileName ] );
   end;
 
   procedure TStartParamInclude.SaveToXml( ANode: IXmlNode );
@@ -1108,6 +1519,8 @@ type
     FName           := ANode.Attributes[ 'Name' ];
     var bMoreThanText: Boolean;
     FValue          := ReadElementText( ANode, AErrors, bMoreThanText );
+    if ANode.HasAttribute( sOldFromFileAttribute ) then
+      FFileState    := pfsChanged; // the next save puts the attribute right ( see below )
 
     // Builds before 3.26.22 wrote a file name to a misspelt "FormFile" attribute, and left any "FromFile" beside it.
     // This build removes "FormFile" when it saves, so a node with both was last saved by an older build: its
@@ -1317,6 +1730,8 @@ type
     FItems.Clear;
     FXmlDoc         := nil;
     FActiveParamName := '';
+    FActiveParamChanged := False;
+    FElementRemoved := False;
     FLoaded         := False;
     FModified       := False;
   end;
@@ -1536,21 +1951,25 @@ type
             Exit( False );
           if ( not LInclude.StartParamList.IsCurrent ) then
             Exit( False );
-          if LInclude.FProblemUnreported and LInclude.EvalCondition then
-            Exit( False );
         end;
       end;
     Result          := True;
   end;
 
-  function TStartParamList.Reload: Boolean;
+  function TStartParamList.Update: Boolean;
   begin
     if FFileName = '' then
       Exit( False );
     ForgetConditions;
     Result          := not IsCurrent;
     if Result then
-      Open( FFileName );
+      Read( FFileName );
+  end;
+
+  function TStartParamList.Reload: Boolean;
+  begin
+    Result          := Update;
+    RequireNoLoadProblems;
   end;
 
   function TStartParamList.DiskSignature: string;
@@ -1631,71 +2050,72 @@ type
     end;
   end;
 
-  procedure TStartParamList.LoadIncludeNode( ANode: IXMLNode; AErrors: TStrings; ARecursionCount: Integer );
-  var
-    LFileName       : string;
-    IncludeParam    : TStartParamInclude;
+  procedure TStartParamList.ReadItem( AItem: TStartParamBase; const ANode: IXMLNode );
   begin
-    IncludeParam    := Add( TStartParamInclude.Create( Self ) ) as TStartParamInclude;
-    IncludeParam.LoadFromXml( ANode, AErrors );
-    if IncludeParam.FileName <> '' then
+    Add( AItem );
+    var LErrors     := TStringList.Create;
+    try
+      AItem.LoadFromXml( ANode, LErrors );
+      AItem.FLoadProblems := LErrors.ToStringArray;
+    finally
+      LErrors.Free;
+    end;
+  end;
+
+  function TStartParamList.LoadProblems: TArray<string>;
+  begin
+    Result          := nil;
+    for var I := 0 to Count - 1 do
     begin
-      LFileName     := IncludeParam.ResolvedFileName;
-      var LFirst    := AErrors.Count;
-      if not FileExists( LFileName ) then
+      Result        := Result + Items[ I ].FLoadProblems;
+      if Items[ I ] is TStartParamInclude then
       begin
-        IncludeParam.StartParamList.AttachMissingFile( LFileName );
-        if IncludeParam.Force then
-          AErrors.Add( Format( RsFileNotFound, [ LFileName ] ) );
-      end
-      else
-      begin
-        try
-          IncludeParam.StartParamList.InternLoadFromFile( LFileName, AErrors, ARecursionCount + 1 );
-        except
-          // The file is written by hand and read by MSXML, so it can fail in more ways than a list of classes would name.
-          // Its list stays "not loaded": it is read again at the next Reload, and never saved over.
-          on E: Exception do
-          begin
-            if ( E is EStartParameterDepthError ) or ( E is EAbort ) or IsOurFault( E ) then
-              raise;
-            AErrors.Add( E.Message );
-          end;
-        end;
-        for var I := LFirst to AErrors.Count - 1 do
-          AErrors[ I ] := ExtractFileName( LFileName ) + ': ' + AErrors[ I ];
-      end;
-      // A file not in use now is no problem now
-      if ( AErrors.Count > LFirst ) and ( not IncludeParam.EvalCondition ) then
-      begin
-        while AErrors.Count > LFirst do
-          AErrors.Delete( AErrors.Count - 1 );
-        IncludeParam.FProblemUnreported := True;
+        var LInclude := TStartParamInclude( Items[ I ] );
+        var LInFile := LInclude.StartParamList.LoadProblems;
+        var LOfFile := LInclude.FileProblem;
+        if LOfFile <> '' then
+          LInFile   := [ LOfFile ] + LInFile;
+        // A file not in use now is no problem now
+        if ( LInFile <> nil ) and LInclude.EvalCondition then
+          for var LProblem in LInFile do
+            Result  := Result + [ ExtractFileName( LInclude.StartParamList.FileName ) + ': ' + LProblem ];
       end;
     end;
   end;
 
-  procedure TStartParamList.Open( const AFileName: string );
+  procedure TStartParamList.RequireNoLoadProblems;
+  begin
+    var LProblems   := LoadProblems;
+    if LProblems = nil then
+      Exit;
+    var LMessage    := Format( RsLoadError, [ FileName, string.Join( sLineBreak, LProblems ) ] );
+    LProblems       := ConditionProblems;
+    if LProblems <> nil then
+      LMessage      := LMessage + sLineBreak + sLineBreak + Format( RsConditionProblems, [ string.Join( sLineBreak, LProblems ) ] );
+    raise EStartParameterError.Create( LMessage );
+  end;
+
+  procedure TStartParamList.Read( const AFileName: string );
   begin
     if FileExists( AFileName ) then
-      LoadFromFile( AFileName )
+      InternLoadFromFile( AFileName, 0 )
     else
       AttachMissingFile( AFileName );
   end;
 
-  procedure TStartParamList.LoadFromFile( const AFileName: string );
+  procedure TStartParamList.Open( const AFileName: string );
   begin
-    var Errors      := TStringList.Create;
-    try
-      InternLoadFromFile( AFileName, Errors, 0 );
-      if Errors.Count > 0 then
-        raise EStartParameterError.CreateResFmt( @RsLoadError, [ FileName, Trim( Errors.Text ) ] );
-    finally
-      Errors.Free;
-    end;
+    Read( AFileName );
+    RequireNoLoadProblems;
   end;
 
-  procedure TStartParamList.InternLoadFromFile( const AFileName: string; AErrors: TStrings; ARecursionCount: Integer );
+  procedure TStartParamList.LoadFromFile( const AFileName: string );
+  begin
+    InternLoadFromFile( AFileName, 0 );
+    RequireNoLoadProblems;
+  end;
+
+  procedure TStartParamList.InternLoadFromFile( const AFileName: string; ARecursionCount: Integer );
   var
     RootNode, Node  : IXMLNode;
     I               : Integer;
@@ -1733,11 +2153,16 @@ type
       begin
         NodeName    := Node.NodeName;
         if SameText( NodeName, 'Include' ) then
-          LoadIncludeNode( Node, AErrors, ARecursionCount )
+        begin
+          var LInclude := TStartParamInclude.Create( Self );
+          ReadItem( LInclude, Node );
+          if LInclude.FileName <> '' then
+            LInclude.ReadFile( ARecursionCount + 1 );
+        end
         else if SameText( NodeName, 'Macro' ) then
-          Add( TStartParamMacro.Create( Self ) ).LoadFromXml( Node, AErrors )
+          ReadItem( TStartParamMacro.Create( Self ), Node )
         else if SameText( NodeName, 'Param' ) then
-          Add( TStartParam.Create( Self ) ).LoadFromXml( Node, AErrors );
+          ReadItem( TStartParam.Create( Self ), Node );
       end;
     end;
 
@@ -1814,6 +2239,90 @@ type
       SaveToFile( FFileName );
   end;
 
+  function TStartParamList.EditedFile( const ASource: TBytes ): TBytes;
+
+    function ElementCount( const ARoot: IXMLNode ): Integer;
+    begin
+      Result        := 0;
+      for var I := 0 to ARoot.ChildNodes.Count - 1 do
+        if ARoot.ChildNodes[ I ].NodeType = ntElement then
+          Inc( Result );
+    end;
+
+  begin
+    Result          := nil;
+    var LText: TParamsFileText;
+    if ( ASource = nil ) or FElementRemoved or ( not LText.Load( ASource ) ) then
+      Exit;
+    for var I := 0 to Count - 1 do
+      case Items[ I ].FFileState of
+        pfsNew:
+          if not LText.AddElement( Trim( Items[ I ].FNode.XML ) ) then
+            Exit;
+        pfsChanged:
+          Exit;
+        pfsAsInFile: ;
+      else
+        raise EProgrammerNotFound.CreateFmt( 'TStartParamList: unknown file state %d', [ Ord( Items[ I ].FFileState ) ] );
+      end;
+    if FActiveParamChanged and ( not LText.SetActiveParam( FActiveParamName ) ) then
+      Exit;
+    var LBytes      := LText.ToBytes;
+
+    // These are the user's files: used only when the XML reader finds in it what the list holds
+    var LRoot: IXMLNode;
+    var LStream     := TBytesStream.Create( LBytes );
+    try
+      var LDoc      := NewXMLDocument;
+      try
+        LDoc.LoadFromStream( LStream );
+        LRoot       := LDoc.DocumentElement;
+      except
+        on EDOMParseError do
+          Exit;
+      end;
+      var LActive   := '';
+      if LRoot.HasAttribute( 'ActiveParam' ) then
+        LActive     := LRoot.Attributes[ 'ActiveParam' ];
+      if ( LActive = FActiveParamName ) and ( ElementCount( LRoot ) = ElementCount( FXmlDoc.DocumentElement ) ) then
+        Result      := LBytes;
+    finally
+      LStream.Free;
+    end;
+  end;
+
+  /// <summary>The content of a file, read again after a short pause while that fails: a virus scanner or the other IDE can hold
+  /// it for a moment.  As long as <c>ReplaceFileAtomically</c> waits.</summary>
+  /// <param name="AFileName">The file.</param>
+  /// <returns>The content; nil when there is no such file.</returns>
+  /// <exception cref="System.SysUtils.EInOutError">The file is there and could not be read.</exception>
+  function ReadFileWhenFree( const AFileName: string ): TBytes;
+  const
+    cAttempts       = 10;
+    cPause          = 25; // ms
+  begin
+    Result          := nil;
+    var LProblem    := '';
+    for var LAttempt := 1 to cAttempts do
+    begin
+      if not FileExists( AFileName ) then
+        Exit;
+      if LAttempt > 1 then
+        Sleep( cPause );
+      try
+        Exit( TFile.ReadAllBytes( AFileName ) );
+      except
+        on E: EStreamError do
+          LProblem  := E.Message;
+        on E: EInOutError do
+          LProblem  := E.Message;
+        on E: EOSError do
+          LProblem  := E.Message;
+      end;
+    end;
+    raise EInOutError.CreateResFmt( @RsFileNotRead, [ AFileName, LProblem ] );
+  end;
+
   procedure TStartParamList.SaveToFile( const AFileName: string );
   var
     NodeIndex       : Integer;
@@ -1837,6 +2346,9 @@ type
     RootNode        : IXMLNode;
   begin
     var LFileName   := ExpandFileName( AFileName );
+    // Checked before, so a file this list never read is refused as that, and after, so what is used is what it has read
+    RequireFileAsRead( LFileName );
+    var LSource     := ReadFileWhenFree( LFileName );
     RequireFileAsRead( LFileName );
 
     if FXmlDoc = nil then
@@ -1864,7 +2376,11 @@ type
 
     var LTempName   := TempFileNameFor( LFileName );
     try
-      FXmlDoc.SaveToFile( LTempName );
+      var LEdited   := EditedFile( LSource );
+      if LEdited <> nil then
+        TFile.WriteAllBytes( LTempName, LEdited )
+      else
+        FXmlDoc.SaveToFile( LTempName );
     except
       System.SysUtils.DeleteFile( LTempName );
       raise;
@@ -1876,6 +2392,10 @@ type
     FSeen           := LWritten;
     FLoaded         := True;
     FModified       := False;
+    FActiveParamChanged := False;
+    FElementRemoved := False;
+    for I := 0 to Count - 1 do
+      Items[ I ].FFileState := pfsAsInFile;
   end;
 
   procedure TStartParamList.DeleteNode( Node: IXMLNode );
@@ -1895,6 +2415,7 @@ type
     ParentNode      : IXMLNode;
     Index           : Integer;
   begin
+    FElementRemoved := True;
     ParentNode      := Node.ParentNode;
     Index           := ParentNode.ChildNodes.IndexOf( Node );
     if Index <> -1 then
@@ -1924,6 +2445,7 @@ type
     if AValue <> FActiveParamName then
     begin
       FActiveParamName := AValue;
+      FActiveParamChanged := True;
       MarkModified;
     end;
   end;
@@ -1985,7 +2507,8 @@ type
       '  <Macro Name="DB" Condition=" exists(''$(ParamFileName).local'') and true ">value</Macro>' + sLineBreak +
       '  <Macro Name="DB" Condition=" ''$(DB)'' == '''' ">value</Macro>' + sLineBreak +
       'Available condition functions:' + sLineBreak +
-      '  Exists(''filename'')   returns true if the file exists' + sLineBreak +
+      '  Exists(''filename'')   returns true if the file exists; a name without a folder is' + sLineBreak +
+      '                       looked for beside this file' + sLineBreak +
       '' + sLineBreak +
       'Include-Tag attributes:' + sLineBreak +
       '  File:        File that should be included' + sLineBreak +
@@ -2077,20 +2600,16 @@ type
 
   procedure TProjectStartParams.Refresh( const AParamFileName: string );
   begin
-    try
-      if SameFileName( ExpandFileName( AParamFileName ), FParameters.FileName ) then
-        FParameters.Reload
-      else
-        FParameters.Open( AParamFileName );
-    finally
-      // The .params file may lack the Include of the .local file ( or not exist ): it is added here, read like any
-      // other, and written to the .params file with the first choice.  Also when another file it includes failed.
-      if FParameters.FLoaded and ( FindLocal = nil ) then
-      begin
-        var LInclude := FParameters.AddInclude( sLocalIncludeFileName, False );
-        LInclude.StartParamList.Open( LInclude.ResolvedFileName );
-      end;
-    end;
+    if SameFileName( ExpandFileName( AParamFileName ), FParameters.FileName ) then
+      FParameters.Update
+    else
+      FParameters.Read( AParamFileName );
+    // The .params file may lack the Include of the .local file ( or not exist ): it is added here, read like any other, and
+    // written to the .params file with the first choice
+    if FindLocal = nil then
+      FParameters.AddInclude( sLocalIncludeFileName, False ).ReadFile( 1 );
+    // Last, so the message is the same at every refresh
+    FParameters.RequireNoLoadProblems;
   end;
 
   function TProjectStartParams.IsBeingEdited( const AFileName: string ): Boolean;
@@ -2098,10 +2617,10 @@ type
     Result          := Assigned( FHasUnsavedEdits ) and FHasUnsavedEdits( AFileName );
   end;
 
-  function TProjectStartParams.OnlyAnotherIncludeFailed: Boolean;
+  function TProjectStartParams.OwnFilesRead: Boolean;
   begin
     var LLocal      := FindLocal;
-    Result          := FParameters.FLoaded and ( LLocal <> nil ) and LLocal.FLoaded and ( not FParameters.IsCurrent );
+    Result          := FParameters.FLoaded and ( LLocal <> nil ) and LLocal.FLoaded;
   end;
 
   procedure TProjectStartParams.Select( const AParamFileName, AName: string );
@@ -2111,7 +2630,7 @@ type
       Refresh( AParamFileName );
     except
       on EStartParameterError do
-        if not OnlyAnotherIncludeFailed then
+        if not OwnFilesRead then
           raise;
     end;
     if ( AName <> '' ) and ( FParameters.FindParam( AName ) = nil ) then

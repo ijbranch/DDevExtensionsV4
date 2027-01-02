@@ -100,6 +100,23 @@ type
     /// </summary>
     [ Test ]
     procedure TestNamesOutsideAscii;
+    /// <summary>
+    /// Proves a component that moved to another parent since, or whose form was renamed, is still found: its lost link was
+    /// called "component gone", an all-clear.  One whose name only a frame's component has now is gone.
+    /// </summary>
+    [ Test ]
+    procedure TestMovedHolderIsStillFound;
+    /// <summary>
+    /// Proves the holder of a frame that is no longer in the form is gone, although the form has a component of its name.
+    /// </summary>
+    [ Test ]
+    procedure TestHolderGoneWithItsFrame;
+    /// <summary>
+    /// Proves an inherited holder that the file does not list is still there, with no change of its own, so that its link is
+    /// still lost; it is gone with its frame, and when the form inherits from nothing any more.
+    /// </summary>
+    [ Test ]
+    procedure TestUnlistedInheritedHolderIsStillThere;
   end;
 
 implementation
@@ -119,15 +136,22 @@ begin
   Result            := Result + 'end' + CNL;
 end;
 
-/// <summary>A lost link as FindLostModuleLinks reports it: frmMain.grdA.DataSource = dmMain.dsCustomers.</summary>
+/// <summary>The link <c>dmMain.dsCustomers</c> that a save lost, as <c>FindLostModuleLinks</c> reports it.</summary>
+/// <param name="Before">The form's text up to the line of the link.</param>
+/// <param name="After">The text after it.</param>
+/// <returns>The link.</returns>
+function LostLinkOf( const Before, After: string ): TDfmLostLink;
+begin
+  var aLinks        := FindLostModuleLinks( Before + 'DataSource = dmMain.dsCustomers' + CNL + After, Before + After, nil );
+  Assert.AreEqual( 1, Integer( Length( aLinks ) ), 'the text of the test loses one link' );
+  Result            := aLinks[ 0 ];
+end;
+
+/// <summary>The lost link <c>frmMain.grdA.DataSource = dmMain.dsCustomers</c>.</summary>
 /// <returns>The link.</returns>
 function LostLink: TDfmLostLink;
 begin
-  Result.Path       := 'frmMain.grdA';
-  Result.PropName   := 'DataSource';
-  Result.Value      := 'dmMain.dsCustomers';
-  Result.ModuleName := 'dmMain';
-  Result.ComponentName := 'dsCustomers';
+  Result            := LostLinkOf( 'object frmMain: TfrmMain' + CNL + 'object grdA: TDBGrid' + CNL, 'end' + CNL + 'end' + CNL );
 end;
 
 procedure TTestDfmLinkCheck.Setup;
@@ -280,6 +304,54 @@ begin
   Assert.AreEqual( Ord( ltRestored ), Ord( LossToday( rLink, 'object frmMain: TfrmMain' + CNL +
     '  object ActionManager1: TActionManager' + CNL + '    TableView.Columns = <' + CNL + '      item' + CNL +
     '        DataSource = dmMain.actSave' + CNL + CTail ) ), 'restored in a dotted collection' );
+end;
+
+procedure TTestDfmLinkCheck.TestMovedHolderIsStillFound;
+const
+  CForm             = 'object frmMain: TfrmMain' + CNL;
+  CGrid             = 'object grdA: TDBGrid' + CNL;
+  CLink             = 'DataSource = dmMain.dsCustomers' + CNL;
+  CPanel            = 'object pnlA: TPanel' + CNL;
+  CEnd              = 'end' + CNL;
+begin
+  Assert.AreEqual( Ord( ltStillLost ), Ord( LossToday( LostLink, CForm + CPanel + CGrid + CEnd + CEnd + CEnd ) ), 'moved, lost' );
+  Assert.AreEqual( Ord( ltRestored ), Ord( LossToday( LostLink, CForm + CPanel + CGrid + CLink + CEnd + CEnd + CEnd ) ), 'moved, restored' );
+  Assert.AreEqual( Ord( ltStillLost ), Ord( LossToday( LostLink, 'object frmNew: TfrmNew' + CNL + CGrid + CEnd + CEnd ) ), 'form renamed' );
+  Assert.AreEqual( Ord( ltComponentGone ), Ord( LossToday( LostLink, CForm + 'inline fraA: TfraA' + CNL + CGrid + CEnd + CEnd + CEnd ) ),
+    'a frame has a component of that name' );
+
+  // The holder is the frame's own: looked for in the frame, wherever the frame is now, not among the form's
+  var rLink         := LostLinkOf( CForm + 'inline fraA: TfraA' + CNL + CGrid, CEnd + CEnd + CEnd );
+  Assert.AreEqual( Ord( ltRestored ), Ord( LossToday( rLink, CForm + CGrid + CEnd + CPanel + 'inline fraA: TfraA' + CNL +
+    CGrid + CLink + CEnd + CEnd + CEnd + CEnd ) ), 'in a moved frame' );
+end;
+
+procedure TTestDfmLinkCheck.TestHolderGoneWithItsFrame;
+const
+  CForm             = 'object frmMain: TfrmMain' + CNL;
+  CGrid             = 'object grdA: TDBGrid' + CNL;
+  CEnd              = 'end' + CNL;
+begin
+  var rLink         := LostLinkOf( CForm + 'inline fraA: TfraA' + CNL + 'inherited grdA: TDBGrid' + CNL + 'Left = 1' + CNL, CEnd + CEnd + CEnd );
+  Assert.AreEqual( Ord( ltComponentGone ), Ord( LossToday( rLink, CForm + CGrid + CEnd + CEnd ) ), 'without the link' );
+  Assert.AreEqual( Ord( ltComponentGone ), Ord( LossToday( rLink, CForm + CGrid + 'DataSource = dmMain.dsCustomers' + CNL + CEnd + CEnd ) ),
+    'with the same link' );
+end;
+
+procedure TTestDfmLinkCheck.TestUnlistedInheritedHolderIsStillThere;
+const
+  CForm             = 'inherited frmMain: TfrmMain' + CNL;
+  CFrame            = 'inline fraA: TfraA' + CNL;
+  CGrid             = 'inherited grdA: TDBGrid' + CNL;
+  CEnd              = 'end' + CNL;
+begin
+  var rLink         := LostLinkOf( CForm + CGrid, CEnd + CEnd );
+  Assert.AreEqual( Ord( ltStillLost ), Ord( LossToday( rLink, CForm + CEnd ) ), 'inherited form' );
+  Assert.AreEqual( Ord( ltComponentGone ), Ord( LossToday( rLink, 'object frmMain: TfrmMain' + CNL + CEnd ) ), 'inherits no more' );
+
+  rLink             := LostLinkOf( CForm + CFrame + CGrid, CEnd + CEnd + CEnd );
+  Assert.AreEqual( Ord( ltStillLost ), Ord( LossToday( rLink, CForm + CFrame + CEnd + CEnd ) ), 'frame' );
+  Assert.AreEqual( Ord( ltComponentGone ), Ord( LossToday( rLink, CForm + CEnd ) ), 'frame deleted' );
 end;
 
 procedure TTestDfmLinkCheck.TestNames;

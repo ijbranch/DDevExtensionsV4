@@ -36,8 +36,8 @@ procedure InitPlugin( Unload: Boolean );
 implementation
 
 uses
-  System.SysUtils, Vcl.Controls, Vcl.ComCtrls, ToolsAPI, StartParameterCtrl
-{$IFNDEF CPUX64}, Winapi.Windows, Vcl.Forms, IDEHooks, Hooking{$ENDIF};
+  System.SysUtils, Vcl.Controls, Vcl.ComCtrls, ToolsAPI, ToolsAPIHelpers, StartParameterCtrl
+{$IFNDEF CPUX64}, Vcl.Forms, IDEHooks, Hooking{$ENDIF};
 
 var
   GStartParameterManager: TStartParameterManager;
@@ -95,6 +95,17 @@ begin
   Result            := OrgTDebugProjectOption_GetRunParams( Self );
 end;
 
+/// <summary>Takes both hooks out; one that is not in is skipped.</summary>
+procedure RemoveRunHooks;
+begin
+  RestoreOrgCall( @TDebugger_Run, @OrgTDebugger_Run );
+  RestoreOrgCall( @TDebugProjectOption_GetRunParams, @OrgTDebugProjectOption_GetRunParams );
+  // Cleared, so a manager created again ( plug-in switched off and on ) whose hook install fails
+  // does not read the old pointer as an installed hook and hide the "not applied" note.
+  @OrgTDebugger_Run := nil;
+  @OrgTDebugProjectOption_GetRunParams := nil;
+end;
+
 {$ENDIF CPUX64}
 
 { TStartParameterManager }
@@ -119,9 +130,12 @@ begin
 
 {$IFDEF CPUX64}
   FRunHooks         := TStartParameterRunHooks.Create;
-  var bHooked       := FRunHooks.Installed;
+  var sProblem      := '';
+  if not FRunHooks.Installed then
+    sProblem        := 'a function of the debugger was not found, or could not be changed';
 {$ELSE}
   @TDebugProjectOption_GetRunParams := @_TDebugProjectOption_GetRunParams;
+  var sProblem      := '';
   // If the debugger cannot be patched, degrade to the IDE's own stored Run Parameters instead of crashing plugin load.
   try
     @OrgTDebugger_Run := RedirectOrgCall( @TDebugger_Run, @HookedTDebugger_Run );
@@ -129,16 +143,22 @@ begin
     @OrgTDebugProjectOption_GetRunParams := RedirectOrgCall( @TDebugProjectOption_GetRunParams, @HookedTDebugProjectOption_GetRunParams );
   except
     on E: Exception do
-      OutputDebugString( PChar( 'DDevExtensions StartParameterManager: run-param hook install failed - ' + E.Message ) );
+    begin
+      sProblem      := E.ClassName + ': ' + E.Message;
+      // The first one may be in, and is of no use alone
+      RemoveRunHooks;
+    end;
   end;
-  var bHooked       := Assigned( OrgTDebugProjectOption_GetRunParams );
 {$ENDIF CPUX64}
 
   // Without the run hook the list still works and saves the choice, but Run ignores it: say so in the control's
-  // tooltip instead of failing in silence ( review 2026-12-10, High #12 ).
-  if not bHooked then
+  // tooltip instead of failing in silence ( review 2026-12-10, High #12 ), and why in Messages, which holds nothing up.
+  if sProblem <> '' then
+  begin
     Control.UnavailableNote := 'This IDE could not hook Run, so it does not apply the chosen start ' +
       'parameters when it runs a project.  Run in Console applies them, and the choice is saved.';
+    NoteInMessages( 'Start Parameters: this IDE could not hook Run, so Run does not apply the chosen start parameters: ' + sProblem );
+  end;
 end;
 
 destructor TStartParameterManager.Destroy;
@@ -146,12 +166,7 @@ begin
 {$IFDEF CPUX64}
   FreeAndNil( FRunHooks );
 {$ELSE}
-  RestoreOrgCall( @TDebugger_Run, @OrgTDebugger_Run );
-  RestoreOrgCall( @TDebugProjectOption_GetRunParams, @OrgTDebugProjectOption_GetRunParams );
-  // Cleared, so a manager created again ( plug-in switched off and on ) whose hook install fails
-  // does not read the old pointer as an installed hook and hide the "not applied" note.
-  @OrgTDebugger_Run := nil;
-  @OrgTDebugProjectOption_GetRunParams := nil;
+  RemoveRunHooks;
 {$ENDIF CPUX64}
 
   // Destroy the toolbar before the DLL is released. Otherwise the IDE would call into

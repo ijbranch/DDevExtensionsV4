@@ -70,6 +70,18 @@ type
     /// </summary>
     [ Test ]
     procedure TestInnerAssignmentsAnyLineEnd;
+    /// <summary>
+    /// Proves a component that moved to another parent is one moved change with both paths, its properties still compared,
+    /// and neither a removal nor an addition; the panel deleted around it stays a removal.
+    /// </summary>
+    [ Test ]
+    procedure TestMovedComponentIsOneChange;
+    /// <summary>
+    /// Proves a link to another module replaced by <c>nil</c> counts as a link removed, and one replaced by another link
+    /// does not.
+    /// </summary>
+    [ Test ]
+    procedure TestLinkReplacedByNilIsRemoved;
   end;
 
 implementation
@@ -243,6 +255,40 @@ begin
     Assert.AreEqual( 'Action', aInner[ 0 ].Key );
     Assert.AreEqual( 'dmMain.actSave', aInner[ 0 ].Value );
   end;
+end;
+
+procedure TTestDfmCompare.TestMovedComponentIsOneChange;
+const
+  CMoved            =
+    'object Form1: TForm1' + #13#10 +
+    '  Caption = ''Main''' + #13#10 +
+    '  object Button2: TButton' + #13#10 +
+    '    Left = 91' + #13#10 +
+    '  end' + #13#10 +
+    'end' + #13#10;
+begin
+  var aChanges      := CompareDfmText( CBase, CMoved );
+  Assert.AreEqual<Integer>( 3, Length( aChanges ), 'panel removed, button moved, its Left changed' );
+  Assert.IsTrue( aChanges[ 0 ].Kind = dckComponentRemoved, 'the panel is removed' );
+  Assert.AreEqual( 'Form1.Panel1', aChanges[ 0 ].Path, False );
+  Assert.IsTrue( aChanges[ 1 ].Kind = dckComponentMoved, 'the button moved' );
+  Assert.AreEqual( 'Form1.Button2', aChanges[ 1 ].Path, False );
+  Assert.AreEqual( 'Form1.Panel1.Button2', aChanges[ 1 ].OldValue, False );
+  Assert.AreEqual( 'Form1.Button2', aChanges[ 1 ].NewValue, False );
+  Assert.IsTrue( aChanges[ 1 ].Category = ncComponent, 'a move is an edit' );
+  Assert.IsTrue( aChanges[ 2 ].Kind = dckPropertyChanged, 'its properties are compared' );
+  Assert.AreEqual( 'Left', aChanges[ 2 ].PropName, False );
+  Assert.AreEqual( 'Form1.Button2', aChanges[ 2 ].Path, False );
+end;
+
+procedure TTestDfmCompare.TestLinkReplacedByNilIsRemoved;
+begin
+  var aChanges      := CompareDfmText( CBase, StringReplace( CBase, 'dmX.dsY', 'nil', [] ) );
+  Assert.AreEqual<Integer>( 1, Length( aChanges ) );
+  Assert.IsTrue( aChanges[ 0 ].Category = ncModuleLinkLost, 'nil in place of a link' );
+  aChanges          := CompareDfmText( CBase, StringReplace( CBase, 'dmX.dsY', 'dmX.dsZ', [] ) );
+  Assert.AreEqual<Integer>( 1, Length( aChanges ) );
+  Assert.IsTrue( aChanges[ 0 ].Category = ncOther, 'another link' );
 end;
 
 initialization

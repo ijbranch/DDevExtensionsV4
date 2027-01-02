@@ -51,6 +51,8 @@ type
     FFailAwait: Boolean;
     /// <summary>True between <c>RetryLater</c> and <c>StopRetry</c>.</summary>
     FRetryDue: Boolean;
+    /// <summary>The delay the last <c>RetryLater</c> asked for, in milliseconds.</summary>
+    FRetryDelay: Cardinal;
     /// <summary>Whether <c>CanBeSeen</c> says yes.</summary>
     FSeen: Boolean;
     /// <summary>The process the user has made current.</summary>
@@ -99,11 +101,14 @@ type
     /// <summary>Whether <c>CanBeSeen</c> says yes; True at first.</summary>
     property Seen: Boolean read FSeen write FSeen;
     /// <summary>Logs <c>later</c>; a retry is due.</summary>
-    procedure RetryLater;
+    /// <param name="ADelayMs">Kept as <c>RetryDelay</c>.</param>
+    procedure RetryLater( const ADelayMs: Cardinal );
     /// <summary>No retry is due any more.</summary>
     procedure StopRetry;
     /// <summary>True between <c>RetryLater</c> and <c>StopRetry</c>.</summary>
     property RetryDue: Boolean read FRetryDue;
+    /// <summary>The delay the last <c>RetryLater</c> asked for, in milliseconds.</summary>
+    property RetryDelay: Cardinal read FRetryDelay;
     /// <summary>True between <c>AwaitCompletion</c> and <c>StopAwaiting</c>.</summary>
     property Awaiting: Boolean read FAwaiting;
     /// <summary>The number of <c>Evaluate</c> calls.</summary>
@@ -212,6 +217,11 @@ type
     /// unsaved deletion does not remove a group the other IDE has edited since.</summary>
     [ Test ]
     procedure MergedGroupStore_KeepsUnsavedChanges;
+    /// <summary>Proves an edit is told apart that would undo what another IDE stored in the same group meanwhile ( a
+    /// property added, another order ), and that nothing is asked when the group is as the edit started from it, as it
+    /// was edited here too, gone, or new: the other IDE's change was replaced without a word.</summary>
+    [ Test ]
+    procedure EditUndoesStored_OnlyAnotherIdesChange;
     /// <summary>Proves stored text that cannot be read is taken as it is and refuses every change, so the unsaved
     /// groups never replace it.</summary>
     [ Test ]
@@ -404,6 +414,11 @@ type
     /// evaluation was deferred, and showing it again evaluates the whole group.</summary>
     [ Test ]
     procedure HiddenDuringRun_StopsBeforeTheNextRow;
+    /// <summary>Proves the looks at a window that stays hidden slow down after <c>cWatchQuickLooks</c> but never stop,
+    /// so it is still taken up after a long time, and that the next missed pause is looked at quickly again: the window
+    /// was looked at five times a second for as long as the program stayed paused.</summary>
+    [ Test ]
+    procedure HiddenForLong_LooksSlowDownNeverStop;
     /// <summary>Proves showing the window while the process runs does not evaluate, nor empty the last values.</summary>
     [ Test ]
     procedure ShownWhileRunning_WaitsForThePause;
@@ -545,10 +560,11 @@ begin
 
 end;
 
-procedure TFakeWatchEvaluator.RetryLater;
+procedure TFakeWatchEvaluator.RetryLater( const ADelayMs: Cardinal );
 begin
 
   Note( 'later' );
+  FRetryDelay       := ADelayMs;
   FRetryDue         := True;
 
 end;
@@ -924,6 +940,27 @@ begin
   Check( 'A=1;', 'A=2;', 'A=3;', 'A=2;', 'both changed one' );
   Check( 'A=1;B=2;', 'B=2;', 'A=3;B=2;', 'A=3;B=2;', 'deleted here, edited there' );
   Check( 'A=1;B=2;', 'A=9;B=2;', 'B=2;', 'B=2;A=9;', 'edited here, deleted there' );
+
+end;
+
+procedure TTestWatchPropertyGroupsCore.EditUndoesStored_OnlyAnotherIdesChange;
+var
+  rStored           : TWatchPropertyGroup;
+begin
+
+  var rOther        := TWatchPropertyGroup.New( 'Other', [ 'X' ] );
+  var rBefore       := TWatchPropertyGroup.New( 'Position', [ 'Left', 'Top' ] );
+  var rEdited       := TWatchPropertyGroup.New( 'Place', [ 'Left' ] );
+  Assert.IsFalse( EditUndoesStored( [ rOther, rBefore ], rBefore, rEdited, rStored ), 'as the edit started' );
+  Assert.IsTrue( EditUndoesStored( [ rOther, TWatchPropertyGroup.New( 'position', [ 'Left', 'Top', 'Width' ] ) ],
+    rBefore, rEdited, rStored ), 'a property added' );
+  Assert.AreEqual( 'Left,Top,Width', string.Join( ',', rStored.Properties ), False, 'what is stored' );
+  Assert.IsTrue( EditUndoesStored( [ TWatchPropertyGroup.New( 'Position', [ 'Top', 'Left' ] ) ], rBefore, rEdited,
+    rStored ), 'another order' );
+  Assert.IsFalse( EditUndoesStored( [ TWatchPropertyGroup.New( 'Position', [ 'Width' ] ) ], rBefore,
+    TWatchPropertyGroup.New( 'Position', [ 'Width' ] ), rStored ), 'the same change made here' );
+  Assert.IsFalse( EditUndoesStored( [ rOther ], rBefore, rEdited, rStored ), 'gone' );
+  Assert.IsFalse( EditUndoesStored( [ rOther ], TWatchPropertyGroup.New( '', [ ] ), rEdited, rStored ), 'a new group' );
 
 end;
 
@@ -1818,6 +1855,38 @@ begin
   FFake.Seen        := False;
   FRun.Completed( 'S.A', '1', 0 );
   Assert.AreEqual( 'eval:S.A;await;stop;later', FFake.CallLog, False, 'the next row after a completion' );
+
+end;
+
+procedure TTestWatchGroupRun.HiddenForLong_LooksSlowDownNeverStop;
+begin
+
+  FRun.Show( 'G', [ 'S.A' ] );
+  FFake.Seen        := False;
+  for var iRound := 1 to 2 do
+  begin
+    FRun.DebugStateChanged( wdsRunning );
+    FRun.DebugStateChanged( wdsPaused );
+    Assert.AreEqual( cWatchRetryMs, Integer( FFake.RetryDelay ), 'the first look' );
+    for var iLook := 1 to cWatchQuickLooks - 1 do
+      FRun.Retry;
+    Assert.AreEqual( cWatchRetryMs, Integer( FFake.RetryDelay ), 'still quick' );
+    FRun.Retry;
+    Assert.AreEqual( cWatchSlowRetryMs, Integer( FFake.RetryDelay ), 'slower' );
+    for var iLook := 1 to 1000 do
+      FRun.Retry;
+    Assert.AreEqual( cWatchSlowRetryMs, Integer( FFake.RetryDelay ), 'no slower than that' );
+    Assert.IsTrue( FFake.RetryDue, 'never given up' );
+  end;
+  Assert.AreEqual( 1, FFake.Evaluations, 'nothing evaluated while hidden' );
+  FFake.Seen        := True;
+  FRun.Retry;
+  Assert.AreEqual( 2, FFake.Evaluations, 'taken up once shown' );
+
+  // A busy debugger is asked again at the quick pace
+  FFake.Script( 'S.A', weoBusy );
+  FRun.Refresh;
+  Assert.AreEqual( cWatchRetryMs, Integer( FFake.RetryDelay ), 'busy' );
 
 end;
 

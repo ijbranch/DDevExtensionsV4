@@ -122,8 +122,10 @@ type
     stbStatus: TStatusBar;
     /// <summary>The commands used most, as buttons.</summary>
     tbrMain: TToolBar;
-    /// <summary>The buttons that need a chosen form ( Open, Capture Form ).</summary>
+    /// <summary>The buttons that need a chosen form and nothing else ( Open ).</summary>
     FFormButtons: TArray<TToolButton>;
+    /// <summary>Capture Form, offered while nothing is being captured either.</summary>
+    btnCaptureForm: TToolButton;
     /// <summary>Capture All, offered while nothing is being captured.</summary>
     btnCaptureAll: TToolButton;
     /// <summary>Stop, offered while a capture runs.</summary>
@@ -154,6 +156,10 @@ type
     mnuForms: TPopupMenu;
     /// <summary>The menu items that need a chosen form.</summary>
     FFormItems: TArray<TMenuItem>;
+    /// <summary>Capture Form, offered for a chosen form while nothing is being captured.</summary>
+    FCaptureItem: TMenuItem;
+    /// <summary>Capture All, offered while nothing is being captured.</summary>
+    FCaptureAllItem: TMenuItem;
     /// <summary>Stops a running capture.</summary>
     FStopItem: TMenuItem;
     /// <summary>The menu items that need the chosen form's picture too.</summary>
@@ -187,6 +193,8 @@ type
     FTypedAt: UInt64;
     /// <summary>A capture of every form is running.</summary>
     FCapturing: Boolean;
+    /// <summary>The record of the project's pictures cannot be read, so its forms are not known.</summary>
+    FUnreadable: Boolean;
     /// <summary>The grid's cell is being moved ( <see cref="ChooseIndex"/>, <see cref="ArrangeGrid"/> ):  the cells on its way are not reported.</summary>
     FChoosing: Boolean;
     /// <summary>Makes the controls.</summary>
@@ -419,6 +427,10 @@ type
     /// <summary>Shows a project's forms.</summary>
     /// <param name="AForms">The forms.</param>
     procedure ShowForms( const AForms: TArray<TVisualForm> );
+    /// <summary>Says in the status bar, in place of "no forms", that the record of the project's pictures cannot be read,
+    /// or that it can be again.</summary>
+    /// <param name="AUnreadable">True while it cannot.</param>
+    procedure ShowUnreadable( const AUnreadable: Boolean );
     /// <summary>Reads a form's picture again when it is next drawn.</summary>
     /// <param name="AFormFile">The form file.</param>
     procedure PictureChanged( const AFormFile: string );
@@ -664,7 +676,8 @@ begin
 
   mnuForms          := TPopupMenu.Create( Self );
   mnuForms.OnPopup  := MenuPopup;
-  FFormItems        := [ AddItem( 'Open', OpenClick, VK_RETURN ), AddItem( 'Capture Form', CaptureClick ) ];
+  FFormItems        := [ AddItem( 'Open', OpenClick, VK_RETURN ) ];
+  FCaptureItem      := AddItem( 'Capture Form', CaptureClick );
   FFormItems[ 0 ].Default := True;
   AddItem( '-', nil );
   FPictureItems     := [ AddItem( 'Copy Form', CopyClick, ShortCut( Ord( 'C' ), [ ssCtrl ] ) ),
@@ -672,7 +685,7 @@ begin
   FFormItems        := FFormItems + [ AddItem( 'Inherit from this Form...', InheritClick ) ];
   FReplaceItem      := AddItem( 'Replace Picture...', ReplaceClick );
   AddItem( '-', nil );
-  AddItem( 'Capture All Missing or Out of Date', CaptureAllClick );
+  FCaptureAllItem   := AddItem( 'Capture All Missing or Out of Date', CaptureAllClick );
   FStopItem         := AddItem( 'Stop Capturing', StopClick, VK_ESCAPE );
   FClearItem        := AddItem( 'Clear Replacements...', ClearReplacementsClick );
   FRemoveItem       := AddItem( 'Remove Visual Forms...', RemoveClick );
@@ -763,8 +776,8 @@ begin
     AddButton( '-', nil, '' );
     btnStop         := AddButton( 'Stop', StopClick, 'Stop capturing ( Escape )' );
     btnCaptureAll   := AddButton( 'Capture All', CaptureAllClick, 'Take the pictures that are missing or out of date' );
-    FFormButtons    := [ AddButton( 'Capture Form', CaptureClick, 'Take the chosen form''s picture now' ),
-      AddButton( 'Open', OpenClick, 'Open the chosen form ( Enter )' ) ];
+    btnCaptureForm  := AddButton( 'Capture Form', CaptureClick, 'Take the chosen form''s picture now' );
+    FFormButtons    := [ AddButton( 'Open', OpenClick, 'Open the chosen form ( Enter )' ) ];
   end;
   ArrangeFilter;
   ArrangeGrid;
@@ -795,6 +808,14 @@ begin
   ApplyFilter;
   // The list changes whenever any file is opened or closed
   ScrollBack( iColumns, iTopRow, iLeftCol );
+end;
+
+procedure TVisualFormsFrame.ShowUnreadable( const AUnreadable: Boolean );
+begin
+  if AUnreadable = FUnreadable then
+    Exit;
+  FUnreadable       := AUnreadable;
+  ShowCount;
 end;
 
 function TVisualFormsFrame.CurrentFilter: TVisualFormFilter;
@@ -899,7 +920,9 @@ procedure TVisualFormsFrame.ShowCount;
 begin
   if FCapturing then
     Exit; // the capture has the line
-  if Length( FForms ) = 0 then
+  if ( Length( FForms ) = 0 ) and FUnreadable then
+    stbStatus.Panels[ 0 ].Text := 'The picture record cannot be read'
+  else if Length( FForms ) = 0 then
     stbStatus.Panels[ 0 ].Text := 'The active project has no forms'
   else if Length( FShown ) = Length( FForms ) then
     stbStatus.Panels[ 0 ].Text := Format( '%d forms', [ Length( FForms ) ] )
@@ -956,6 +979,7 @@ begin
     Exit; // not attached yet:  the buttons are made then
   for var oButton in FFormButtons do
     oButton.Enabled := AIndex >= 0;
+  btnCaptureForm.Enabled := ( AIndex >= 0 ) and not FCapturing;
   btnCaptureAll.Enabled := not FCapturing;
   btnStop.Enabled   := FCapturing;
 end;
@@ -1546,6 +1570,8 @@ begin
   var bPicture      := bChosen and ( FPresenter <> nil ) and FPresenter.HasPicture( rForm.FormFile );
   for var oItem in FPictureItems do
     oItem.Enabled   := bPicture;
+  FCaptureItem.Enabled := bChosen and not FCapturing;
+  FCaptureAllItem.Enabled := not FCapturing;
   FStopItem.Enabled := FCapturing;
   FOpenOnlyItem.Checked := chkOpenOnly.Checked;
   FToolbarItem.Checked := tbrMain.Visible;

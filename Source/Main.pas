@@ -546,6 +546,8 @@ begin
         begin
           Configuration.BeginUpdate;
           bUpdating := True;
+          // DoneSplash has dropped the notices: a box would hold up the IDE's close
+          Configuration.KeepProblemsForNextStart;
         end;
       end ) ];
   // Each queue newest first, the late loaders before the expert loaders that started before them

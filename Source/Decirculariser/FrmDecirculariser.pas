@@ -119,8 +119,6 @@ type
     FScanning: Boolean;
     /// <summary>Set by Cancel Scan; the running scan stops at the next unit, whether it is read or analysed.</summary>
     FCancelRequested: Boolean;
-    /// <summary>Set by <see cref="CloseInstance"/> during a scan: the plug-in's code may be gone when a queued call runs.</summary>
-    FUnloading: Boolean;
     /// <summary>Index into the analyser's groups of the group whose edges are listed; -1 for none.</summary>
     FGroupIndex: Integer;
     /// <summary>File of the project the lists were made from; empty when there is no result.</summary>
@@ -199,7 +197,6 @@ begin
     // is safe only if the plug-in's code is still loaded when the work unwinds; an unload cannot be
     // refused or postponed from here.
     oForm.FCancelRequested := True;
-    oForm.FUnloading := True;
     oForm.Hide;
   end
   else
@@ -632,10 +629,11 @@ begin
     finally
       // Shown whatever became of the scan: the units are changed.  When the window was closed during it, the form is
       // released, and a message box here would free it with its button's click still on the stack: shown afterwards then,
-      // but not when the plug-in is unloading: its code, the queued call's too, would be gone.
+      // but not once the plug-in is unloaded, which may come after the window was closed: its code, the queued call's too,
+      // would be gone.
       if FormInstance = Self then
         ShowMessage( sMsg )
-      else if not FUnloading then
+      else if DecirculariserPlugin <> nil then
         TThread.ForceQueue( nil,
           procedure
           begin

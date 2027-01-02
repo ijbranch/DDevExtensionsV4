@@ -96,7 +96,8 @@ type
     /// <param name="ForwardMove">True for Ctrl-Right, False for Ctrl-Left.</param>
     procedure CtrlMoveCursor( EditBuffer: IOTAEditBuffer; View: IOTAEditView;
       EditPosition: IOTAEditPosition; ForwardMove: Boolean );
-    /// <summary>Moves the current line or selected block up or down within the buffer.</summary>
+    /// <summary>Moves the current line or selected block up or down within the buffer.  A fold the move would tear is
+    /// opened instead, and nothing moved.</summary>
     /// <param name="EditBuffer">Buffer to operate on.</param>
     /// <param name="Down">True to move down, False to move up.</param>
     /// <exception cref="System.SysUtils.ENotSupportedException">In the 32-bit IDE, the buffer's writer is not the IDE's
@@ -342,7 +343,7 @@ implementation
 uses
   Winapi.CommCtrl, System.Generics.Collections, System.Math, Main, IDEHooks, Hooking, ToolsAPIHelpers, IDEUtils, DelphiLexer,
   StructureViewCollapse, ActivateProject, ActivateProjectCore, WatchPropertyGroups, VisualFormsFeature, ShortCutUses, CodeTemplateAPI,
-  KeyFaultGuard;
+  KeyFaultGuard, KeybindingsCore, LineMoveBreakpoints, CodeEditorEventsHub, ToolsAPI.Editor;
 
 {$R *.dfm}
 
@@ -353,8 +354,10 @@ type
 var
   Keybindings       : TKeybindings;
 
+{$IFNDEF CPUX64}
 procedure EditorActionListsPtr;
-  external coreide_bpl name '@Editoractions@EditorActionLists'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Editoractions@EditorActionLists';
+{$ENDIF CPUX64}
 
 /// <summary>The editor bindings Key Bindings has switched on ( the <c>ShortCutUses</c> source ).</summary>
 /// <returns>Their shortcuts.</returns>
@@ -447,23 +450,9 @@ end;
 procedure SkipLineWhiteSpace( const EditPosition: IOTAEditPosition );
 begin
   var EndCol        := GetEndColumn( EditPosition );
-  while ( EditPosition.Column < EndCol ) and ( EditPosition.Character in [ #9, ' ' ] ) and
+  while ( EditPosition.Column < EndCol ) and CharInSet( EditPosition.Character, [ #9, ' ' ] ) and
     EditPosition.MoveRelative( 0, 1 ) do
     ;
-end;
-
-/// <summary>Whether Tab and Shift+Tab act on the selected block, or as if nothing were selected.  With the editor's
-/// Persistent Blocks a block stays selected while the caret moves away, and indenting it then changes lines the user is
-/// not looking at.</summary>
-/// <param name="ACaretRow">The caret's row.</param>
-/// <param name="AStartRow">The block's first row.</param>
-/// <param name="AEndRow">The block's last row.</param>
-/// <param name="APersistentBlocks">The editor's Persistent Blocks option.</param>
-/// <returns>True when they act on the block:  always without that option, else with the caret on one of its rows.
-/// </returns>
-function TabActsOnBlock( ACaretRow, AStartRow, AEndRow: Integer; APersistentBlocks: Boolean ): Boolean;
-begin
-  Result            := not APersistentBlocks or InRange( ACaretRow, AStartRow, AEndRow );
 end;
 
 { TFrameOptionPageKeybindings }
@@ -865,15 +854,15 @@ begin
     begin
       if Ch = '$' then
       begin
-        while StepNext and ( Ch in [ '0'..'9', 'A'..'F', 'a'..'f' ] ) do ; // hex
+        while StepNext and CharInSet( Ch, [ '0'..'9', 'A'..'F', 'a'..'f' ] ) do ; // hex
       end
       else
       begin
-        while ( Ch in [ '0'..'9' ] ) and StepNext do ;
+        while CharInSet( Ch, [ '0'..'9' ] ) and StepNext do ;
       end;
     end;
   end
-  else if Ch in [ '0'..'9', '$', '.' ] then // number, hex number
+  else if CharInSet( Ch, [ '0'..'9', '$', '.' ] ) then // number, hex number
   begin
     Handled         := True;
     StartCh         := Ch;
@@ -881,26 +870,26 @@ begin
     begin
       if ( StartCh = '$' ) or ( ( StartCh = '0' ) and ( Ch = 'x' ) ) then // hex
       begin
-        while StepNext and ( Ch in [ '0'..'9', 'A'..'F', 'a'..'f' ] ) do ;
+        while StepNext and CharInSet( Ch, [ '0'..'9', 'A'..'F', 'a'..'f' ] ) do ;
       end
-      else if ( StartCh <> '.' ) or ( Ch not in [ 'E', 'e' ] ) then
+      else if ( StartCh <> '.' ) or not CharInSet( Ch, [ 'E', 'e' ] ) then
       begin
         if ( StartCh = '.' ) and ( Ch = '.' ) then // ".."
           StepNext
         else
         begin // 1.23e-45
-          while ( Ch in [ '0'..'9' ] ) and StepNext do ; // digit
+          while CharInSet( Ch, [ '0'..'9' ] ) and StepNext do ; // digit
           if ( Ch = '.' ) then
             StepNext;
-          while ( Ch in [ '0'..'9' ] ) and StepNext do ; // digit
-          if Ch in [ 'E', 'e' ] then
+          while CharInSet( Ch, [ '0'..'9' ] ) and StepNext do ; // digit
+          if CharInSet( Ch, [ 'E', 'e' ] ) then
           begin
             if StepNext then
             begin
-              if Ch in [ '-', '+' ] then
+              if CharInSet( Ch, [ '-', '+' ] ) then
                 StepNext;
             end;
-            while ( Ch in [ '0'..'9' ] ) and StepNext do ; // digit
+            while CharInSet( Ch, [ '0'..'9' ] ) and StepNext do ; // digit
           end;
         end;
       end;
@@ -911,7 +900,7 @@ begin
     Handled         := True;
     if StepNext then
     begin
-      while ( Ch in [ '_', '0'..'9' ] ) or IsCharAlphaNumeric( Ch ) {EditPosition.IsWordCharacter} do
+      while CharInSet( Ch, [ '_', '0'..'9' ] ) or IsCharAlphaNumeric( Ch ) {EditPosition.IsWordCharacter} do
         if not StepNext then
           Break;
     end;
@@ -965,106 +954,76 @@ var
   OldCol, OldRow    : Integer;
   TopLeft           : TOTAEditPos;
 begin
-  EditPosition.Save;
+  TopLeft           := View.TopPos;
   if EditBuffer <> nil then
     EditBuffer.EditBlock.Save;
-  TopLeft           := View.TopPos;
+  try
+    EditPosition.Save;
+    try
+      OldCol        := EditPosition.Column;
+      OldRow        := EditPosition.Row;
 
-  OldCol            := EditPosition.Column;
-  OldRow            := EditPosition.Row;
+      CurCol        := OldCol;
+      EndCol        := GetEndColumn( EditPosition ); // makes the block invisible
 
-  CurCol            := OldCol;
-  EndCol            := GetEndColumn( EditPosition ); // makes the block invisible
-
-  repeat
-    if ForwardMove then
-    begin
-      if CurCol >= EndCol then
-      begin
-        if EditPosition.Row < EditPosition.LastRow then
+      repeat
+        if ForwardMove then
         begin
-          EditPosition.Move( EditPosition.Row + 1, 1 );
-          EndCol    := GetEndColumn( EditPosition );
-          // skip only whitespaces
-          while ( EditPosition.Column < EndCol ) and EditPosition.IsWhiteSpace do
-            if not EditPosition.MoveRelative( 0, 1 ) then
-              Break;
-        end;
-      end
-      else
-        InternCtrlMoveCursor( EditPosition, IsInComment );
-    end
-    else
-    begin
-      if CurCol = 1 then
-      begin
-        if EditPosition.Row > 1 then
-        begin
-          EditPosition.Move( EditPosition.Row - 1, 1 );
-          EditPosition.MoveEOL;
-          CurCol    := EditPosition.Column;
+          if CurCol >= EndCol then
+          begin
+            if EditPosition.Row < EditPosition.LastRow then
+            begin
+              EditPosition.Move( EditPosition.Row + 1, 1 );
+              EndCol := GetEndColumn( EditPosition );
+              // skip only whitespaces
+              while ( EditPosition.Column < EndCol ) and EditPosition.IsWhiteSpace do
+                if not EditPosition.MoveRelative( 0, 1 ) then
+                  Break;
+            end;
+          end
+          else
+            InternCtrlMoveCursor( EditPosition, IsInComment );
         end
         else
-          Break; // nothing to do
-      end
-      else if CurCol > EndCol then
-        CurCol      := EndCol;
-      { Find the column by stepping from the BOL to the CurCol }
-      EditPosition.Move( EditPosition.Row, 1 );
-      repeat
-        Col         := EditPosition.Column;
-        InternCtrlMoveCursor( EditPosition, IsInComment );
-      until EditPosition.Column >= CurCol;
-      EditPosition.Move( EditPosition.Row, Col );
-    end;
-  until True;
+        begin
+          if CurCol = 1 then
+          begin
+            if EditPosition.Row > 1 then
+            begin
+              EditPosition.Move( EditPosition.Row - 1, 1 );
+              EditPosition.MoveEOL;
+              CurCol := EditPosition.Column;
+            end
+            else
+              Break; // nothing to do
+          end
+          else if CurCol > EndCol then
+            CurCol  := EndCol;
+          { Find the column by stepping from the BOL to the CurCol }
+          EditPosition.Move( EditPosition.Row, 1 );
+          repeat
+            Col     := EditPosition.Column;
+            InternCtrlMoveCursor( EditPosition, IsInComment );
+          until ( EditPosition.Column >= CurCol ) or ( EditPosition.Column = Col ); // the IDE did not step on
+          EditPosition.Move( EditPosition.Row, Col );
+        end;
+      until True;
 
-  CurRow            := EditPosition.Row;
-  CurCol            := EditPosition.Column;
-  EditPosition.Restore;
-  View.TopPos       := TopLeft;
+      CurRow        := EditPosition.Row;
+      CurCol        := EditPosition.Column;
+    finally
+      EditPosition.Restore;
+      View.TopPos   := TopLeft;
+    end;
+  finally
+    if EditBuffer <> nil then
+      EditBuffer.EditBlock.Restore;
+  end;
 
   if EditBuffer = nil then
     EditPosition.Move( CurRow, CurCol )
   else
-  begin
-    EditBuffer.EditBlock.Restore;
     EditBuffer.EditBlock.ExtendRelative( CurRow - OldRow, CurCol - OldCol );
-  end;
-end;
-
-function SkipToNextLine( P: PAnsiChar ): PAnsiChar;
-begin
-  Result            := P;
-  while True do
-  begin
-    case Result^ of
-      #0:
-        Break;
-      #10:
-        begin
-          // A lone LF ends the line too.  The old code stepped over it AND the byte after it
-          // without stopping, which miscounted rows and, with the LF last, ran past the #0.
-          Inc( Result );
-          Break;
-        end;
-      #13:
-        begin
-          Inc( Result );
-          if Result^ = #10 then
-            Inc( Result );
-          Break;
-        end;
-    end;
-    Inc( Result );
-  end;
-end;
-
-function GetLenWithoutLastLineBreak( S: UTF8String ): Integer;
-begin
-  Result            := Length( S );
-  while ( Result > 0 ) and ( S[ Result ] in [ #10, #13 ] ) do
-    Dec( Result );
 end;
 
 const
@@ -1179,6 +1138,50 @@ begin
 end;
 {$ENDIF}
 
+/// <summary>Tells which lines of a buffer's view are hidden in a fold.</summary>
+/// <param name="AView">The view.</param>
+/// <returns>The test; nil when the IDE cannot tell.</returns>
+function HiddenLinesOfView( const AView: IOTAEditView ): TFunc<Integer, Boolean>;
+begin
+  Result            := nil;
+  var Services      : INTACodeEditorServices;
+  if not Supports( BorlandIDEServices, INTACodeEditorServices, Services ) then
+    Exit;
+  var Editor        := Services.GetEditorForView( AView );
+  if Editor <> nil then
+    Result          := HiddenLinesOf( Editor );
+end;
+
+/// <summary>Opens the fold a line is hidden in, and leaves the caret, the selection and the view where they are.</summary>
+/// <param name="AEditBuffer">The buffer.</param>
+/// <param name="ARow">The hidden line.</param>
+/// <param name="AIsHidden">Tells whether a line is hidden.  While this one still is, every fold is opened: the key would
+/// else do nothing at each press.</param>
+procedure OpenFoldAt( const AEditBuffer: IOTAEditBuffer; ARow: Integer; const AIsHidden: TFunc<Integer, Boolean> );
+begin
+  var View          := AEditBuffer.TopView;
+  var Folds         : IOTAElideActions;
+  if not Supports( View, IOTAElideActions, Folds ) then
+    Exit;
+  var TopLeft       := View.TopPos;
+  AEditBuffer.EditBlock.Save;
+  try
+    AEditBuffer.EditPosition.Save;
+    try
+      AEditBuffer.EditPosition.Move( ARow, 1 );
+      Folds.UnElideNearestBlock;
+      if AIsHidden( ARow ) then
+        Folds.UnElideAllBlocks;
+    finally
+      AEditBuffer.EditPosition.Restore;
+      View.TopPos   := TopLeft;
+    end;
+  finally
+    AEditBuffer.EditBlock.Restore;
+  end;
+  View.Paint;
+end;
+
 procedure TKeybindings.MoveLineBlockText( EditBuffer: IOTAEditBuffer; Down: Boolean );
 type
   TBlock = record
@@ -1191,21 +1194,40 @@ type
   end;
 
 var
-  StartRow, EndRow, LastRow, Row, RowOffset: Integer;
+  StartRow, EndRow, RowOffset: Integer;
   BlockSize         : Integer;
   EditBlock         : IOTAEditBlock;
   EditPosition      : IOTAEditPosition;
   Source            : UTF8String;
-  Start, UnchangedP, BlockStart, BlockEnd, AffectedLineP: PAnsiChar;
+  Plan              : TLineMovePlan;
   Writer            : IOTAEditWriter;
-  S                 : UTF8String;
-  LastUnchangedRow  : Integer;
   Block             : TBlock;
+  Breakpoints       : TLineMoveBreakpoints;
 {$IFNDEF CPUX64}
   EkView            : PEkView;
   RestoreFlags      : Int64;
   EditWriter        : TEditWriter;
 {$ENDIF}
+
+  // In a routine of its own, so that nothing holds the writer once it returns: the undo group ends with its release
+  procedure WriteMove( const AWriter: IOTAEditWriter );
+  begin
+    var oWriter     := Pointer( AWriter );
+    WriteLineMove( Plan, Length( Source ),
+      procedure( AOffset: Integer )
+      begin
+        IOTAEditWriter( oWriter ).CopyTo( AOffset );
+      end,
+      procedure( AOffset: Integer )
+      begin
+        IOTAEditWriter( oWriter ).DeleteTo( AOffset );
+      end,
+      procedure( AText: UTF8String )
+      begin
+        IOTAEditWriter( oWriter ).Insert( PAnsiChar( AText ) );
+      end );
+  end;
+
 begin
   // A read-only buffer refuses the writer; do nothing rather than raise into the key handler.
   if EditBuffer.IsReadOnly then
@@ -1230,6 +1252,9 @@ begin
     Block.EndingRow := Block.Row;
     BlockSize       := 0;
   end;
+  if ( BlockSize <> 0 ) and not KeyActsOnBlock( Block.Row, Block.Col, Block.StartingRow, Block.EndingRow, Block.EndingColumn,
+    EditBuffer.BufferOptions.PersistentBlocks ) then
+    BlockSize       := 0;
   // If only the caret is in the last line and first column than ignore that line.
   if ( BlockSize > 0 ) and ( Block.EndingRow > Block.StartingRow ) and ( Block.EndingColumn = 1 ) then
   begin
@@ -1238,7 +1263,6 @@ begin
     Dec( Block.EndingRow );
   end;
 
-  LastRow           := EditBuffer.GetLinesInBuffer;
   if BlockSize = 0 then
     EndRow          := StartRow
   else
@@ -1247,124 +1271,87 @@ begin
     EndRow          := Block.EndingRow;
   end;
 
-  // MoveUp on first line is not allowed. MoveUp/Down is not allowed on the last line because it doesn't work and Delphi inserts #13#10 where it wants
-  if ( not Down and ( ( StartRow <= 1 ) or ( EndRow >= LastRow ) ) ) or ( Down and ( EndRow >= LastRow - 1 ) ) then
+  if not LineMoveAllowed( StartRow, EndRow, EditBuffer.GetLinesInBuffer, Down ) then
     Exit;
 
-  Source            := GetEditorSource( EditBuffer );
-  UnchangedP        := PAnsiChar( Source );
-  Start             := UnchangedP;
-  LastUnchangedRow  := StartRow;
-  if not Down then
-    Dec( LastUnchangedRow );
-  Row               := 1;
-  while ( UnchangedP^ <> #0 ) and ( Row < LastUnchangedRow ) do
+  // A fold the move would tear is opened instead, so that the next press moves lines the user can see
+  var IsHidden      := HiddenLinesOfView( EditBuffer.TopView );
+  var FoldRow       := FoldRowInTheWay( StartRow, EndRow, Down, IsHidden );
+  if FoldRow > 0 then
   begin
-    UnchangedP      := SkipToNextLine( UnchangedP );
-    Inc( Row );
+    OpenFoldAt( EditBuffer, FoldRow, IsHidden );
+    Exit;
   end;
 
-  if Row = LastUnchangedRow then
+  Source            := GetEditorSource( EditBuffer );
+  if PlanLineMove( Source, StartRow, EndRow, Down, Plan ) then
   begin
-    BlockStart      := UnchangedP;
-    if not Down then // we skippt the unchanged line
-    begin
-      BlockStart    := SkipToNextLine( BlockStart );
-      Inc( Row );
-    end;
-    BlockEnd        := BlockStart;
-    while ( BlockEnd^ <> #0 ) and ( Row <= EndRow ) do
-    begin
-      BlockEnd      := SkipToNextLine( BlockEnd );
-      Inc( Row );
-    end;
-
-    AffectedLineP   := nil;
-    if Down then
-      AffectedLineP := SkipToNextLine( BlockEnd );
-
-    SetString( S, BlockStart, BlockEnd - BlockStart );
-
-    Writer          := EditBuffer.CreateUndoableWriter;
-{$IFNDEF CPUX64}
-    // Acquire the IDE-internal EkView by hand-casting the IOTAEditWriter to the
-    // replica TEditWriter, whose fields sit at fixed 32-bit offsets. On Win64 the
-    // 8-byte pointer fields shift every offset, so this cast and the EdModes
-    // poking below are skipped; the block move itself uses only the documented
-    // IOTAEditWriter API and stays correct (only undo grouping / persistent-block
-    // restoration is degraded on x64).
-    EditWriter      := TEditWriter( DelphiInterfaceToObject( Writer ) );
-    if EditWriter = nil then
-      raise ENotSupportedException.Create( 'EditBuffer is not a Delphi object' );
-    if not EditWriter.ClassNameIs( 'TEditWriter' ) then
-      raise ENotSupportedException.CreateFmt( 'EditBuffer (%s) is not of type TEditWriter', [ EditWriter.ClassName ] );
-    EkView          := EditWriter.EkView;
-    // Without the view the lines still move, as on Win64: only the caret's own moves are then undo steps
-    if ( not EditorRecordIsAsExpected( EkView, EditBuffer.BufferOptions ) ) then
-      EkView        := nil;
-{$ENDIF}
-
-    // Copy unaffected part
-    Writer.CopyTo( UnchangedP - Start );
-    if Down then
-    begin
-      // Delete moved block
-      Writer.DeleteTo( BlockEnd - Start );
-      // Copy line that was moved up due to the moved block
-      Writer.CopyTo( AffectedLineP - Start );
-    end;
-
-    // Insert moved block
-    Writer.Insert( PAnsiChar( S ) );
-
-    if not Down then
-    begin
-      // Copy line that was moved down due to the moved block
-      Writer.CopyTo( BlockStart - Start );
-      // Delete moved block
-      Writer.DeleteTo( BlockEnd - Start );
-    end;
-    // Copy unaffected part
-    Writer.CopyTo( Length( Source ) );
-    Writer          := nil; // end undo group
-
-    if Down then
-      RowOffset     := 1
-    else
-      RowOffset     := -1;
-
-{$IFNDEF CPUX64}
-    RestoreFlags    := SetEkViewEdModes( EkView, emDisableUndo or emPersistentBlocks, 0 );
+    Breakpoints     := TLineMoveBreakpoints.Create( EditBuffer, StartRow, EndRow, Down, Plan.InsertAt = Plan.BlockStart );
     try
-{$ENDIF}
-      if BlockSize = 0 then
-        EditPosition.Move( Block.Row + RowOffset, Block.Col )
-      else
-      begin
-        EditBlock.Reset;
-        EditBlock.Style := btNonInclusive;
-
-        //PersistentBlocks := EditBuffer.BufferOptions.PersistentBlocks;
-        try
-          //EditBuffer.BufferOptions.PersistentBlocks := True;
-          EditPosition.Move( Block.StartingRow + RowOffset, 1 );
-          EditBlock.BeginBlock;
-          try
-            EditPosition.Move( Block.EndingRow + 1 + RowOffset, 1 );
-            //EditPosition.MoveEOL;
-          finally
-            EditBlock.EndBlock;
-          end;
-          EditPosition.Move( Block.StartingRow + RowOffset, 1 );
-        finally
-          //EditBuffer.BufferOptions.PersistentBlocks := PersistentBlocks;
-        end;
-      end;
+      Writer          := EditBuffer.CreateUndoableWriter;
 {$IFNDEF CPUX64}
-    finally
-      RestoreEkViewEdModes( EkView, RestoreFlags );
-    end;
+      // Acquire the IDE-internal EkView by hand-casting the IOTAEditWriter to the
+      // replica TEditWriter, whose fields sit at fixed 32-bit offsets. On Win64 the
+      // 8-byte pointer fields shift every offset, so this cast and the EdModes
+      // poking below are skipped; the block move itself uses only the documented
+      // IOTAEditWriter API and stays correct (only undo grouping / persistent-block
+      // restoration is degraded on x64).
+      EditWriter      := TEditWriter( DelphiInterfaceToObject( Writer ) );
+      if EditWriter = nil then
+        raise ENotSupportedException.Create( 'EditBuffer is not a Delphi object' );
+      if not EditWriter.ClassNameIs( 'TEditWriter' ) then
+        raise ENotSupportedException.CreateFmt( 'EditBuffer (%s) is not of type TEditWriter', [ EditWriter.ClassName ] );
+      EkView          := EditWriter.EkView;
+      // Without the view the lines still move, as on Win64: only the caret's own moves are then undo steps
+      if ( not EditorRecordIsAsExpected( EkView, EditBuffer.BufferOptions ) ) then
+        EkView        := nil;
 {$ENDIF}
+
+      // The line beside the block goes to its other side; the block itself is only copied
+      WriteMove( Writer );
+      Writer          := nil; // end undo group
+      Breakpoints.PutBack;
+
+      if Down then
+        RowOffset     := 1
+      else
+        RowOffset     := -1;
+
+{$IFNDEF CPUX64}
+      RestoreFlags    := SetEkViewEdModes( EkView, emDisableUndo or emPersistentBlocks, 0 );
+      try
+{$ENDIF}
+        if BlockSize = 0 then
+          EditPosition.Move( Block.Row + RowOffset, Block.Col )
+        else
+        begin
+          EditBlock.Reset;
+          EditBlock.Style := btNonInclusive;
+
+          //PersistentBlocks := EditBuffer.BufferOptions.PersistentBlocks;
+          try
+            //EditBuffer.BufferOptions.PersistentBlocks := True;
+            EditPosition.Move( Block.StartingRow + RowOffset, 1 );
+            EditBlock.BeginBlock;
+            try
+              EditPosition.Move( Block.EndingRow + 1 + RowOffset, 1 );
+              //EditPosition.MoveEOL;
+            finally
+              EditBlock.EndBlock;
+            end;
+            EditPosition.Move( Block.StartingRow + RowOffset, 1 );
+          finally
+            //EditBuffer.BufferOptions.PersistentBlocks := PersistentBlocks;
+          end;
+        end;
+{$IFNDEF CPUX64}
+      finally
+        RestoreEkViewEdModes( EkView, RestoreFlags );
+      end;
+{$ENDIF}
+    finally
+      Breakpoints.Free;
+    end;
   end;
 end;
 
@@ -1446,8 +1433,9 @@ begin
     if Active then
     begin
       EditBlock     := EditBuffer.EditBlock;
-      if ( EditBlock <> nil ) and ( EditBlock.Size > 0 ) and TabActsOnBlock( EditPosition.Row, EditBlock.StartingRow,
-        EditBlock.EndingRow, ( BorlandIDEServices as IOTAEditorServices ).EditOptions.BufferOptions.PersistentBlocks ) then
+      if ( EditBlock <> nil ) and ( EditBlock.Size > 0 ) and KeyActsOnBlock( EditPosition.Row, EditPosition.Column,
+        EditBlock.StartingRow, EditBlock.EndingRow, EditBlock.EndingColumn,
+        ( BorlandIDEServices as IOTAEditorServices ).EditOptions.BufferOptions.PersistentBlocks ) then
       begin
         if TabIndent and ( KeyCode = ShortCut( VK_TAB, [ ] ) ) then
         begin
@@ -1602,9 +1590,8 @@ begin
   Result            := False;
   FindDecl          := nil;
 {$IFDEF CPUX64}
-  // The 64-bit coreide does not export EditorActionLists, and reading the delayed import read the delay-load
-  // stub's code as a data module ( an access violation on Ctrl+Alt+PgUp ).  Find the action by name among the
-  // IDE's data modules instead; when it is not there the key is left to the IDE.
+  // The 64-bit coreide does not export EditorActionLists.  Find the action by name among the IDE's data
+  // modules instead; when it is not there the key is left to the IDE.
   for I := 0 to Screen.DataModuleCount - 1 do
   begin
     FindDecl        := Screen.DataModules[ I ].FindComponent( 'FindDeclaration' );

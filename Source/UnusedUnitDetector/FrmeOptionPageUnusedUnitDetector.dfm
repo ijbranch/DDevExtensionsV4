@@ -10,24 +10,24 @@ inherited FrameOptionPageUnusedUnitDetector: TFrameOptionPageUnusedUnitDetector
     ExplicitHeight = 271
     object lblIgnoreList: TLabel
       Left = 16
-      Top = 8
+      Top = 40
       Width = 112
       Height = 13
       Caption = 'Ignore List (one per line):'
     end
     object chkEnabled: TCheckBox
-      Left = 256
-      Top = 6
-      Width = 200
+      Left = 16
+      Top = 12
+      Width = 360
       Height = 17
       Caption = 'Enable Unused Unit Detector'
       TabOrder = 0
     end
     object memoIgnoreList: TMemo
       Left = 16
-      Top = 27
+      Top = 59
       Width = 360
-      Height = 230
+      Height = 198
       ScrollBars = ssVertical
       TabOrder = 1
     end

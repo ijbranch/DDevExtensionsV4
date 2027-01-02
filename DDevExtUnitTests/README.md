@@ -6,25 +6,25 @@ VCL and the IDE so they can be tested outside it.
 | Test unit | Unit under test | Tests |
 |-----------|-----------------|-------|
 | `TestDfmParserDUnitX.pas` | `gllDelphiDFMParser` - lossless DFM parse/serialise | 39 |
-| `TestDfmCompareDUnitX.pas` | `gllDfmCompare` - DFM change classification, byte round trip, BOM-free reading, inner assignments | 8 |
-| `TestDfmLinkGuardCoreDUnitX.pas` | `DfmLinkGuardCore` - which links to another module a save lost | 16 |
-| `TestDfmLinkCheckDUnitX.pas` | `DfmLinkCheck` ( `Tools\DfmNoiseMeasure` ) - links without a target, and lost links today | 13 |
+| `TestDfmCompareDUnitX.pas` | `gllDfmCompare` - DFM change classification, byte round trip, BOM-free reading, inner assignments | 10 |
+| `TestDfmLinkGuardCoreDUnitX.pas` | `DfmLinkGuardCore` - which links to another module a save lost | 22 |
+| `TestDfmLinkCheckDUnitX.pas` | `DfmLinkCheck` ( `Tools\DfmNoiseMeasure` ) - links without a target, and lost links today | 16 |
 | `TestPathCompactorDUnitX.pas` | `PathCompactorCore` - library-path macro compaction, search-path resolution | 64 |
 | `TestProjectGroupSorterDUnitX.pas` | `ProjectGroupSorterCore` - `.groupproj` sorting, already-sorted check | 19 |
 | `TestFolderProbeDUnitX.pas` | `FolderProbe` - whether a folder exists, a server that is off asked once | 8 |
 | `TestLibraryPathRegistryDUnitX.pas` | `LibraryPathRegistry` - the library path values read, written together and put back | 8 |
-| `TestLibraryPathBackupsDUnitX.pas` | `LibraryPathBackups` - shared backup history, legacy import, quarantine, the check before an import | 19 |
-| `TestUsesClauseManagerCoreDUnitX.pas` | `UsesClauseManagerCore` - uses-clause placement and entry-by-entry rewrite | 124 |
-| `TestDecirculariserCoreDUnitX.pas` | `DecirculariserCore` - circular reference analysis, start-up code, must-keep units, form links, `RemoveUsesEntry`, `UsesEditBetween` | 82 |
+| `TestLibraryPathBackupsDUnitX.pas` | `LibraryPathBackups` - shared backup history, legacy import, quarantine, the check before an import | 22 |
+| `TestUsesClauseManagerCoreDUnitX.pas` | `UsesClauseManagerCore` - uses-clause placement and entry-by-entry rewrite | 128 |
+| `TestDecirculariserCoreDUnitX.pas` | `DecirculariserCore` - circular reference analysis, start-up code, must-keep units, form links, `RemoveUsesEntry`, `UsesEditBetween` | 83 |
 | `TestMethodSeparatorsCoreDUnitX.pas` | `MethodSeparatorsCore` - method separator scan and colours, the recheck time of each editor window | 32 |
 | `TestDelphiLexerDUnitX.pas` | `DelphiLexer` - token kinds, line/column contract | 28 |
 | `TestDelphiParserContainersDUnitX.pas` | `DelphiParserContainers` - hashtable, lists, dictionary | 2 |
 | `TestDelphiExprDUnitX.pas` | `DelphiExpr` - `$IF` expression nodes and parser | 17 |
 | `TestDelphiPreprocDUnitX.pas` | `DelphiPreproc` - conditional branch selection | 15 |
 | `TestDelphiDesignerParserDUnitX.pas` | `DelphiDesignerParser` - `ParseError` reporting, package clauses at end of input, absolute includes | 11 |
-| `TestDeadCodeCoreDUnitX.pas` | `DeadCodeCore` - Dead Code Detector analysis, include files found through the search path, declaration shapes | 48 |
-| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 45 |
-| `TestCodeStyleCoreDUnitX.pas` | `CodeStyleCore` - Code Style Checker: nesting, long methods, field and variable prefixes, unit scope names, parameter-list length, file order, rule conflicts | 48 |
+| `TestDeadCodeCoreDUnitX.pas` | `DeadCodeCore` - Dead Code Detector analysis, include files found through the search path, declaration shapes | 50 |
+| `TestCodeQualityCoreDUnitX.pas` | `CodeQualityCore` - Code Quality Analyser: missing try/finally, commented-out code, catch-all, magic numbers; filter, sort and cells of the results list | 46 |
+| `TestCodeStyleCoreDUnitX.pas` | `CodeStyleCore` - Code Style Checker: nesting, long methods, field and variable prefixes, unit scope names, parameter-list length, file order, rule conflicts | 49 |
 | `TestUnreachableCodeCoreDUnitX.pas` | `UnreachableCodeCore` - Unreachable Code Detector scan | 29 |
 | `TestUnusedUnitCoreDUnitX.pas` | `UnusedUnitCore` - Unused Unit Detector analysis, form words, the ignore list | 37 |
 | `TestEmptyEventHandlerCoreDUnitX.pas` | `EmptyEventHandlerCore` - Empty Event Handler Detector analysis | 57 |
@@ -35,18 +35,18 @@ VCL and the IDE so they can be tested outside it.
 | `TestFeatureSwitchesDUnitX.pas` | `FeatureSwitches` - `DDevExtensions.DisabledFeatures` parsing | 6 |
 | `TestIDEHashListsDUnitX.pas` | `IDEHashLists` - string hash lists (Win64 hashing), pool reuse after `Clear` | 5 |
 | `TestVersionInfoKeysDUnitX.pas` | `VersionInfoKeys` - `VerInfo_Keys` split and join, the project-relative icon path | 12 |
-| `TestSimpleXmlDocDUnitX.pas` | `SimpleXmlDoc` - load and save, an empty document, options | 6 |
+| `TestSimpleXmlDocDUnitX.pas` | `SimpleXmlDoc` - load and save, an empty document, options | 8 |
 | `TestFileWatcherDUnitX.pas` | `FileWatcher` - more than 62 folders, rename saves, buffer overflow, folders that return, drive roots | 14 |
-| `TestHookingDUnitX.pas` | `Hooking` - prologue lengths, `CodeRestore`, full-replace hooks, patch bytes, pattern search, main-thread guard, another expert's patch on top of ours, suspending a hook to call the original | 27 on Win64, 39 on Win32 |
+| `TestHookingDUnitX.pas` | `Hooking` - prologue lengths, `CodeRestore`, full-replace hooks, patch bytes, pattern search, main-thread guard, another expert's patch on top of ours, suspending a hook to call the original | 26 on Win64, 38 on Win32 |
 | `TestDirMacrosDUnitX.pas` | `DirMacros` - `$(Name)` expansion, lenient and strict; `FrmBase.IsSkippableDfmReadError` | 6 |
 | `TestTodoAggregatorCoreDUnitX.pas` | `TodoAggregatorCore` - TODO/FIXME tag recognition | 14 |
-| `TestDfmPasConsistencyCoreDUnitX.pas` | `DfmPasConsistencyCore` - DFM/PAS comparison | 29 |
+| `TestDfmPasConsistencyCoreDUnitX.pas` | `DfmPasConsistencyCore` - DFM/PAS comparison | 33 |
 | `TestDependencyViewerCoreDUnitX.pas` | `DependencyViewerCore` - conditionals, cycles, depths, layer rules, a layer file that cannot be saved | 32 |
 | `TestImportHookingDUnitX.pas` | `ImportHooking` - import redirection and restoration | 4 |
 | `TestPaletteIconGuardDUnitX.pas` | `PaletteIconGuard` - silencing an import, and saying when there is none ( Win64 only ) | 2 |
 | `TestParallelBuildCoreDUnitX.pas` | `ParallelBuildCore` - `.dproj` resolution, build plan and schedule, command lines, EurekaLog rules, loaded-package names | 64 |
 | `TestParallelBuildRunnerDUnitX.pas` | `ParallelBuildRunner` - real processes, co-ordinator, cancel | 55 |
-| `TestStartParameterClassesDUnitX.pas` | `StartParameterClasses` - `.params` file macros round-trip, resolved values stay current, renames; the list follows the disk, and a pick never overwrites or deletes a file it did not read | 62 |
+| `TestStartParameterClassesDUnitX.pas` | `StartParameterClasses` - `.params` file macros round-trip, resolved values stay current, renames; the list follows the disk, and a pick never overwrites or deletes a file it did not read | 84 |
 | `TestIndexedLifetimeDUnitX.pas` | `IndexedLifetime` - an IDE registration removed once by its index, `Abandon`, `ReleaseAndNil` | 9 |
 | `TestTeardownDUnitX.pas` | `TeardownSteps` - every shutdown step run, the first failure re-raised, later ones reported | 7 |
 | `TestTreePageOptionsSlotDUnitX.pas` | `TreePageOptionsSlot` - one DDevExtensions page in the IDE's Options dialog | 11 |
@@ -63,16 +63,16 @@ VCL and the IDE so they can be tested outside it.
 | `TestFileActionsMenuActionDUnitX.pas` | `FileActionsMenuAction` - a menu action keeps its command whatever Delphi writes into its `Tag` | 1 |
 | `TestFileActionsCoreDUnitX.pas` | `FileActionsCore` - File Actions' rules and the settings' text round trip | 37 |
 | `TestCodeTemplateCoreDUnitX.pas` | `CodeTemplateCore` - code template XML written and read back, checks, saving and loading | 25 |
-| `TestWatchPropertyGroupsCoreDUnitX.pas` | `WatchPropertyGroupsCore` - property lines, the expression per property, group names, the stored text, what makes the values be read again | 66 |
-| `TestWatchPropertyGroupsViewsDUnitX.pas` | `WatchPropertyGroupsViews` - the kept row and place, the whole-value box | 8 |
-| `TestDebugVisualizerWizardCoreDUnitX.pas` | `DebugVisualizerCore` - names, problems, the files each kind makes ( compiled with dcc64 ), the all-or-none write | 34 |
+| `TestWatchPropertyGroupsCoreDUnitX.pas` | `WatchPropertyGroupsCore` - property lines, the expression per property, group names, the stored text, what makes the values be read again | 68 |
+| `TestWatchPropertyGroupsViewsDUnitX.pas` | `WatchPropertyGroupsViews` - the kept row and place, the whole-value box | 9 |
+| `TestDebugVisualizerWizardCoreDUnitX.pas` | `DebugVisualizerCore` - names, problems, the files each kind makes ( compiled with dcc64 ), the all-or-none write | 35 |
 | `TestDebugVisualizerViewsDUnitX.pas` | `DebugVisualizerViews` - a typed type added by Enter and Next, accelerators | 6 |
-| `TestConsoleCoreDUnitX.pas` | `ConsoleCore` - shells, the run command, the decoder, the bounded output buffer, history, output cap, settings, teardown, live cmd and Windows PowerShell sessions | 55 |
+| `TestConsoleCoreDUnitX.pas` | `ConsoleCore` - shells, the run command, the decoder, the bounded output buffer, history, output cap, settings, teardown, live cmd and Windows PowerShell sessions | 56 |
 | `TestConsoleViewsDUnitX.pas` | `ConsoleViews` - scrolling kept, default buttons, accelerators, toolbar buttons | 6 |
 | `TestCodeEditorFanOutDUnitX.pas` | `CodeEditorFanOut` - the shared code-editor notifier's guard: order, a raising client dropped and told once, changes during a round | 8 |
 | `TestVisualFormsCoreDUnitX.pas` | `VisualFormsCore` - the picture cache on real files ( stale pictures, renames, damaged or held index ), filter, type-to-find, columns, zoom, kind of a listed form | 51 |
 | `TestVisualFormsPictureDUnitX.pas` | `VisualFormsPicture` - a form drawn without being shown, its client area exactly, saved, shrunk by averaging; the icons a designer puts on a data module; missing, held and damaged pictures | 13 |
-| `TestVisualFormsViewsDUnitX.pas` | `VisualFormsViews` - the window's frame against a stand-in feature: filter, choice, search, keys, menu, thumbnails read once, scrolling, zoom, status line, detach | 28 |
+| `TestVisualFormsViewsDUnitX.pas` | `VisualFormsViews` - the window's frame against a stand-in feature: filter, choice, search, keys, menu, thumbnails read once, scrolling, zoom, status line, detach | 29 |
 | `TestBookmarkGuideCoreDUnitX.pas` | `BookmarkGuideCore` - bookmarks above and below, the go-to line, the enclosing routine, previews, the stored settings | 12 |
 | `TestActionHintsDUnitX.pas` | `ActionHintsCore`, `ActionHintsViews` - an action hint's text, the multicaster check, which hints change, the change, the window's data check, the release of the hint window | 11 |
 | `TestOptionsPageGroupsDUnitX.pas` | `OptionsPageGroups` - each options page's group, unknown pages refused, the table sound and short, the page Options reopens at | 7 |
@@ -80,7 +80,7 @@ VCL and the IDE so they can be tested outside it.
 | `TestChildProcessJobDUnitX.pas` | `ChildProcessJob` - a child gets only its own handles, closing the job ends it, a missing program reported, whether a process is running | 6 |
 | `TestDirectiveRulesDUnitX.pas` | `DirectiveRules` - include directives, `{$IF}` conditions over defines, what cannot be judged | 5 |
 | `TestConditionalTokensDUnitX.pas` | `ConditionalTokens` - the tokens of a unit under each combination of its conditions | 7 |
-| `TestTextDecodingDUnitX.pas` | `TextDecoding` - strict UTF-8 for our own files, BOM / UTF-8 / ANSI for source files, the Decirculariser through the same rule; a source written whole or not at all | 6 |
+| `TestTextDecodingDUnitX.pas` | `TextDecoding` - strict UTF-8 for our own files, BOM / UTF-8 / ANSI for source files, the Decirculariser through the same rule; a source written whole or not at all | 7 |
 | `TestFaultRulesDUnitX.pas` | `FaultRules` - which exceptions are a fault of ours; `VariantDefaults` - text that is no number gives the default | 4 |
 | `TestShortCutUsesDUnitX.pas` | `ShortCutUses` - every feature's shortcuts, the clash check made once per Options save, only changed keys checked; options-page notes size themselves | 14 |
 | `TestBuildStatisticsCoreDUnitX.pas` | `BuildStatisticsCore` - each unit's own compile time, group builds, the CSV figures | 18 |
@@ -94,20 +94,21 @@ VCL and the IDE so they can be tested outside it.
 | `TestPluginVersionDUnitX.pas` | `AppConsts` - the version shown is the running file's; both projects carry the number of `version.inc` | 6 |
 | `TestOptionsListHelpDUnitX.pas` | `OptionsListHelp` - F1 in the list of pages of the Options dialog: which entry opens which page of the guide, which stay the IDE's, and that the dialog's window procedure is put back | 13 |
 | `TestUserGuideDUnitX.pas` | `UserGuide`, `UserGuideTopics` - the guide is looked for beside the plug-in; every window and options page answers F1 and its page is a page of the guide; the guide's names for switching a feature off are the registered ones | 10 |
-| `TestLabelMarginHelperDUnitX.pas` | `LabelMarginHelper` - label margins through the form streaming | 8 |
+| `TestLabelMarginHelperDUnitX.pas` | `LabelMarginHelper` - label margins through the form streaming | 9 |
+| `TestKeybindingsCoreDUnitX.pas` | `KeybindingsCore` - which lines Tab and Move Line/Block act on, the fold in the way, the moved text byte for byte, where each line goes | 12 |
 | `TestPathListMovesDUnitX.pas` | `PathListMoves` - the selected rows of a list moved together | 14 |
-| `TestPathVariablesDUnitX.pas` | `PathCompactorEnvVars`, `IdeFolders` - the IDE's variables and folders, read and removed | 17 |
+| `TestPathVariablesDUnitX.pas` | `PathCompactorEnvVars`, `IdeFolders` - the IDE's variables and folders, read and removed | 18 |
 | `TestReloadFilesCoreDUnitX.pas` | `ReloadFilesCore` - the Diff copy in the file's own encoding, and which changed files are asked about | 5 |
-| `TestSettingsDocumentDUnitX.pas` | `SettingsDocument` - property streaming, damaged and locked files, one save for many pages, two IDEs | 42 |
+| `TestSettingsDocumentDUnitX.pas` | `SettingsDocument` - property streaming, damaged and locked files, one save for many pages, two IDEs | 48 |
 | `TestDiagnosticReportDUnitX.pas` | `DiagnosticReport` - what the diagnostic report says, and that no path or private name is left in it | 34 |
 | `TestStartupNoticesDUnitX.pas` | `StartupNotices` - messages kept until the IDE is up, and all of them kept for the diagnostic report | 8 |
 | `TestFeatureLoadersDUnitX.pas` | `FeatureLoaders` - a feature that cannot start is named, the others start | 2 |
 | `TestKeyFaultGuardDUnitX.pas` | `KeyFaultGuard` - no exception leaves a shortcut's handler, shown once per feature | 5 |
 | `TestInstallStepsDUnitX.pas` | `InstallSteps` - the installer's file copy and registry removal | 16 |
 | `TestUseUnitCoreDUnitX.pas` | `UseUnitCore` - every move of a uses clause in both directions, refusals, wildcards | 37 |
-| `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 15 |
+| `TestCreatedVariablesDUnitX.pas` | `CreatedVariables` - the Path Compactor's record of its variables in the registry: both IDEs at once, the one takeover of older builds' lists, failed writes | 18 |
 | `TestVclAtomSweepDUnitX.pas` | `VclAtomSweepCore` - which global atoms no living program owns | 76 |
-| | **Total** | **2135 on Win64, 2145 on Win32 ( 2027-01-01 )** |
+| | **Total** | **2215 on Win64, 2225 on Win32 ( 2027-01-02 )** |
 
 Some of these units are not RTL-only cores (`FrmExcelExport`, `Hooking`, `ImportHooking`, `FileWatcher`):
 the fixtures test them in-process without the IDE.
@@ -275,7 +276,7 @@ One test per file below, plus a sweep that round-trips every `.dfm` in `TestData
 
 ## Test Results
 
-**✅ All 39 DFM-parser tests passing** (2135 tests across the whole suite on Win64: 2134 passing and 1 that ignores itself in a service, 2027-01-01):
+**✅ All 39 DFM-parser tests passing** (2215 tests across the whole suite on Win64, all passing outside a service, where 1 ignores itself, 2027-01-02):
 - Synthetic test cases covering all DFM features
 - Five sample forms the size of real ones
 

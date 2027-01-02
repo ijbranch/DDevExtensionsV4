@@ -33,7 +33,8 @@ function DecodeUtf8Strict( const ABytes: TBytes; out AHasBom: Boolean ): string;
 /// <param name="ABytes">The file's bytes.</param>
 /// <returns>The text, without the byte-order mark.</returns>
 /// <exception cref="System.SysUtils.EEncodingError">The bytes after a byte-order mark are not valid in the encoding it
-/// names.  Not read as ANSI: the mark says they are not, and a reader that writes the text back would damage it.</exception>
+/// names, a UTF-16 file cut in the middle of a character among them.
+/// Not read as ANSI: the mark says they are not, and a reader that writes the text back would damage it.</exception>
 function DecodeSourceText( const ABytes: TBytes ): string;
 
 /// <summary>Writes a source text as UTF-8 with its byte-order mark.</summary>
@@ -66,6 +67,9 @@ function DecodeSourceText( const ABytes: TBytes ): string;
 begin
   var oEncoding     : TEncoding := nil;
   var iPreamble     := TEncoding.GetBufferEncoding( ABytes, oEncoding, nil );
+  // The RTL drops the odd byte without a word ( TBigEndianUnicodeEncoding descends from TUnicodeEncoding )
+  if ( iPreamble > 0 ) and ( oEncoding is TUnicodeEncoding ) and Odd( Length( ABytes ) - iPreamble ) then
+    raise EEncodingError.Create( 'The UTF-16 text ends in the middle of a character' );
   if ( oEncoding <> nil ) and ( iPreamble > 0 ) then
     Exit( oEncoding.GetString( ABytes, iPreamble, Length( ABytes ) - iPreamble ) );
 

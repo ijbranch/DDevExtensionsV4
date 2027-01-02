@@ -21,11 +21,20 @@ procedure InitPlugin( Unload: Boolean );
 
 implementation
 
+{$IFDEF CPUX64}
+
+procedure InitPlugin( Unload: Boolean );
+begin
+  // Nothing: the 64-bit IDE does not export the function under this name, and a code redirect is 32-bit only
+end;
+
+{$ELSE}
+
 uses
   Hooking, IDEHooks;
 
 procedure TIDEPopupListBox_EditorKey( Instance: TObject; Sender: TObject; var Key: Char );
-  external coreide_bpl name '@Idepopuplistbox@TIDEPopupListBox@EditorKey$qqrp14System@TObjectrb'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Idepopuplistbox@TIDEPopupListBox@EditorKey$qqrp14System@TObjectrb';
 
 var
   OrgIDEPopupListBox_EditorKey: procedure( Instance: TObject; Sender: TObject; var Key: Char );
@@ -49,6 +58,8 @@ begin
   else
     RestoreOrgCall( @TIDEPopupListBox_EditorKey, @OrgIDEPopupListBox_EditorKey );
 end;
+
+{$ENDIF CPUX64}
 
 end.
 

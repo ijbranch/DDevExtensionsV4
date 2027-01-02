@@ -224,6 +224,8 @@ uses
   TestReloadFilesCoreDUnitX in 'TestReloadFilesCoreDUnitX.pas',
   ExternalModMonitorCore in '..\Source\ExternalModMonitor\ExternalModMonitorCore.pas',
   TestExternalModMonitorCoreDUnitX in 'TestExternalModMonitorCoreDUnitX.pas',
+  KeybindingsCore in '..\Source\Keybindings\KeybindingsCore.pas',
+  TestKeybindingsCoreDUnitX in 'TestKeybindingsCoreDUnitX.pas',
   LabelMarginHelper in '..\Source\FormDesignerHelpers\LabelMarginHelper.pas',
   TestLabelMarginHelperDUnitX in 'TestLabelMarginHelperDUnitX.pas',
   Hooking in '..\Source\Shared\Hooking.pas',

@@ -2106,6 +2106,9 @@ begin
         Height      := Min( Height, Area.Height );
         Left        := EnsureRange( Left, Area.Left, Area.Right - Width );
         Top         := EnsureRange( Top, Area.Top, Area.Bottom - Height );
+        // A width stored with a wider window would push the working panel, its buttons and the splitter out of this one
+        pnlCurrent.Width := EnsureRange( pnlCurrent.Width, SplitterPanels.MinSize, Max( SplitterPanels.MinSize,
+          ClientWidth - SplitterPanels.Width - SplitterPanels.MinSize ) );
         // After the window's height, which decides how much room there is
         if Reg.ValueExists( 'BackupsHeight' ) then
           FBackupsHeight := Reg.ReadInteger( 'BackupsHeight' );

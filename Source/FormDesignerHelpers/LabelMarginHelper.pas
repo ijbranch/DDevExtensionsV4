@@ -8,7 +8,7 @@
 
 /// <summary>
 /// Patches TLabel so that, in the form designer, a new label starts with a bottom margin of zero.  Toggle the
-/// behaviour via SetLabelMarginActive.
+/// behaviour via SetLabelMarginActive.  A label a composite control makes for itself is left alone.
 /// </summary>
 /// <remarks>
 /// The program being designed has the plain VCL label, whose default bottom margin is 3.  So the zero is an ordinary
@@ -36,7 +36,7 @@ function SetLabelMarginActive( Active: Boolean ): Boolean;
 implementation
 
 uses
-  ModulePin;
+  Vcl.Forms, ModulePin;
 
 type
   /// <summary>Gives access to TLabel's protected ReadState.</summary>
@@ -54,11 +54,23 @@ var
   /// <summary>The bottom margin that label had from the VCL.</summary>
   NewestLabelBottom : TMarginSize;
 
+/// <summary>Whether a label belongs to a control that is only used in the designer: a composite control that makes a
+/// label of its own.  The form file does not hold that label, so a changed margin would show in the designer only.
+/// </summary>
+/// <param name="ALabel">The label.</param>
+/// <returns>True when its owner is a control, but neither a form or frame nor itself the designer's root.</returns>
+function IsPartOfControl( const ALabel: TLabel ): Boolean;
+begin
+  var oOwner        := ALabel.Owner;
+  Result            := ( oOwner is TControl ) and not ( oOwner is TCustomForm ) and not ( oOwner is TCustomFrame ) and
+    not ( csDesignInstance in oOwner.ComponentState );
+end;
+
 procedure Label_AfterConstruction( Self: TLabel );
 type
   TAfterConstructionProc = procedure( Self: TLabel );
 begin
-  if IsActive and ( csDesigning in Self.ComponentState ) then
+  if IsActive and ( csDesigning in Self.ComponentState ) and not IsPartOfControl( Self ) then
   begin
     NewestLabel     := Self;
     NewestLabelBottom := Self.Margins.Bottom;

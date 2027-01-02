@@ -237,23 +237,25 @@ type
     procedure Warn( const AText: string );
   public
     /// <summary>Makes the dialog.</summary>
-    /// <param name="AGroup">The group edited; a blank one for a new group.</param>
+    /// <param name="AGroup">The group the boxes start with; a blank one for a new group.</param>
+    /// <param name="AOriginalName">The stored name of the group edited, which it may keep; empty for a new group.</param>
     /// <param name="AGroups">The groups as they are.</param>
     /// <param name="AWidth">The client width; raised to what the font needs.</param>
     /// <param name="AHeight">The client height; raised to what the font needs.</param>
     /// <param name="AThemer">Themes the dialog's message boxes; nil for none.</param>
-    constructor CreateFor( const AGroup: TWatchPropertyGroup; const AGroups: TWatchPropertyGroups;
-      const AWidth, AHeight: Integer; const AThemer: TWatchFormThemer );
+    constructor CreateFor( const AGroup: TWatchPropertyGroup; const AOriginalName: string;
+      const AGroups: TWatchPropertyGroups; const AWidth, AHeight: Integer; const AThemer: TWatchFormThemer );
     /// <summary>Shows the dialog modally.</summary>
-    /// <param name="AGroup">In: the group edited ( a blank name for a new one ).  Out: the group as entered, when OK
-    /// is chosen.</param>
+    /// <param name="AGroup">In: the group the boxes start with.  Out: the group as entered, when OK is chosen.</param>
+    /// <param name="AOriginalName">The stored name of the group edited, which it may keep; empty for a new group.</param>
     /// <param name="AGroups">The groups as they are.</param>
     /// <param name="AWidth">In: the client width to open at.  Out: the width it was closed at.</param>
     /// <param name="AHeight">In: the client height to open at.  Out: the height it was closed at.</param>
     /// <param name="AThemer">Themes the dialog; nil for none.</param>
     /// <returns>True when OK was chosen.</returns>
-    class function Execute( var AGroup: TWatchPropertyGroup; const AGroups: TWatchPropertyGroups;
-      var AWidth, AHeight: Integer; const AThemer: TWatchFormThemer ): Boolean; static;
+    class function Execute( var AGroup: TWatchPropertyGroup; const AOriginalName: string;
+      const AGroups: TWatchPropertyGroups; var AWidth, AHeight: Integer; const AThemer: TWatchFormThemer ): Boolean;
+      static;
   end;
 
 /// <summary>Shows a message box, themed when a themer is given.</summary>
@@ -750,15 +752,15 @@ end;
 
 { TWatchGroupEditForm }
 
-constructor TWatchGroupEditForm.CreateFor( const AGroup: TWatchPropertyGroup; const AGroups: TWatchPropertyGroups;
-  const AWidth, AHeight: Integer; const AThemer: TWatchFormThemer );
+constructor TWatchGroupEditForm.CreateFor( const AGroup: TWatchPropertyGroup; const AOriginalName: string;
+  const AGroups: TWatchPropertyGroups; const AWidth, AHeight: Integer; const AThemer: TWatchFormThemer );
 begin
 
   inherited CreateNew( nil );
-  FOriginalName     := AGroup.Name;
+  FOriginalName     := AOriginalName;
   FGroups           := AGroups;
   FThemer           := AThemer;
-  if AGroup.Name = '' then
+  if AOriginalName = '' then
     Caption         := 'New Property Group'
   else
     Caption         := 'Modify Property Group';
@@ -886,11 +888,11 @@ begin
 
 end;
 
-class function TWatchGroupEditForm.Execute( var AGroup: TWatchPropertyGroup; const AGroups: TWatchPropertyGroups;
-  var AWidth, AHeight: Integer; const AThemer: TWatchFormThemer ): Boolean;
+class function TWatchGroupEditForm.Execute( var AGroup: TWatchPropertyGroup; const AOriginalName: string;
+  const AGroups: TWatchPropertyGroups; var AWidth, AHeight: Integer; const AThemer: TWatchFormThemer ): Boolean;
 begin
 
-  var oForm         := TWatchGroupEditForm.CreateFor( AGroup, AGroups, AWidth, AHeight, AThemer );
+  var oForm         := TWatchGroupEditForm.CreateFor( AGroup, AOriginalName, AGroups, AWidth, AHeight, AThemer );
   try
     if Assigned( AThemer ) then AThemer( oForm );
     Result          := oForm.ShowModal = mrOk;

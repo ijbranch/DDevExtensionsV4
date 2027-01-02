@@ -173,10 +173,6 @@ function VarToBoolDef( const V: Variant; Default: Boolean ): Boolean;
 /// <returns>The converted value.</returns>
 function VarToStrDef( const V: Variant; const Default: string ): string;
 
-/// <summary>Wraps Filename in double quotes when it contains spaces, dashes or pluses.</summary>
-/// <param name="Filename">File name to quote.</param>
-/// <returns>Filename in double quotes when it needs them and is not already quoted; otherwise unchanged.</returns>
-function QuoteFilename( const Filename: string ): string;
 /// <summary>Strips matching surrounding double quotes from S.</summary>
 /// <param name="S">String to dequote.</param>
 /// <returns>S without its surrounding double quotes, or S unchanged.</returns>
@@ -187,11 +183,6 @@ function Dequote( const S: string ): string;
 /// <param name="Paths">Semicolon-separated path list.</param>
 /// <param name="DeleteDuplicates">True to skip a path already in List.</param>
 procedure SplitPaths( List: TStrings; const Paths: string; DeleteDuplicates: Boolean = False ); // removes quotes
-/// <summary>Joins List using Delim, quoting individual paths that contain spaces.</summary>
-/// <param name="List">Paths to join.</param>
-/// <param name="Delim">Separator.</param>
-/// <returns>The joined list.</returns>
-function ConcatPaths( List: TStrings; const Delim: string ): string; // add quotes where necessary
 /// <summary>Joins List using Delim without quoting any of the entries.</summary>
 /// <param name="List">Items to join.</param>
 /// <param name="Delim">Separator.</param>
@@ -367,7 +358,7 @@ end;
 
 function IncludeTrailingPathDelimiter( const Dir: string ): string;
 begin
-  if ( Dir <> '' ) and not ( Dir[ Length( Dir ) ] in [ '/', '\' ] ) then
+  if ( Dir <> '' ) and not CharInSet( Dir[ Length( Dir ) ], [ '/', '\' ] ) then
     Result          := Dir + PathDelim
   else
     Result          := Dir;
@@ -375,7 +366,7 @@ end;
 
 function ExcludeTrailingPathDelimiter( const Dir: string ): string;
 begin
-  if ( Dir <> '' ) and ( Dir[ Length( Dir ) ] in [ '/', '\' ] ) then
+  if ( Dir <> '' ) and CharInSet( Dir[ Length( Dir ) ], [ '/', '\' ] ) then
     Result          := Copy( Dir, 1, Length( Dir ) - 1 )
   else
     Result          := Dir;
@@ -518,19 +509,6 @@ begin
   Result            := False;
 end;
 
-function QuoteFilename( const Filename: string ): string;
-begin
-  if ( Pos( ' ', Filename ) > 0 ) or ( Pos( '-', Filename ) > 0 ) or ( Pos( '+', Filename ) > 0 ) then
-  begin
-    if Filename[ 1 ] <> '"' then
-      Result        := '"' + Filename + '"'
-    else
-      Result        := Filename;
-  end
-  else
-    Result          := Filename;
-end;
-
 function Dequote( const S: string ): string;
 begin
   if ( Length( S ) > 1 ) and ( S[ 1 ] = '"' ) and ( S[ Length( S ) ] = '"' ) then
@@ -570,19 +548,6 @@ begin
       if not DeleteDuplicates or ( List.IndexOf( Dir ) = -1 ) then
         List.Add( Dir );
     end;
-  end;
-end;
-
-function ConcatPaths( List: TStrings; const Delim: string ): string;
-var
-  i                 : Integer;
-begin
-  Result            := '';
-  if List.Count > 0 then
-  begin
-    Result          := QuoteFilename( List[ 0 ] );
-    for i := 1 to List.Count - 1 do
-      Result        := Result + Delim + QuoteFilename( List[ i ] );
   end;
 end;
 

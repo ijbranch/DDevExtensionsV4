@@ -128,12 +128,17 @@ function LoadXmlDocument( const Filename: string ): IXmlDocument;
 /// <param name="Version">XML version string; empty keeps the default.</param>
 /// <returns>The new, active document.</returns>
 function NewXmlDocument( const Version: string = '' ): IXmlDocument;
+/// <summary>A text with the characters XML 1.0 forbids replaced: a control character by a space, half a surrogate pair,
+/// U+FFFE and U+FFFF by U+FFFD.  Every attribute and text set through this unit goes through it.</summary>
+/// <param name="AText">The text.</param>
+/// <returns>The text, unchanged when XML can hold all of it.</returns>
+function XmlSafeText( const AText: string ): string;
 
 implementation
 
 uses
   Winapi.Windows,
-  System.SysUtils, System.Contnrs, System.IOUtils, AtomicFileReplace;
+  System.SysUtils, System.Contnrs, System.IOUtils, System.Variants, System.Character, AtomicFileReplace;
 
 type
   IInternalXmlNode = interface
@@ -187,12 +192,11 @@ type
     function GetAttributes: IXmlAttributes;
     function GetText: string;
     procedure SetText( const Value: string );
-    //procedure SetNodeName(const Value: string);
     procedure SetNodeValue( const Value: Variant );
 
     function AddChild( const NodeName: string ): IXmlNode;
 
-    property NodeName: string read GetNodeName {write SetNodeName};
+    property NodeName: string read GetNodeName;
     property NodeValue: Variant read GetNodeValue write SetNodeValue;
     property ChildNodes: IXmlChildNodes read GetChildNodes;
     property Attributes: IXmlAttributes read GetAttributes;
@@ -212,6 +216,40 @@ begin
   Result.Active     := True;
   if Version <> '' then
     Result.Version  := Version;
+end;
+
+function XmlSafeText( const AText: string ): string;
+begin
+  Result            := AText;
+  var iChar         := 1;
+  while iChar <= Length( Result ) do
+  begin
+    case Result[ iChar ] of
+      #0..#8, #11, #12, #14..#31:
+        Result[ iChar ] := ' ';
+      #$D800..#$DFFF:
+        if Result[ iChar ].IsHighSurrogate and ( iChar < Length( Result ) ) and Result[ iChar + 1 ].IsLowSurrogate then
+          Inc( iChar ) // a whole pair: one valid character
+        else
+          Result[ iChar ] := #$FFFD;
+      #$FFFE, #$FFFF:
+        Result[ iChar ] := #$FFFD;
+    end;
+    Inc( iChar );
+  end;
+end;
+
+/// <summary>A value as the document may be given it: a text made safe ( <see cref="XmlSafeText"/> ), anything else as it
+/// is.  MSXML takes a forbidden character in an attribute and writes a file it cannot load, and refuses one in a text
+/// without saying where.</summary>
+/// <param name="AValue">The value.</param>
+/// <returns>The value to set.</returns>
+function XmlSafeValue( const AValue: Variant ): Variant;
+begin
+  if VarIsStr( AValue ) then
+    Result          := XmlSafeText( VarToStr( AValue ) )
+  else
+    Result          := AValue;
 end;
 
 { TXmlDocument }
@@ -402,7 +440,7 @@ end;
 
 procedure TXmlAttributes.SetAttribute( const Index: string; const Value: Variant );
 begin
-  FNode.Attributes[ Index ] := Value;
+  FNode.Attributes[ Index ] := XmlSafeValue( Value );
 end;
 
 { TXmlNode }
@@ -457,19 +495,14 @@ begin
   Result            := FNode.Text
 end;
 
-{procedure TXmlNode.SetNodeName(const Value: string);
-begin
-  FNode.NodeName := Value;
-end;}
-
 procedure TXmlNode.SetNodeValue( const Value: Variant );
 begin
-  FNode.NodeValue   := Value;
+  FNode.NodeValue   := XmlSafeValue( Value );
 end;
 
 procedure TXmlNode.SetText( const Value: string );
 begin
-  FNode.Text        := Value;
+  FNode.Text        := XmlSafeText( Value );
 end;
 
 { TXmlChildNodes }

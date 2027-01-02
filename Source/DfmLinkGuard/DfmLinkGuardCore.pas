@@ -39,6 +39,10 @@ type
     ModuleName: string;
     /// <summary>The linked component's name in that module ( <c>dsCustomers</c> ).</summary>
     ComponentName: string;
+    /// <summary>The key of the component that held the link, for <c>TDfmComponentIndex.Find</c>; empty for the root.</summary>
+    HolderKey: string;
+    /// <summary>Whether that component was written as <c>inherited</c>: a text without it does not say that it is gone.</summary>
+    IsHolderInherited: Boolean;
   end;
 
   /// <summary>Decides whether a removed link is to be reported ( for a tool: whether its target still exists ).</summary>
@@ -81,10 +85,12 @@ type
   end;
 
 /// <summary>
-/// Finds the links to another module's components that a save removed.  A link counts only when its
-/// component is in both texts ( a deleted component takes its links with it ), its value no longer
+/// Finds the links to another module's components that a save removed, or wrote as <c>nil</c> ( a form whose
+/// ancestor sets the property ).  A link counts only when its component is in both texts, under the same parent
+/// or another ( a deleted component takes its links with it ), or is an <c>inherited</c> one that the new text leaves out
+/// because nothing in it is changed any more; when its value no longer
 /// appears anywhere in the new text ( a link moved to another property or component is not lost ),
-/// and <paramref name="TargetExists"/> says it is to be reported.
+/// and when <paramref name="TargetExists"/> says it is to be reported.
 /// </summary>
 /// <param name="OldText">The <c>.dfm</c> text before the save.</param>
 /// <param name="NewText">The <c>.dfm</c> text after the save.</param>
@@ -184,15 +190,17 @@ begin
   Result            := False;
 end;
 
-/// <summary>A lost link from where it was and its <c>Module.Component</c> value.</summary>
-/// <param name="Path">The dotted path of the component that held it.</param>
+/// <summary>A lost link from the change that lost it and its <c>Module.Component</c> value.</summary>
+/// <param name="Change">The change of the property that held it, for the component.</param>
 /// <param name="PropName">The property that held it; <c>Collection.Property</c> for a link inside a collection item.</param>
 /// <param name="Value">The <c>Module.Component</c> value.</param>
 /// <returns>The link.</returns>
-function LostLink( const Path, PropName, Value: string ): TDfmLostLink;
+function LostLink( const Change: TDfmChange; const PropName, Value: string ): TDfmLostLink;
 begin
   var iDot          := Pos( '.', Value );
-  Result.Path       := Path;
+  Result.Path       := Change.Path;
+  Result.HolderKey  := Change.HolderKey;
+  Result.IsHolderInherited := Change.IsHolderInherited;
   Result.PropName   := PropName;
   Result.Value      := Value;
   Result.ModuleName := Copy( Value, 1, iDot - 1 );
@@ -250,18 +258,18 @@ begin
   Result            := nil;
   var aChanges      := CompareDfmText( OldText, NewText );
 
-  // Candidates: a removed Module.Component property of a component still present ( a component removed whole is
-  // one ncComponent change, so its links never get here ), and each Name = Module.Component line a collection or
-  // other multi-line value lost while keeping its items.
+  // Candidates: a Module.Component property removed from a component still present, or nil there now ( a component
+  // removed whole is one ncComponent change, so its links never get here, unless it is an inherited one ), and each
+  // Name = Module.Component line a collection or other multi-line value lost while keeping its items.
   var aCandidates   : TArray<TDfmLostLink> := nil;
   for var rChange in aChanges do
     if rChange.Category = ncModuleLinkLost then
-      aCandidates   := aCandidates + [ LostLink( rChange.Path, rChange.PropName, Trim( rChange.OldValue ) ) ]
+      aCandidates   := aCandidates + [ LostLink( rChange, rChange.PropName, Trim( rChange.OldValue ) ) ]
     // Only with as many items as before: the IDE drops the link line and keeps its item, while a deleted item ( or a
     // collection removed whole ) is the user's own edit.
     else if ( rChange.Kind = dckPropertyChanged ) and ( ItemCount( rChange.OldValue ) = ItemCount( rChange.NewValue ) ) then
       for var rInner in LostInnerLinks( rChange.OldValue, rChange.NewValue ) do
-        aCandidates := aCandidates + [ LostLink( rChange.Path, rChange.PropName + '.' + rInner.Key, rInner.Value ) ];
+        aCandidates := aCandidates + [ LostLink( rChange, rChange.PropName + '.' + rInner.Key, rInner.Value ) ];
   if aCandidates = nil then
     Exit;
 

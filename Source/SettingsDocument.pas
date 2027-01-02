@@ -47,6 +47,8 @@ type
     FChangedNodes: TStringList;
     /// <summary>True while a note of this IDE's own failed save is there ( <see cref="NoteUnsavedChanges"/> ).</summary>
     FUnsavedNoted: Boolean;
+    /// <summary>True from <see cref="KeepProblemsForNextStart"/> on.</summary>
+    FKeepProblems: Boolean;
     /// <summary>
     /// This IDE's whole document as it was last loaded or saved, in the XML backend's own layout, with what a feature has
     /// read again since ( <see cref="RecordTaken"/> ); empty when unknown.
@@ -107,17 +109,40 @@ type
     /// <summary>Whether a feature marked as changed really differs from what this IDE last knew the file to hold.</summary>
     /// <returns>True when a change would be lost if it were never saved.</returns>
     function HasUnsavedChanges: Boolean;
-    /// <summary>The note of a save that failed: a small text file beside the settings file, there only while a change of
-    /// this IDE ( 32-bit or 64-bit ) has not been saved.</summary>
-    /// <returns>Its path.</returns>
-    function UnsavedNoteName: string;
+    /// <summary>A note for a later start: a small text file beside the settings file.  Its name says which IDE wrote it:
+    /// the bitness, and the process with the time that started, because Windows gives a process id out again.</summary>
+    /// <param name="AKind">What it is about: <c>cNoteUnsaved</c>, a save that failed, which is there only while a change of
+    /// this IDE has not been saved; or <c>cNoteProblem</c>, what a save found while the IDE closed.</param>
+    /// <returns>Its path, for this IDE.</returns>
+    function NoteName( const AKind: string ): string;
+    /// <summary>The notes of one kind that IDEs of this bitness left and that run no more.  One without a process in its name
+    /// is from a version up to 4.1.5 and always counts.</summary>
+    /// <param name="AKind">The kind, as for <see cref="NoteName"/>.</param>
+    /// <returns>Their paths.</returns>
+    function NotesLeft( const AKind: string ): TArray<string>;
+    /// <summary>Writes a note.  One that cannot be written is only logged.</summary>
+    /// <param name="AKind">The kind, as for <see cref="NoteName"/>.</param>
+    /// <param name="AText">What it says.</param>
+    /// <returns>True when it was written.</returns>
+    function WriteNote( const AKind, AText: string ): Boolean;
+    /// <summary>Reads a note and deletes it, so that it is told once.</summary>
+    /// <param name="AFileName">The note.</param>
+    /// <param name="AText">What it says; empty when it cannot be read.</param>
+    /// <returns>True when the user is to be told, without the text if need be.  False when it can be neither read nor
+    /// deleted: it would be told at every start, so it waits for one where it can.</returns>
+    function TakeNote( const AFileName: string; out AText: string ): Boolean;
+    /// <summary>Deletes a note, if it is there; a failure is only logged.</summary>
+    /// <param name="AFileName">The note.</param>
+    /// <returns>True when it is gone.</returns>
+    function DeleteNote( const AFileName: string ): Boolean;
     /// <summary>Notes that changes could not be saved, for the next start to tell the user, unless a later save writes
     /// them ( <see cref="ForgetUnsavedNote"/> ).  A note that cannot be written is only logged.</summary>
     /// <param name="AReason">Why the save failed.</param>
     procedure NoteUnsavedChanges( const AReason: string );
-    /// <summary>Tells the user of changes an earlier session noted and never saved, and deletes the note.</summary>
-    procedure ReportUnsavedNote;
-    /// <summary>Deletes the note, if there is one.</summary>
+    /// <summary>Tells the user of changes an earlier session noted and never saved, and of what one found as it closed, and
+    /// deletes those notes.  A note of an IDE that still runs is left alone: it may save its change yet.</summary>
+    procedure ReportNotes;
+    /// <summary>Deletes this IDE's own note of a failed save, if there is one.</summary>
     procedure ForgetUnsavedNote;
   public
     /// <summary>Creates an empty in-memory document with a <c>DDevExtensions</c> root element.</summary>
@@ -215,6 +240,10 @@ type
     /// </summary>
     procedure BlockSavesUntilRestart;
 
+    /// <summary>The IDE is closing, and a message would not be seen any more: what a save finds from now on, such as a
+    /// damaged settings file that it moved aside, is noted beside the settings file and told at the next start.</summary>
+    procedure KeepProblemsForNextStart;
+
     /// <summary>Begins a batch update; pairs with <see cref="EndUpdate"/> to defer writes.</summary>
     procedure BeginUpdate;
     /// <summary>
@@ -257,9 +286,18 @@ procedure LoadPropertiesFromXml( Instance: TPersistent; Node: IXmlNode );
 implementation
 
 uses
-  Winapi.Windows, System.Hash, System.IOUtils, System.Win.ComObj, Xml.xmldom, AtomicFileReplace, TextDecoding;
+  Winapi.Windows, System.Hash, System.IOUtils, System.Win.ComObj, Xml.xmldom, AtomicFileReplace, TextDecoding,
+  ChildProcessJob;
 
 const
+  /// <summary>The note of a save that failed.</summary>
+  cNoteUnsaved      = 'not-saved';
+  /// <summary>The note of what a save found while the IDE closed.</summary>
+  cNoteProblem      = 'found-at-close';
+  /// <summary>The IDE a note is from: each tells its own, as a user may run only one of them.</summary>
+  cNoteBitness      = {$IFDEF CPUX64} '64' {$ELSE} '32' {$ENDIF};
+  /// <summary>Access right to ask a process its times ( not declared by Winapi.Windows ).</summary>
+  PROCESS_QUERY_LIMITED_INFORMATION = $1000;
   /// <summary>How many times <see cref="TConfiguration.LoadFromFile"/> tries to open and parse the settings file.</summary>
   SettingsLoadAttempts = 4;
   /// <summary>Pause between those attempts; 3 pauses of 150 ms keep the total under a second.</summary>
@@ -487,6 +525,42 @@ begin
   Result            := DecodeUtf8Strict( Bytes, HasBom );
 end;
 
+/// <summary>When a process started, which tells it from a later one with the same id.</summary>
+/// <param name="AProcess">The process.</param>
+/// <returns>The time as Windows counts it; 0 when it cannot be told.</returns>
+function ProcessStart( AProcess: THandle ): UInt64;
+begin
+  var rStart, rExit, rKernel, rUser: TFileTime;
+  if not GetProcessTimes( AProcess, rStart, rExit, rKernel, rUser ) then
+    Exit( 0 );
+  Result            := ( UInt64( rStart.dwHighDateTime ) shl 32 ) or rStart.dwLowDateTime;
+end;
+
+/// <summary>Whether the IDE that wrote a note still runs.</summary>
+/// <param name="AProcessId">Its process id.</param>
+/// <param name="AStart">When it started ( <see cref="ProcessStart"/> ).</param>
+/// <returns>False when it has ended, also when another process has its id now.  True in doubt: a note left alone is told at
+/// a later start, one told too early says that a change is lost which may be saved yet.</returns>
+function IdeStillRuns( AProcessId: Cardinal; AStart: UInt64 ): Boolean;
+begin
+  try
+    if not ProcessIsRunning( AProcessId ) then
+      Exit( False );
+  except
+    on EOSError do
+      Exit( True );
+  end;
+  var hProcess      := OpenProcess( PROCESS_QUERY_LIMITED_INFORMATION, False, AProcessId );
+  if hProcess = 0 then
+    Exit( True );
+  try
+    var iStart      := ProcessStart( hProcess );
+    Result          := ( iStart = 0 ) or ( iStart = AStart );
+  finally
+    CloseHandle( hProcess );
+  end;
+end;
+
 constructor TConfiguration.Create( const AReportLoadFailure: TProc<string> );
 begin
   inherited Create;
@@ -567,6 +641,11 @@ begin
   BlockSettingsSavesUntilRestart;
 end;
 
+procedure TConfiguration.KeepProblemsForNextStart;
+begin
+  FKeepProblems     := True;
+end;
+
 function TConfiguration.SavesBlocked: Boolean;
 begin
   Result            := FSaveBlocked or SettingsSavesBlockedUntilRestart;
@@ -625,29 +704,59 @@ begin
     ( Length( ChangedSettingsNodes( DocumentText( FXml ), FBaseline, FChangedNodes.ToStringArray ) ) > 0 );
 end;
 
-function TConfiguration.UnsavedNoteName: string;
+function TConfiguration.NoteName( const AKind: string ): string;
 begin
-  // One for each IDE: both use this settings file, and the other one may be running and save its change yet
-  Result            := Filename + {$IFDEF CPUX64} '.not-saved-64.txt' {$ELSE} '.not-saved-32.txt' {$ENDIF};
+  Result            := Format( '%s.%s-%s-%d-%.16x.txt', [ Filename, AKind, cNoteBitness, GetCurrentProcessId,
+    ProcessStart( GetCurrentProcess ) ] );
 end;
 
-procedure TConfiguration.NoteUnsavedChanges( const AReason: string );
+function TConfiguration.NotesLeft( const AKind: string ): TArray<string>;
+var
+  rFound            : TSearchRec;
+  iProcess          : Cardinal;
+  iStart            : UInt64;
+begin
+  Result            := nil;
+  var sFolder       := ExtractFilePath( Filename );
+  var sStart        := ExtractFileName( Filename ) + '.' + AKind + '-' + cNoteBitness;
+  if FindFirst( sFolder + sStart + '*.txt', faAnyFile and not faDirectory, rFound ) <> 0 then
+    Exit;
+  try
+    repeat
+      if SameText( rFound.Name, sStart + '.txt' ) then
+      begin
+        Result      := Result + [ sFolder + rFound.Name ];
+        Continue;
+      end;
+      // -<process id>-<start>.txt.  Any other name is no note of ours
+      var aParts    := ChangeFileExt( rFound.Name, '' ).Substring( Length( sStart ) ).Split( [ '-' ] );
+      if ( Length( aParts ) = 3 ) and ( aParts[ 0 ] = '' ) and TryStrToUInt( aParts[ 1 ], iProcess ) and
+        TryStrToUInt64( '$' + aParts[ 2 ], iStart ) and not IdeStillRuns( iProcess, iStart ) then
+        Result      := Result + [ sFolder + rFound.Name ];
+    until FindNext( rFound ) <> 0;
+  finally
+    System.SysUtils.FindClose( rFound );
+  end;
+end;
+
+function TConfiguration.WriteNote( const AKind, AText: string ): Boolean;
 
   /// <summary>Logs why the note could not be written.</summary>
   /// <param name="E">What the file system raised.</param>
   procedure LogNoNote( const E: Exception );
   begin
-    OutputDebugString( PChar( 'PluginConfig: the failed save could not be noted - ' + E.Message ) );
+    OutputDebugString( PChar( 'PluginConfig: a note for the next start could not be written - ' + E.Message ) );
   end;
 
 begin
+  Result            := False;
   try
-    WriteFileAtomically( UnsavedNoteName,
+    WriteFileAtomically( NoteName( AKind ),
       procedure( TempName: string )
       begin
-        TFile.WriteAllText( TempName, AReason, TEncoding.UTF8 );
+        TFile.WriteAllText( TempName, AText, TEncoding.UTF8 );
       end );
-    FUnsavedNoted   := True;
+    Result          := True;
   except
     // The same full disk or missing folder that refused the settings: there is nowhere left to say it
     on E: EInOutError do
@@ -657,30 +766,64 @@ begin
   end;
 end;
 
-procedure TConfiguration.ReportUnsavedNote;
+procedure TConfiguration.NoteUnsavedChanges( const AReason: string );
 begin
-  if not FileExists( UnsavedNoteName ) then
-    Exit;
-  var sReason       := '';
+  if WriteNote( cNoteUnsaved, AReason ) then
+    FUnsavedNoted   := True;
+end;
+
+function TConfiguration.TakeNote( const AFileName: string; out AText: string ): Boolean;
+begin
+  AText             := '';
+  Result            := False;
   try
-    sReason         := TFile.ReadAllText( UnsavedNoteName, TEncoding.UTF8 );
+    AText           := TFile.ReadAllText( AFileName, TEncoding.UTF8 );
+    Result          := True;
   except
-    // Told without the reason
     on E: EInOutError do
-      OutputDebugString( PChar( 'PluginConfig: the note of a failed save could not be read - ' + E.Message ) );
+      OutputDebugString( PChar( 'PluginConfig: a note of an earlier session could not be read - ' + E.Message ) );
     on E: EStreamError do
-      OutputDebugString( PChar( 'PluginConfig: the note of a failed save could not be read - ' + E.Message ) );
+      OutputDebugString( PChar( 'PluginConfig: a note of an earlier session could not be read - ' + E.Message ) );
+    on E: EEncodingError do
+      OutputDebugString( PChar( 'PluginConfig: a note of an earlier session could not be read - ' + E.Message ) );
   end;
-  ForgetUnsavedNote;
-  FReportLoadFailure( Format( 'DDevExtensions could not save your settings when Delphi last ran:' + sLineBreak + '%s' + sLineBreak +
-    sLineBreak + '%s' + sLineBreak + sLineBreak + 'A setting you changed then may have its earlier value again.', [ Filename, sReason ] ) );
+  if DeleteNote( AFileName ) then
+    Result          := True;
+end;
+
+procedure TConfiguration.ReportNotes;
+var
+  sText             : string;
+begin
+  // First what was found, then what came of it
+  for var sNote in NotesLeft( cNoteProblem ) do
+    if TakeNote( sNote, sText ) then
+    begin
+      // The one thing such a note is about ( SaveLocked ), so its text is not needed to say where to look
+      if sText = '' then
+        sText       := Format( 'DDevExtensions found its settings file damaged when it saved your settings:' + sLineBreak + '%s' +
+          sLineBreak + sLineBreak + 'The note with the details could not be read.  The damaged file is in the same folder, ' +
+          'under the same name with .corrupt- and the date after it.', [ Filename ] );
+      FReportLoadFailure( 'When Delphi last closed:' + sLineBreak + sLineBreak + sText );
+    end;
+  for var sNote in NotesLeft( cNoteUnsaved ) do
+    if TakeNote( sNote, sText ) then
+      FReportLoadFailure( Format( 'DDevExtensions could not save your settings when Delphi last ran:' + sLineBreak + '%s' +
+        sLineBreak + sLineBreak + '%s' + sLineBreak + sLineBreak + 'A setting you changed then may have its earlier value again.',
+        [ Filename, sText ] ) );
 end;
 
 procedure TConfiguration.ForgetUnsavedNote;
 begin
   FUnsavedNoted     := False;
-  if FileExists( UnsavedNoteName ) and not System.SysUtils.DeleteFile( UnsavedNoteName ) then
-    OutputDebugString( PChar( 'PluginConfig: the note of a failed save could not be deleted - ' +
+  DeleteNote( NoteName( cNoteUnsaved ) );
+end;
+
+function TConfiguration.DeleteNote( const AFileName: string ): Boolean;
+begin
+  Result            := not FileExists( AFileName ) or System.SysUtils.DeleteFile( AFileName );
+  if not Result then
+    OutputDebugString( PChar( 'PluginConfig: a note of a session could not be deleted - ' +
       SysErrorMessage( Winapi.Windows.GetLastError ) ) );
 end;
 
@@ -731,7 +874,7 @@ begin
   FChangedNodes.Clear;
   FBaseline         := DocumentText( FXml );
   FModified         := False;
-  ReportUnsavedNote;
+  ReportNotes;
 end;
 
 function TConfiguration.WrittenText( const ADocument: IXmlDocument; out AHasBom: Boolean ): string;
@@ -797,7 +940,10 @@ begin
   finally
     // Also when the save then failed: the damaged file has been moved.  Not under the lock: it may wait for a click
     if Problem <> '' then
-      FReportLoadFailure( Problem );
+      if FKeepProblems then
+        WriteNote( cNoteProblem, Problem )
+      else
+        FReportLoadFailure( Problem );
   end;
 end;
 
@@ -818,8 +964,11 @@ begin
       sText         := MergedWithDisk( Ours, aChanged, sDamage );
     // Told as it stands until the write below has succeeded: the damaged file is gone from its place already
     if sDamage <> '' then
-      Problem       := sDamage + 'The settings of this IDE could then not be saved, so there is no settings file now.  They ' +
-        'are kept until this IDE closes, and saved with the next setting you change.';
+    begin
+      Problem       := sDamage + 'The settings of this IDE could then not be saved, so there is no settings file now.';
+      if not FKeepProblems then
+        Problem     := Problem + '  They are kept until this IDE closes, and saved with the next setting you change.';
+    end;
     var aBytes      := TEncoding.UTF8.GetBytes( sText );
     if OursBom then
       aBytes        := TEncoding.UTF8.GetPreamble + aBytes;

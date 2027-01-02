@@ -110,10 +110,6 @@ function GetUnitNameFromFile( const FileName: string ): string;
 /// <exception cref="ENotSupportedException">Raised when the IDE has no ControlBar1 component, or no toolbar services.</exception>
 function NewToolBar( const Name, Caption: string; Visible: Boolean = True ): TToolBar;
 
-/// <summary>True when Project (or the active project when nil) is a C++Builder project.</summary>
-/// <param name="Project">Project to test; nil tests the active project.</param>
-/// <returns>True for a C++Builder project.</returns>
-function IsCppPersonality( Project: IOTAProject ): Boolean;
 /// <summary>True when Project (or the active project when nil) is a native Delphi project.</summary>
 /// <param name="Project">Project to test; nil tests the active project.</param>
 /// <returns>True for a Delphi project.</returns>
@@ -154,6 +150,7 @@ function GetProjectEnvOptionPaths( const AProject: IOTAProject; const AOptionNam
 /// <returns>The option value; empty when unset.</returns>
 function GetPlatformEnvOptionPaths( const APlatformName, APersonality, AOptionName: string ): string;
 
+{$IFNDEF CPUX64}
 type
   /// <summary>Stand-in for vclide's TPropField that exposes its Variant Value via imported symbols.</summary>
   TPropField = class( TComponent )
@@ -168,19 +165,24 @@ type
     /// <summary>Variant value of the property field.</summary>
     property Value: Variant read GetValue write SetValue;
   end;
+{$ENDIF CPUX64}
 
 implementation
 
 uses
   Winapi.Messages, IDEUtils, DelphiLexer, TextDecoding;
 
+{$IFNDEF CPUX64}
+
 { TPropField }
 
 function TPropField.GetValue: Variant;
-  external vclide_bpl name '@Idepropset@TPropField@GetValue$qqrv'{$IFDEF WIN64} delayed{$ENDIF};
+  external vclide_bpl name '@Idepropset@TPropField@GetValue$qqrv';
 
 procedure TPropField.SetValue( const Value: Variant );
-  external vclide_bpl name '@Idepropset@TPropField@SetValue$qqrrx14System@Variant'{$IFDEF WIN64} delayed{$ENDIF};
+  external vclide_bpl name '@Idepropset@TPropField@SetValue$qqrrx14System@Variant';
+
+{$ENDIF CPUX64}
 
 {------------------------------------------------------------------------------------------------------------}
 
@@ -483,13 +485,6 @@ begin
   end;
 end;
 
-function IsCppPersonality( Project: IOTAProject ): Boolean;
-begin
-  if Project = nil then
-    Project         := GetActiveProject;
-  Result            := ( Project <> nil ) and ( Project.Personality = sCBuilderPersonality );
-end;
-
 function IsDelphiPersonality( Project: IOTAProject ): Boolean; // Win32
 begin
   if Project = nil then
@@ -504,6 +499,7 @@ begin
   Result            := ( Project <> nil ) and ( Project.Personality = sDelphiDotNetPersonality );
 end;
 
+{$IFNDEF CPUX64}
 type
   PObject = ^TObject;
 
@@ -513,9 +509,10 @@ type
   end;
 
 function PlatformManager: TPlatformManager;
-  external coreide_bpl name '@Platforms@PlatformManager$qqrv'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Platforms@PlatformManager$qqrv';
 function TPlatformManager.GetEnvOptions( const APlatform: string; const APersonality: string ): PObject;
-  external coreide_bpl name '@Platforms@TPlatformManager@GetEnvOptions$qqrx20System@UnicodeStringt1'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Platforms@TPlatformManager@GetEnvOptions$qqrx20System@UnicodeStringt1';
+{$ENDIF CPUX64}
 
 function GetProjectEnvOptionPaths( const AProject: IOTAProject; const AOptionName: string ): string;
 var
@@ -543,9 +540,9 @@ var
   PropFieldPtr      : ^TPropField;
 {$ENDIF}
 begin
-  // Not on Win64: the 64-bit coreide exports neither PlatformManager nor TPlatformManager.GetEnvOptions, and
-  // those delayed imports fail when called ( the File Selector then failed to open ).  The 64-bit IDE reads
-  // the paths through IOTAEnvironmentOptions below, which answers for the IDE's current platform.
+  // Not on Win64: the 64-bit coreide exports neither PlatformManager nor TPlatformManager.GetEnvOptions under
+  // those names.  The 64-bit IDE reads the paths through IOTAEnvironmentOptions below, which answers for the
+  // IDE's current platform.
 {$IFNDEF CPUX64}
   if APlatformName <> '' then
   begin

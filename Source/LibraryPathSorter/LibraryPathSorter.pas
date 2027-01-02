@@ -108,8 +108,7 @@ var
   I, InsertIndex    : Integer;
 begin
   FPathHandler      := TLibraryPathHandler.Create;
-  FBackupManager    := TLibraryPathBackupManager.Create(
-    BackupHistoryFile( AppDataDirectory, DelphiVersion ), OlderBackupHistoryFile( AppDataDirectory, DelphiVersion ) );
+  FBackupManager    := TLibraryPathBackupManager.CreateForIde( AppDataDirectory, DelphiVersion, FPathHandler.BaseRegistryKey );
 
   inherited Create( AppDataDirectory + '\LibraryPathSorter.xml', 'LibraryPathSorter' );
 

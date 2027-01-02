@@ -149,9 +149,6 @@ type
     /// <summary>Symbol table of locally-declared nested procedures.</summary>
     NestedProcedures: TSymbolTable;
 
-    /// <summary>Returns True when the method has a body in the implementation section.</summary>
-    /// <returns>True if CodePos and TypeData are both set.</returns>
-    function IsImplemented: Boolean;
     /// <summary>Returns a sort weight grouping constructors, destructors and operators ahead of normal methods.</summary>
     /// <returns>An integer used to keep declaration order stable across kinds.</returns>
     function GetTypeSortId: Integer;
@@ -314,11 +311,6 @@ begin
 end;
 
 { TMethodSignature }
-
-function TMethodSignature.IsImplemented: Boolean;
-begin
-  Result            := ( CodePos <> 0 ) and ( TypeData <> nil );
-end;
 
 function TMethodSignature.GetTypeSortId: Integer;
 begin

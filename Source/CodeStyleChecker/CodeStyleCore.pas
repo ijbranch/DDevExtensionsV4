@@ -1545,7 +1545,7 @@ begin
             InVarSection := True;
           end;
         end
-        else if ( Token.Kind in [ tkI_const, tkI_implementation,
+        else if ( Token.Kind in [ tkI_const, tkI_implementation, tkI_initialization, tkI_finalization,
           tkI_procedure, tkI_function, tkI_constructor,
           tkI_destructor, tkI_begin ] ) and not Follows( Token, tkI_to ) and
           ( ( Token.Kind <> tkI_const ) or ( ParenDepth = 0 ) ) then // "reference to function( const A: T )" is a type
@@ -1554,7 +1554,7 @@ begin
           InVarSection := False;
 
           // A body still open here had two headings, one per {$IFDEF} branch, and one "end"
-          if Token.Kind in [ tkI_implementation, tkI_begin ] then
+          if Token.Kind in [ tkI_implementation, tkI_initialization, tkI_finalization, tkI_begin ] then
             while Bodies <> nil do
               CloseBody;
 

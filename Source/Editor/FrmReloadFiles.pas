@@ -199,11 +199,15 @@ var
   /// <summary>The editor copies handed to diff tools, deleted when the plug-in unloads.  Not when the tool's process
   /// ends: one that hands its files to a copy already running ends before that copy has read them.</summary>
   DiffTempFiles     : TStringList;
-  OrgCallCheckFileDates: procedure( NoPrompt: Boolean );
   ReloadFileForm    : TFormReloadFiles;
 
+{$IFNDEF CPUX64}
+var
+  OrgCallCheckFileDates: procedure( NoPrompt: Boolean );
+
 procedure Docmodul_CheckFileDates( NoPrompt: Boolean );
-  external coreide_bpl name '@Docmodul@CheckFileDates$qqro'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Docmodul@CheckFileDates$qqro';
+{$ENDIF CPUX64}
 
 /// <summary>Whether the IDE still has a module: it can close one while the dialog is open, or while another is being
 /// reloaded, and the pointer kept here is then to freed memory.</summary>
@@ -252,6 +256,7 @@ end;
 function ChoiceFor( Module: TDocModule; NoPrompt, AskForUnmodified: Boolean ): TReloadChoice;
 begin
   var bCanReload    := False;
+  var bModified     := True; // when the IDE fails here, the user is asked
   var bDependents   := True; // when the IDE fails here, the window lists the file as one that cannot be reloaded
   try
     bCanReload      := Module.CanReloadFile;
@@ -265,12 +270,13 @@ begin
         oDependents.Free;
       end;
     end;
+    bModified       := Module.IsModified;
   except
     // Every class: the calls are the IDE's, and so are its exceptions
     on E: Exception do
       OutputDebugString( PChar( 'DDevExtensions ReloadFiles: ' + E.ClassName + ': ' + E.Message ) );
   end;
-  Result            := ChooseReload( bCanReload, bDependents, Module.IsModified, NoPrompt, AskForUnmodified );
+  Result            := ChooseReload( bCanReload, bDependents, bModified, NoPrompt, AskForUnmodified );
 end;
 
 procedure CheckFileDates( NoPrompt: Boolean );
@@ -336,6 +342,8 @@ end;
 
 procedure InitPlugin( Unload: Boolean );
 begin
+  // On Win64 nothing is replaced: InitDocModuleHandler answers False there
+{$IFNDEF CPUX64}
   if not Unload then
   begin
     OrgCallCheckFileDates := nil;
@@ -348,6 +356,7 @@ begin
   begin
     RestoreOrgCall( @Docmodul_CheckFileDates, @OrgCallCheckFileDates );
   end;
+{$ENDIF CPUX64}
 end;
 
 { TFormReloadFiles }

@@ -111,6 +111,7 @@ inherited FormLayerConfig: TFormLayerConfig
       TabOrder = 0
       OnDrawCell = StringGridRulesDrawCell
       OnKeyPress = StringGridRulesKeyPress
+      OnMouseDown = StringGridRulesMouseDown
       OnMouseUp = StringGridRulesMouseUp
       OnSelectCell = StringGridRulesSelectCell
     end

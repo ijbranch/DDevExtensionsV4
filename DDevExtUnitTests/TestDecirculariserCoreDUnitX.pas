@@ -66,12 +66,16 @@ type
     /// <summary>Both directions in the implementation section is benign: legal and free.</summary>
     [ Test ]
     procedure TestTwoImplementationEdgesIsBenign;
-    /// <summary>One interface edge plus one implementation edge is FRAGILE - one promotion from E2004.</summary>
+    /// <summary>One interface edge plus one implementation edge is FRAGILE - one promotion from F2047.</summary>
     [ Test ]
     procedure TestSingleImplementationEdgeIsFragile;
     /// <summary>The edge counts are split by section.</summary>
     [ Test ]
     procedure TestEdgeCountsAreSplitBySection;
+    /// <summary>A unit named in two conditional branches of one uses clause is one edge, as in any build: counted twice, it made a
+    /// fragile group pass for a benign one.  Both places are still listed.</summary>
+    [ Test ]
+    procedure TestUnitNamedInTwoBranchesIsOneEdge;
     /// <summary>A fragile group outranks a larger benign one in the ordering.</summary>
     [ Test ]
     procedure TestFragileGroupSortsAboveBenign;
@@ -101,7 +105,7 @@ type
     /// module's own name: the program compiles without it, but the form designer then loses the links.</summary>
     [ Test ]
     procedure TestModuleNamedOnlyByAFormIsKept;
-    /// <summary>An implementation entry whose other direction is all interface uses is one promotion from E2004 in a benign group
+    /// <summary>An implementation entry whose other direction is all interface uses is one promotion from F2047 in a benign group
     /// too, and says so; one that is not does not.</summary>
     [ Test ]
     procedure TestEntryThatMustStayInTheImplementationSaysSo;
@@ -604,7 +608,7 @@ begin
     D.Analyse;
     Assert.AreEqual<Integer>( 1, Length( D.Groups ), 'the pair is entangled' );
     Assert.IsTrue( D.Groups[ 0 ].Kind = dcgFragile,
-      'a group held by a single implementation edge is one promotion away from E2004' );
+      'a group held by a single implementation edge is one promotion away from F2047' );
   finally
     D.Free;
   end;
@@ -625,6 +629,25 @@ begin
     G               := D.Groups[ 0 ];
     Assert.AreEqual<Integer>( 1, G.InterfaceEdgeCount, 'one interface edge' );
     Assert.AreEqual<Integer>( 1, G.ImplementationEdgeCount, 'and one implementation edge' );
+  finally
+    D.Free;
+  end;
+end;
+
+procedure TTestDecirculariserClassification.TestUnitNamedInTwoBranchesIsOneEdge;
+var
+  D                 : TDecirculariser;
+begin
+  D                 := TDecirculariser.Create;
+  try
+    D.AddUnit( 'Alpha', Src( [ 'unit Alpha;', 'interface', 'uses {$IFDEF X} Beta, Other {$ELSE} Beta {$ENDIF};', 'implementation', 'end.' ] ) );
+    D.AddUnit( 'Beta', Src( [ 'unit Beta;', 'interface', 'implementation', 'uses {$IFDEF X} Alpha, Other {$ELSE} Alpha {$ENDIF};', 'end.' ] ) );
+    D.Analyse;
+    Assert.AreEqual<Integer>( 1, Length( D.Groups ), 'the pair is entangled' );
+    Assert.IsTrue( D.Groups[ 0 ].Kind = dcgFragile, 'one implementation use holds it, whichever branch is compiled' );
+    Assert.AreEqual<Integer>( 1, D.Groups[ 0 ].ImplementationEdgeCount, 'implementation' );
+    Assert.AreEqual<Integer>( 1, D.Groups[ 0 ].InterfaceEdgeCount, 'interface' );
+    Assert.AreEqual<Integer>( 2, Length( D.Groups[ 0 ].Candidates ), 'each place the unit is named' );
   finally
     D.Free;
   end;
@@ -866,10 +889,10 @@ begin
     Assert.IsTrue( D.Groups[ 0 ].Kind = dcgBenign, 'three implementation entries' );
     var Kept        := CandidateFor( D.Groups[ 0 ], 'Beta', 'Alpha' );
     Assert.IsTrue( Kept.MustStayInImplementation, 'Alpha reaches Beta through Mid' );
-    Assert.Contains( Kept.Advice, 'E2004' );
+    Assert.Contains( Kept.Advice, 'F2047' );
     Assert.IsFalse( CandidateFor( D.Groups[ 0 ], 'Beta', 'Other' ).MustStayInImplementation, 'Other uses Beta in its implementation only' );
     Assert.IsFalse( CandidateFor( D.Groups[ 0 ], 'Other', 'Beta' ).MustStayInImplementation, 'Beta uses Other in its implementation only' );
-    Assert.DoesNotContain( CandidateFor( D.Groups[ 0 ], 'Other', 'Beta' ).Advice, 'E2004' );
+    Assert.DoesNotContain( CandidateFor( D.Groups[ 0 ], 'Other', 'Beta' ).Advice, 'F2047' );
   finally
     D.Free;
   end;
@@ -1015,7 +1038,7 @@ begin
     D.Analyse;
     S               := D.Report;
     Assert.IsTrue( Pos( 'FRAGILE', S ) > 0, 'the fragile group is labelled' );
-    Assert.IsTrue( Pos( 'E2004', S ) > 0, 'and the report says what will actually happen' );
+    Assert.IsTrue( Pos( 'F2047', S ) > 0, 'and the report says what will actually happen' );
   finally
     D.Free;
   end;

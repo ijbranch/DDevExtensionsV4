@@ -8,6 +8,26 @@ The betas had higher numbers than the release 4.0.0, which holds everything in t
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [4.1.6] - 2027-01-02
+
+### Fixed
+- (2027-01-02) Move Line/Block could tear folded code apart.  A fold in the way is now opened first, and the next press moves.  Breakpoints stay with their lines; they used to be deleted.  And with Persistent Blocks on, the block moves only while the caret is on it.
+- (2027-01-02) DFM Link Guard missed a link lost in an inherited form, and one lost while its component was moved to another parent.
+- (2027-01-02) DFM/PAS Consistency did not report a dataset field of the wrong type, or one left in the class.
+- (2027-01-02) Start Parameters: the first choice reformatted a hand-written `.params` file.  Only the choice, and the line that names your `.params.local` file, change now.
+- (2027-01-02) Start Parameters: the warning about a faulty file disappeared while the fault was still there; and `exists( 'name' )` is now looked for beside the file it is written in.
+- (2027-01-02) Two IDEs running at once could overwrite each other's watch property group without asking.
+- (2027-01-02) IDEs started with a profile of their own ( `bds.exe -rName` ) shared the library path backups and the list of created variables with the normal one.
+- (2027-01-02) A control character pasted into a backup's description could make the whole backup history unreadable.
+- (2027-01-02) Uses Clause Manager could advise a move that made a circular unit reference, and cut off the word "implementation" in its list.
+- (2027-01-02) Debug Visualizer Wizard: very long texts gave a unit that did not compile.
+- (2027-01-02) Code Quality Analyser: a thread set to free itself, and an exception that is raised, were reported as missing a try/finally.
+- (2027-01-02) The Console did not notice `exit` while a program left behind kept writing.
+- (2027-01-02) Many smaller faults: windows that said nothing when they could not do what was asked, and two false reports of the analysers.
+
+### Changed
+- (2027-01-02) Release Compiler Unit Cache covers the Windows platforms only.
+
 ## [4.1.5] - 2027-01-01
 
 ### Fixed

@@ -305,7 +305,7 @@ var
 implementation
 
 uses
-  Winapi.Windows, System.Math, Vcl.Forms, Main, ToolsAPIHelpers, IDEHooks, FrmeOptionPageBookmarkGuide;
+  Winapi.Windows, System.Math, Vcl.Forms, Main, ToolsAPIHelpers, FrmeOptionPageBookmarkGuide;
 
 const
   /// <summary>The column's width at 96 DPI.</summary>
@@ -1069,36 +1069,6 @@ begin
   if FPreview <> nil then
     FPreview.HidePreviews;
   FHoverArrow       := bgaNone;
-
-end;
-
-/// <summary>Tells which lines of an editor are hidden in a fold.  <c>ToolsAPI</c> knows that only of the lines on
-/// screen, so the editor itself is asked.</summary>
-/// <param name="AEditor">The editor control.</param>
-/// <returns>True for a hidden line; nil when this IDE does not export the editor's method, and folds are then not
-/// allowed for.</returns>
-function HiddenLinesOf( const AEditor: TWinControl ): TFunc<Integer, Boolean>;
-type
-  TLineIsElided     = function( AEditor: TWinControl; ALine: Integer ): Boolean;
-const
-  {$IFDEF WIN64}
-  cLineIsElided     = '_ZN13Editorcontrol18TCustomEditControl12LineIsElidedEi';
-  {$ELSE}
-  cLineIsElided     = '@Editorcontrol@TCustomEditControl@LineIsElided$qqri';
-  {$ENDIF WIN64}
-var
-  fnElided          : TLineIsElided;
-begin
-
-  Result            := nil;
-  @fnElided         := GetProcAddress( GetModuleHandle( coreide_bpl ), cLineIsElided );
-  if not Assigned( fnElided ) then
-    Exit;
-  Result            :=
-    function( ALine: Integer ): Boolean
-    begin
-      Result        := fnElided( AEditor, ALine );
-    end;
 
 end;
 

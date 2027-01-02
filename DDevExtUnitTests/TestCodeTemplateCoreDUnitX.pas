@@ -105,7 +105,8 @@ type
     procedure Target_InstallOrSave;
     /// <summary>Proves a different file at the target is never written over unasked ( installing or saving ), what an
     /// edited file would lose is asked about wherever it is written, also under a new name, and otherwise the edited
-    /// file is written over, and an empty place written to, without asking.</summary>
+    /// file is written over, and an empty place written to, without asking, unless the edited file has changed on disk
+    /// since it was read: another program's change to it was replaced without a word.</summary>
     [ Test ]
     procedure WriteDecision_NeverOverwritesUnasked;
     /// <summary>Proves the details start empty, are trimmed ( the folder losing a trailing separator but a root keeping
@@ -725,25 +726,36 @@ procedure TTestCodeTemplateCore.WriteDecision_NeverOverwritesUnasked;
 begin
 
   const cTarget     = 'C:\Docs\Embarcadero\Studio\code_templates\Delphi\fors.xml';
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, '', False, 0, False ) = twdWrite, 'nothing there' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, '', True, 0, False ) = twdAskReplace, 'a new template over a file' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 0, False ) = twdAskReplace,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, '', False, 0, False, False ) = twdWrite, 'nothing there' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, '', True, 0, False, False ) = twdAskReplace, 'a new template over a file' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 0, False, False ) = twdAskReplace,
     'an edited template installed over another file' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 3, True ) = twdAskReplace,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 3, True, False ) = twdAskReplace,
     'dropping agreed to for the edited file says nothing about another' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, UpperCase( cTarget ), True, 0, False ) = twdWrite,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, UpperCase( cTarget ), True, 0, False, False ) = twdWrite,
     'the edited file itself, any case' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, False ) = twdAskDrop,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, False, False ) = twdAskDrop,
     'the edited file, dropping something' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, True ) = twdWrite, 'dropping agreed to' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, False, 2, False ) = twdAskDrop,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, True, False ) = twdWrite, 'dropping agreed to' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, False, 2, False, False ) = twdAskDrop,
     'the edited file gone meanwhile, still dropping' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', False, 2, False ) = twdAskDrop,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', False, 2, False, False ) = twdAskDrop,
     'under a new name, where the loss was not said' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', False, 2, True ) = twdWrite,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', False, 2, True, False ) = twdWrite,
     'under a new name, dropping agreed to' );
-  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 2, False ) = twdAskDrop,
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', True, 2, False, False ) = twdAskDrop,
     'over another file: the loss first, then the replacing' );
+
+  // The edited file changed on disk since it was read
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 0, False, True ) = twdAskChanged,
+    'changed meanwhile' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, False, True ) = twdAskDrop, 'the loss first' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, True, 2, True, True ) = twdAskChanged,
+    'then the change' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, cTarget, False, 0, False, True ) = twdWrite,
+    'gone: nothing to lose' );
+  Assert.IsTrue( CodeTemplateWriteDecision( cTarget, 'D:\Mine\fors.xml', False, 0, False, True ) = twdWrite,
+    'written elsewhere, the changed file stays' );
 
 end;
 

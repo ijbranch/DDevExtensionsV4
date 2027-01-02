@@ -747,8 +747,8 @@ begin
         // Once for the same files: this runs each time the control gets the focus, which closing the message does
         if ( FActiveParams = nil ) or FActiveParams.StartParams.IsNewProblem( E.Message ) then
         begin
-          // A box over the splash screen would hold the start up, and what is wrong inside a file is raised only when it
-          // is read, not again at the next refresh: so the notice is kept until the IDE is up.  A fault of ours is not held back.
+          // A box over the splash screen would hold the start up, and the same problem is told only once: so the notice is
+          // kept until the IDE is up.  A fault of ours is not held back.
           if IsWindowVisible( Application.MainFormHandle ) or IsOurFault( E ) then
             Problem := AcquireExceptionObject
           else

@@ -33,7 +33,7 @@ A version has four numbers, such as 4.1.4.21: **major . feature . fix . build**.
 
 - **The fix number does not go back to 0 when the feature number goes up:** a new feature after 4.0.3 makes 4.1.3.
 - **Releases can skip numbers.**  Each change moves the number as it is made, and one release can hold several: 4.1.2 followed 4.0.0.
-- **The build number counts on from 1 in version 4.0.0.**  Up to 4.1.3 each version wrongly began at 1 again; 4.1.4 goes on at 21.
+- **The build number counts on from 1 in version 4.0.0.**  Up to 4.1.3 each version wrongly began at 1 again; 4.1.4 goes on at 21.  In a release every file has the same number, for the 32-bit and the 64-bit IDE ( since 4.1.6 ).
 - The higher of two releases is the newer.  Releases are named by the first three numbers; the IDE's splash screen and About box show all four.
 - A version marked **Beta** is for trying out and is not a formal release.
 
@@ -108,6 +108,8 @@ The product version lives in `Source/version.inc` and in every configuration of 
 ## Version History
 
 **Version history, newest first.** `CHANGELOG.md` lists what changed for the people who use it.
+
+Version 4.1.6 ( 2027-01-02 ) is the sixth public release, and holds the fixes of a review of the whole source.  Move Line/Block no longer tears folded code apart, and breakpoints stay with their lines.  DFM Link Guard sees two more ways a link is lost.  Start Parameters changes only the choice in a hand-written `.params` file.  Two IDEs, or two profiles, no longer undo each other's watch groups, path backups and created variables.  The rest is in `CHANGELOG.md`.
 
 Version 4.1.5 ( 2027-01-01 ) is the fifth public release.  It stops two more false Missing Try/Finally warnings of the Code Quality Analyser: a variable declared without a type that takes an interface from a parameter or another variable, and a parameter of a nested routine with the name of a variable outside it.  It also repairs File Actions in the editor's right-click menu, which showed and ran the wrong command depending on the line of the cursor; that was added the same day, after the first publication.
 

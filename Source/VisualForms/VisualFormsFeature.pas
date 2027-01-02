@@ -1284,6 +1284,7 @@ begin
   FFrame.Attach( Self, IDEThemeColor, Look );
   FFrame.ShowChrome( FShowToolbar, FShowStatusBar );
   FFrame.SetPreview( FShowPreview, FPreviewNeedsCtrl );
+  FFrame.ShowUnreadable( ( FCache = nil ) and ( FProjectFile <> '' ) );
   FFrame.ShowForms( FForms );
   ShowCaption;
   // Made again during Capture All ( the window undocked, say ):  a new frame knows nothing of it
@@ -1400,6 +1401,7 @@ begin
   begin
     FFrame.ShowCapturing( 0 );
     FFrame.ForgetPictures;
+    FFrame.ShowUnreadable( False );
     FFrame.ShowForms( nil );
   end;
   if AProjectFile = '' then
@@ -1414,6 +1416,8 @@ begin
     on E: EStreamError do
     begin
       Result        := False;
+      if FFrame <> nil then
+        FFrame.ShowUnreadable( True );
       if FIndexRetry.Failed( GetTickCount64 ) then
       begin
         Inc( FQuiet );
@@ -1849,7 +1853,13 @@ begin
   if FBusy then
     Exit; // a picture is being taken, or a question is open
   if IsCapturing then
-    Exit; // a capture of every form is running, and takes this one too
+  begin
+    // The window does not offer it then, but the form designer's menu asks a moment later than it was chosen.  Capture All
+    // does not take this form too when its picture is current or a replacement
+    Note( vfnProblem, Format( 'Visual Forms: Capture Form did nothing for %s while other pictures are taken.  Stop that, or ' +
+      'let it finish, and try again.', [ ExtractFileName( AFormFile ) ] ) );
+    Exit;
+  end;
   // The timer lists the forms only while the window shows, and the form designer's own menu needs no window
   if FCache = nil then
     FIndexRetry.Reset; // the user asked:  no waiting
@@ -1900,7 +1910,12 @@ begin
     Exit;
   RefreshForms;
   if FCache = nil then
+  begin
+    if FProjectFile <> '' then
+      Note( vfnProblem, 'Visual Forms: Capture All took no picture, because the record of the project''s pictures cannot ' +
+        'be read now.  Try again.' );
     Exit;
+  end;
   for var rForm in FForms do
     if not FCache.IsCurrent( rForm.FormFile ) then
       FPending.Enqueue( rForm.FormFile );

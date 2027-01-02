@@ -318,6 +318,12 @@ type
     /// </summary>
     [ Test ]
     procedure TestUnusedFieldBeforeAUsedOneNamesTheLayout;
+    /// <summary>
+    /// Proves a typed constant of a class is no field, as an untyped one never was: an unused one is not listed as such, and
+    /// a public one is no later field that the layout could hang on.  The fields after the constants are judged as before.
+    /// </summary>
+    [ Test ]
+    procedure TestTypedConstantOfAClassIsNoField;
     /// <summary>Proves a field and a routine named <c>Operator</c> are judged like any other: the word is reserved only
     /// after <c>class</c>.</summary>
     [ Test ]
@@ -1806,6 +1812,32 @@ begin
       'public procedure Go( A: Integer; B: Integer ); property P: Integer read GetP; end;' ), False, 'no field after it' );
   Assert.AreEqual( 'TA.FOne=' + PLAIN + '|', Reasons( 'TA = class private FOne: Integer; end; TB = class private FUsed: Integer; public C: Integer; end;' ),
     False, 'a field of another class' );
+end;
+
+procedure TTestDeadCodeCore.TestTypedConstantOfAClassIsNoField;
+
+  function Found( const AMembers: string ): string;
+  begin
+    var aItems: TArray<TDeadCodeItem>;
+    RunAnalysis( [ 'U1.pas', 'unit U1; interface'#13#10'type TA = class ' + AMembers + ' end;'#13#10'implementation end.' ], False, aItems );
+    Result          := '';
+    for var rItem in aItems do
+      Result        := Result + rItem.ElementName + '=' + rItem.Reason + '|';
+  end;
+
+const
+  PLAIN             = 'Never referenced|';
+begin
+  Assert.AreEqual( '', Found( 'private const cMax: Integer = 5; cOther = 6; cAt: TPoint = ( X: 1; Y: 2 );' ), False, 'typed and untyped' );
+  for var sEnd in TArray<string>.Create( 'var', 'class var', 'private', 'strict private', 'protected' ) do
+    Assert.AreEqual( 'TA.FOne=' + PLAIN, Found( 'private const cMax: Integer = 5; cRun: procedure = nil; cLast: Byte = 1; ' + sEnd +
+        ' FOne: Integer;' ), False, sEnd );
+  Assert.AreEqual( 'TA.FTwo=' + PLAIN, Found( 'private const cMax: Integer = 5; type TIn = class public const cIn: Byte = 1; end; var FTwo: Integer;' ),
+    False, 'past a nested class' );
+  Assert.AreEqual( 'TA.FOne=' + PLAIN, Found( 'private FOne: Integer; public const cMax: Integer = 5; cNext: Integer = 6;' ), False, 'the layout' );
+  for var sRoutine in TArray<string>.Create( 'procedure', 'function: Byte' ) do
+    Assert.AreEqual( 'TA.FOne=' + PLAIN, Found( 'private FOne: Integer; public const cS: array[ 0..0 ] of ' + sRoutine +
+        ' = ( nil ); cM: Integer = 4;' ), False, 'an array of ' + sRoutine );
 end;
 
 procedure TTestDeadCodeCore.TestOperatorIsAnOrdinaryName;

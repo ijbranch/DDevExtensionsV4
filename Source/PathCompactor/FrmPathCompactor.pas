@@ -290,8 +290,7 @@ end;
 procedure TFormPathCompactor.FormCreate( Sender: TObject );
 begin
   FPathHandler      := TLibraryPathHandler.Create;
-  FBackupManager    := TLibraryPathBackupManager.Create(
-    BackupHistoryFile( AppDataDirectory, DelphiVersion ), OlderBackupHistoryFile( AppDataDirectory, DelphiVersion ) );
+  FBackupManager    := TLibraryPathBackupManager.CreateForIde( AppDataDirectory, DelphiVersion, FPathHandler.BaseRegistryKey );
 
   sgSummary.ColCount := 7;
   sgSummary.RowCount := 2;

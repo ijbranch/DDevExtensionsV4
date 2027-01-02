@@ -63,6 +63,11 @@ type
     /// next one is chosen when it was deleted.</summary>
     [Test]
     procedure ShowGroups_KeepsTheChosenGroup;
+    /// <summary>Proves the dialog opened again with what was typed still knows the group it edits by its stored name: a
+    /// new group stays a new one, and a renamed one may take its stored name back ( it was refused as another group's
+    /// ).</summary>
+    [Test]
+    procedure EditForm_OpenedAgainKeepsTheStoredName;
     /// <summary>Proves Refresh is the size of the Show button, ends at the same right edge, and keeps that edge when
     /// the window is made wider: aligned right in its panel it was drawn the panel's whole height.</summary>
     [Test]
@@ -282,6 +287,31 @@ begin
   Assert.AreEqual( rRows[ 1 ].Value, FValue.Text, False );
   FList.ItemIndex   := 0;
   Assert.AreEqual( 'a1', FValue.Text, False );
+
+end;
+
+procedure TTestWatchGroupsFrame.EditForm_OpenedAgainKeepsTheStoredName;
+begin
+
+  var rTyped        := TWatchPropertyGroup.New( 'Place', [ 'Left' ] );
+  var rStored       := TWatchPropertyGroup.New( 'Position', [ 'Left', 'Top' ] );
+  var oForm         := TWatchGroupEditForm.CreateFor( rTyped, '', [ rStored ], 400, 300, nil );
+  try
+    Assert.AreEqual( 'New Property Group', oForm.Caption );
+  finally
+    oForm.Free;
+  end;
+
+  oForm             := TWatchGroupEditForm.CreateFor( rTyped, 'Position', [ rStored ], 400, 300, nil );
+  try
+    Assert.AreEqual( 'Modify Property Group', oForm.Caption );
+    for var iIndex := 0 to oForm.ControlCount - 1 do
+      if oForm.Controls[ iIndex ] is TEdit then TEdit( oForm.Controls[ iIndex ] ).Text := 'Position';
+    ButtonOf( oForm, 'OK' ).Click;
+    Assert.AreEqual( Integer( mrOk ), Integer( oForm.ModalResult ), 'the stored name taken back' );
+  finally
+    oForm.Free;
+  end;
 
 end;
 

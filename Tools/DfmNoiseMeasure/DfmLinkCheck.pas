@@ -47,11 +47,11 @@ type
     ltRestored,
     /// <summary>The link is not back on that property, but another property holds exactly that value ( moved ).</summary>
     ltValueElsewhere,
-    /// <summary>The component that held the link is no longer in the file.</summary>
+    /// <summary>The component that held the link is no longer in the file, under any parent.</summary>
     ltComponentGone,
     /// <summary>The file is no longer there ( or is binary ).</summary>
     ltFileGone,
-    /// <summary>The component is there, and the link is nowhere in the file: still lost.</summary>
+    /// <summary>The component is there ( an inherited one perhaps not listed ), and the link is nowhere in the file: still lost.</summary>
     ltStillLost );
 
   /// <summary>
@@ -144,19 +144,36 @@ implementation
 uses
   System.StrUtils, System.Generics.Defaults, gllDelphiDFMParser, gllDfmCompare;
 
-/// <summary>Finds a component by the dotted path <c>FindLostModuleLinks</c> reports ( root name first ).</summary>
+/// <summary>
+/// Finds the component that held a lost link: by its dotted path, or by its key when it is no longer there ( it moved to
+/// another parent since ).  The root may have another name: a renamed form.
+/// </summary>
 /// <param name="Root">The document's root.</param>
-/// <param name="Path">The path.</param>
-/// <returns>The component; nil when any step is missing.</returns>
-function FindByPath( Root: TDfmComponent; const Path: string ): TDfmComponent;
+/// <param name="Link">The lost link.</param>
+/// <param name="IsThere">True when the component is in the form: found, or an <c>inherited</c> one the file leaves out because
+/// nothing in it is changed, while the frame or the ancestor form it comes from is there.</param>
+/// <returns>The component; nil when the file does not list it, or when its name does not tell which of several it is.</returns>
+function FindHolder( Root: TDfmComponent; const Link: TDfmLostLink; out IsThere: Boolean ): TDfmComponent;
 begin
-  var aParts        := Path.Split( [ '.' ] );
-  if ( Length( aParts ) = 0 ) or not SameText( aParts[ 0 ], Root.Name ) then Exit( nil );
+  IsThere           := True;
+  var aParts        := Link.Path.Split( [ '.' ] );
   Result            := Root;
   for var iI := 1 to High( aParts ) do
   begin
     Result          := Result.FindChild( aParts[ iI ] );
-    if Result = nil then Exit;
+    if Result = nil then Break;
+  end;
+  if Result <> nil then Exit;
+
+  var oIndex        := TDfmComponentIndex.Create( Root );
+  try
+    var rPlace      : TDfmComponentPlace;
+    if oIndex.Find( Link.HolderKey, rPlace ) then Exit( rPlace.Component );
+    var sFrameKey   := TDfmComponentIndex.FrameOf( Link.HolderKey );
+    IsThere         := Link.IsHolderInherited and
+      ( ( ( sFrameKey = '' ) and ( Root.ObjectKind = dokInherited ) ) or oIndex.Find( sFrameKey, rPlace ) );
+  finally
+    oIndex.Free;
   end;
 end;
 
@@ -353,13 +370,15 @@ begin
   if TodayText = '' then Exit( ltFileGone );
   var oDoc          := TDelphiDfmParser.Parse( TodayText );
   try
-    var oComponent  := FindByPath( oDoc.Root, Link.Path );
-    if oComponent = nil then Exit( ltComponentGone );
-    var oProp       := oComponent.FindProperty( Link.PropName );
+    var bIsThere    : Boolean;
+    var oComponent  := FindHolder( oDoc.Root, Link, bIsThere );
+    if not bIsThere then Exit( ltComponentGone );
+    var oProp       : TDfmProperty := nil;
+    if oComponent <> nil then oProp := oComponent.FindProperty( Link.PropName );
     if ( oProp <> nil ) and SameText( Trim( oProp.RawValue ), Link.Value ) then Exit( ltRestored );
     // A link inside a collection item ( PropName Collection.Property ): restored when an item holds it again.  Both
     // parts may be dotted ( TableView.Columns, Field.DataSource ), so every split is tried.
-    if oProp = nil then
+    if ( oComponent <> nil ) and ( oProp = nil ) then
       for var iDot := 2 to Length( Link.PropName ) - 1 do
       begin
         if Link.PropName[ iDot ] <> '.' then Continue;

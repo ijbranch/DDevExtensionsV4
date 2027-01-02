@@ -42,7 +42,8 @@ DfmNoiseMeasure links <root> [<pairs.tsv>] [--out <folder>] [--files <list.txt>]
     ( an embedded frame ) is not a link.
   - **History**, with `<pairs.tsv>`: the DFM Link Guard's own rule ( `FindLostModuleLinks` ) on every past save,
     with the target looked up in today's files, and each loss classified by today's file: restored, value elsewhere in
-    file ( exactly that value on another property ), component gone, file gone, or `STILL LOST` ( printed ).
+    file ( exactly that value on another property ), component gone ( under any parent; an
+    `inherited` one the file leaves out is not gone while its frame or ancestor form is there ), file gone, or `STILL LOST` ( printed ).
   - `--out` writes `links-today.csv` and `links-history.csv`; `--files` checks only the listed `.dfm` files ( one full
     path per line ) instead of every one under the root.
 
@@ -87,16 +88,17 @@ DfmNoiseMeasure compare <out-folder>\pairs.tsv <out-folder>\detail.csv
 
 ## Categories
 
-Components are matched by name under their parent ( an unnamed one by class and position ); the root is matched
-whatever its name.  `gllDfmCompare.ClassifyChange` decides, in this order:
+Components are matched by name under their parent ( an unnamed one by class and position ), then one not found there by
+name, class and keyword anywhere in the form ( moved; never an `inherited` one ); the root is matched whatever its name.
+An `inherited` component that is no longer written counts as removed, and each link it held as a link removed.  `gllDfmCompare.ClassifyChange` decides, in this order:
 
 | Category | What | Known IDE noise |
 |---|---|---|
-| Component added/removed/retyped | a component only on one side, or its class or keyword changed | no |
+| Component added/removed/retyped | a component only on one side, under another parent, or its class or keyword changed | no |
 | `[n]` index shift | the creation-order index of an inherited component changed | yes |
 | Child order / Property order | the same children or properties, in another order ( one change per component ) | yes |
 | Explicit\*, PixelsPerInch, TextHeight, DesignSize | those properties, added, removed or changed | yes |
-| Other-module link removed | a removed property whose value is `Module.Component` | no |
+| Other-module link removed | a property whose value was `Module.Component`, removed or `nil` now | no |
 | Image link removed | a removed `...Images`, `...ImageIndex` or `...ImageName` | no |
 | Font | any `Font.*` property | no |
 | Geometry | `Left`, `Top`, `Width`, `Height`, `ClientWidth`, `ClientHeight` changed | no |
@@ -114,7 +116,7 @@ a move ), so they are reported apart and never counted as noise.
 - A text DFM without a final line break does not round-trip ( the serialiser always ends with one ); the IDE always
   writes one, and none of the 324 files measured lacked it.  Hand-made spacing around `=`, before `[n]` and blank
   lines are normalised too; the IDE writes none of them.
-- A renamed component counts as one removed and one added.  An unnamed component is matched by class and position,
+- A renamed component counts as one removed and one added, and each component it holds as moved.  An unnamed component is matched by class and position,
   so inserting one before it shows as removed and added.
 - `Export-DfmHistory.py` skips merge commits ( `--diff-filter=M` without `-m` ) and reads the blobs git stored, so
   with line-ending normalisation the history pairs may differ in line endings from the working files ( both sides

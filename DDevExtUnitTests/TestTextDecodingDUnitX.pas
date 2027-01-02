@@ -33,6 +33,10 @@ type
     /// ANSI.</summary>
     [ Test ]
     procedure Source_InvalidAfterTheMark_Raises;
+    /// <summary>Proves a UTF-16 file cut in the middle of a character raises <c>EEncodingError</c> in either byte order: its
+    /// last byte was dropped without a word.  A file of the mark alone is an empty text.</summary>
+    [ Test ]
+    procedure Source_Utf16CutInACharacter_Raises;
     /// <summary>Proves the Decirculariser, which works on UTF-8 bytes, reads through the same rule: valid UTF-8
     /// comes back byte for byte, a byte-order mark is dropped, and an ANSI unit is turned into UTF-8 rather than
     /// passed on as invalid bytes.</summary>
@@ -111,6 +115,21 @@ begin
     begin
       DecodeSourceText( TBytes.Create( $EF, $BB, $BF, $78, $E9 ) );
     end, EEncodingError );
+end;
+
+procedure TTestTextDecoding.Source_Utf16CutInACharacter_Raises;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      DecodeSourceText( TBytes.Create( $FF, $FE, $41, $00, $42 ) );
+    end, EEncodingError, 'little-endian' );
+  Assert.WillRaise(
+    procedure
+    begin
+      DecodeSourceText( TBytes.Create( $FE, $FF, $00, $41, $00 ) );
+    end, EEncodingError, 'big-endian' );
+  Assert.AreEqual( '', DecodeSourceText( TBytes.Create( $FF, $FE ) ), 'the mark alone' );
 end;
 
 procedure TTestTextDecoding.Decirculariser_UsesTheSourceRule;

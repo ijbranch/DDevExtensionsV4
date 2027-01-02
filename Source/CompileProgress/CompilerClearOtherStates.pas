@@ -22,6 +22,16 @@ procedure SetClearCompilerUnitCacheOtherStates( Enabled, OnlyHighUsge: Boolean )
 
 implementation
 
+{$IFDEF CPUX64}
+
+procedure SetClearCompilerUnitCacheOtherStates( Enabled, OnlyHighUsge: Boolean );
+begin
+  // Nothing: the 64-bit IDE exports neither function this needs under these names, a code redirect is 32-bit only, and the
+  // options page greys the option out
+end;
+
+{$ELSE}
+
 uses
   Winapi.Windows, Winapi.PsAPI, System.SysUtils, Hooking, IDEHooks, IDEUtils,
   PlatformAPI,
@@ -49,26 +59,10 @@ type
   end;
 
 var
-{$WARNINGS OFF}
-  cClearCompStatePlatforms: array[ 0..
-    0
- + 2 // XE2+
- + 2 // XE4+
- + 1 // XE5+
- + 1 // XE8+
- + 2 // 10.3 Rio+
-  ] of TCompStateRec = (
+  cClearCompStatePlatforms: array[ 0..1 ] of TCompStateRec = (
     ( PlatformName: cWin32Platform; Dll: dcc32_dll )
     , ( PlatformName: cWin64Platform; Dll: dcc64_dll )
-    , ( PlatformName: cOSX32Platform; Dll: dccosx32_dll )
-    , ( PlatformName: ciOSSimulatorPlatform; Dll: dccios32_dll )
-    , ( PlatformName: ciOSDevicePlatform; Dll: dcciosarm_dll )
-    , ( PlatformName: cAndroidPlatform; Dll: dccaarm_dll )
-    , ( PlatformName: ciOSDevice64Platform; Dll: dccios64_dll )
-    , ( PlatformName: cLinux32Platform; Dll: dcclinux32_dll )
-    , ( PlatformName: cLinux64Platform; Dll: dcclinux64_dll )
     );
-{$WARNINGS ON}
 
 type
   IProjectBuilder = interface
@@ -95,12 +89,12 @@ type
 
 procedure TCompiler_Compile( Compiler: TObject; var BuildInfo: TProjectBuildInfo; const BuildControl: TBuildControl; const FileName: string );
   external delphicoreide_bpl name
-    '@Basepascomintf@TCompiler@Compile$qqrr26Compintf@TProjectBuildInforx22Compintf@TBuildControlx20System@UnicodeString'{$IFDEF WIN64} delayed{$ENDIF};
+    '@Basepascomintf@TCompiler@Compile$qqrr26Compintf@TProjectBuildInforx22Compintf@TBuildControlx20System@UnicodeString';
 var
   Org_TCompiler_Compile: procedure( Compiler: TObject; var BuildInfo: TProjectBuildInfo; const BuildControl: TBuildControl; const FileName: string );
 
 function TCustomCodeIProject_GetCompState( Project: TObject; const PlatformName: string ): Integer;
-  external coreide_bpl name '@Projectmodule@TCustomCodeIProject@GetCompState$qqrx20System@UnicodeString'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Projectmodule@TCustomCodeIProject@GetCompState$qqrx20System@UnicodeString';
 
 procedure ClearCompStatePlatform( CompState: Integer; const PlatformName: string );
 var
@@ -134,15 +128,12 @@ var
   OtherProject, CompileProject: TObject;
   Group             : IOTAProjectGroup;
   PlatformName      : string;
-{$IFNDEF CPUX64}
   MemCounters       : TProcessMemoryCounters;
-{$ENDIF}
   NeedReleaseMem    : Boolean;
 begin
   if ClearOtherStatesEnabled then
   begin
     NeedReleaseMem  := True;
-{$IFNDEF CPUX64}
     if ClearOtherStatesEnabledHigh then
     begin
       MemCounters.cb := SizeOf( MemCounters );
@@ -152,7 +143,6 @@ begin
           NeedReleaseMem := False;
       end;
     end;
-{$ENDIF CPUX64}
 
     if NeedReleaseMem then
     begin
@@ -201,6 +191,8 @@ begin
     @Org_TCompiler_Compile := RedirectOrgCall( @TCompiler_Compile, @TCompiler_CompileHook );
   ClearOtherStatesEnabled := Enabled;
 end;
+
+{$ENDIF CPUX64}
 
 end.
 

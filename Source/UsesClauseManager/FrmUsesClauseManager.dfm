@@ -135,7 +135,7 @@ inherited FormUsesClauseManager: TFormUsesClauseManager
       end
       item
         Caption = 'Recommended'
-        Width = 100
+        Width = 120
       end
       item
         Caption = 'Reason'

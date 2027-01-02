@@ -141,6 +141,22 @@ type
     /// dataset field, a dialog, a form ) are passive, and so are labels, panels and an empty name.</summary>
     [ Test ]
     procedure TestInputControl_Passive;
+    /// <summary>Proves a persistent dataset field whose class differs between form and unit is a type mismatch, and that one
+    /// the unit does not declare is still not reported.</summary>
+    [ Test ]
+    procedure TestDatasetFieldOfAnotherTypeIsReported;
+    /// <summary>Proves a dataset field the class declares and the form no longer has is reported as missing in the form, also
+    /// when the unit only uses it, while one the unit assigns itself ( created or looked up in code ) is not.</summary>
+    [ Test ]
+    procedure TestLeftoverDatasetFieldIsReported;
+    /// <summary>Proves a dataset field the unit hands to a routine, which can set it, is no leftover, while every name of a
+    /// comma list that is only declared, or only used in an expression, is one.</summary>
+    [ Test ]
+    procedure TestDatasetFieldHandedToARoutineIsNoLeftover;
+    /// <summary>Proves a class of another kind whose name ends in Field is not reported as a leftover dataset field, and that
+    /// another maker's dataset field is.</summary>
+    [ Test ]
+    procedure TestOnlyDatasetFieldClassesAreLeftovers;
   end;
 
 implementation
@@ -612,6 +628,73 @@ begin
     '  Form1: TForm1;'#13#10'implementation'#13#10'end.', Utf8Bytes( DFM_FORM1 ), 'C:\x\Unit1.pas' ) do
     sFound          := sFound + rInfo.ComponentName + ' ';
   Assert.AreEqual( 'Button1 Edit1 ', sFound, False );
+end;
+
+/// <summary>A data module's unit declaring the given fields.</summary>
+/// <param name="AFields">The field declarations.</param>
+/// <param name="ABody">The statements of its OnCreate handler.</param>
+/// <returns>The unit's text.</returns>
+function DataModuleUnit( const AFields: string; const ABody: string = '' ): UTF8String;
+begin
+  Result            := UTF8String( 'unit Unit1;'#13#10'interface'#13#10'type'#13#10'  TDm = class(TDataModule)'#13#10'    Query1: TQuery;'#13#10 +
+    AFields + #13#10'    procedure DmCreate(Sender: TObject);'#13#10'  end;'#13#10'implementation'#13#10 +
+    'procedure TDm.DmCreate(Sender: TObject);'#13#10'begin'#13#10 + ABody + #13#10'end;'#13#10'end.' );
+end;
+
+const
+  /// <summary>A data module with a query and its two persistent fields.</summary>
+  DFM_FIELDS        =
+    'object Dm: TDm'#13#10 +
+    '  object Query1: TQuery'#13#10 +
+    '    object Query1Name: TStringField'#13#10 +
+    '    end'#13#10 +
+    '    object Query1Id: TIntegerField'#13#10 +
+    '    end'#13#10 +
+    '  end'#13#10 +
+    'end'#13#10;
+
+procedure TTestDfmPasConsistencyCore.TestDatasetFieldOfAnotherTypeIsReported;
+begin
+  var Results       := AnalyseFormUnit( DataModuleUnit( '    Query1Name: TWideStringField;' ), Utf8Bytes( DFM_FIELDS ), 'C:\x\Unit1.pas' );
+  Assert.AreEqual( 1, Length( Results ), 'the mismatch, and not the undeclared Query1Id' );
+  Assert.AreEqual( 'Query1Name', Results[ 0 ].ComponentName );
+  Assert.IsTrue( Results[ 0 ].InconsistencyType = itTypeMismatch, 'type mismatch' );
+  Assert.AreEqual( 'TStringField', Results[ 0 ].DfmType );
+  Assert.AreEqual( 'TWideStringField', Results[ 0 ].PasType );
+
+  Results           := AnalyseFormUnit( DataModuleUnit( '    Query1Name: TStringField;' ), Utf8Bytes( DFM_FIELDS ), 'C:\x\Unit1.pas' );
+  Assert.AreEqual( 0, Length( Results ), 'the same class' );
+end;
+
+procedure TTestDfmPasConsistencyCore.TestLeftoverDatasetFieldIsReported;
+const
+  FIELDS            = '    Query1Old: TStringField;'#13#10'    Query1Calc: TCurrencyField;'#13#10'    Query1Any: TField;';
+begin
+  var Results       := AnalyseFormUnit( DataModuleUnit( FIELDS, '  Query1Old.Value := ''x'';'#13#10 +
+    '  Self.QUERY1CALC {as made here} := TCurrencyField.Create( Self );' ), Utf8Bytes( DFM_FIELDS ), 'C:\x\Unit1.pas' );
+  Assert.AreEqual( 1, Length( Results ), 'only the leftover one' );
+  Assert.AreEqual( 'Query1Old', Results[ 0 ].ComponentName );
+  Assert.IsTrue( Results[ 0 ].InconsistencyType = itMissingInDfm, 'missing in the form' );
+end;
+
+procedure TTestDfmPasConsistencyCore.TestDatasetFieldHandedToARoutineIsNoLeftover;
+begin
+  var Results       := AnalyseFormUnit( DataModuleUnit( '    FldA, FldB, FldC: TStringField;'#13#10'    FldD: TStringField;',
+    '  GetFields( ''a'', FldA, Self.FldD );'#13#10'  Show( FldC.AsString + ''x'' );' ), Utf8Bytes( DFM_FIELDS ), 'C:\x\Unit1.pas' );
+  Assert.AreEqual( 2, Length( Results ), 'FldA and FldD are handed over' );
+  Assert.AreEqual( 'FldB', Results[ 0 ].ComponentName );
+  Assert.AreEqual( 'FldC', Results[ 1 ].ComponentName );
+end;
+
+procedure TTestDfmPasConsistencyCore.TestOnlyDatasetFieldClassesAreLeftovers;
+begin
+  var Results       := AnalyseFormUnit( DataModuleUnit( '    Map1: TMapField;'#13#10'    Fld1: TFDAutoIncField;' ),
+    Utf8Bytes( DFM_FIELDS ), 'C:\x\Unit1.pas' );
+  Assert.AreEqual( 1, Length( Results ) );
+  Assert.AreEqual( 'Fld1', Results[ 0 ].ComponentName );
+  for var sClass in TArray<string>.Create( 'TAggregateField', 'TInterfaceField', 'TIDispatchField' ) do
+    Assert.AreEqual( 1, Length( AnalyseFormUnit( DataModuleUnit( '    Fld2: ' + sClass + ';' ), Utf8Bytes( DFM_FIELDS ),
+      'C:\x\Unit1.pas' ) ), sClass );
 end;
 
 procedure TTestDfmPasConsistencyCore.TestInputControl_Vcl;

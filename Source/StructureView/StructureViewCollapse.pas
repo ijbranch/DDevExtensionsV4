@@ -363,7 +363,6 @@ begin
   if FOwner = nil then
     Exit;
   var Key           := BindableCollapseShortCut( FOwner.Active, FOwner.CollapseShortCut );
-  // The IDE's default flags: the key counts with Shift, with the other modifiers and on the keypad as well
   if Key <> scNone then
     BindingServices.AddKeyBinding( [ Key ], CollapseKey, nil );
 end;
@@ -372,7 +371,8 @@ procedure TCollapseBinding.CollapseKey( const Context: IOTAKeyContext; KeyCode: 
   var BindingResult: TKeyBindingResult );
 begin
   BindingResult     := krUnhandled;
-  if ( FOwner <> nil ) and FOwner.Active and KeyFaults.Run( 'Structure View collapse',
+  // The IDE also calls for the key with further modifiers held, which is another shortcut
+  if ( FOwner <> nil ) and FOwner.Active and ( KeyCode = FOwner.CollapseShortCut ) and KeyFaults.Run( 'Structure View collapse',
     function: Boolean
     begin
       FOwner.CollapseByShortCut;

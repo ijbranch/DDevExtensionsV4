@@ -92,6 +92,19 @@ type
     /// <summary>Proves a record that could never be used is refused as a programming error and not written.</summary>
     [ Test ]
     procedure Add_WithoutNameOrPlace_IsRefused;
+    /// <summary>Proves that an IDE started with <c>-r</c> neither sees nor can drop what the normal profile recorded, nor the
+    /// reverse.  Remove Unused judged the records against the running profile's variables, found them gone and forgot them
+    /// all.</summary>
+    [ Test ]
+    procedure OtherProfile_HasItsOwnRecord;
+    /// <summary>Proves records as versions up to 4.1.5 wrote them, which name no profile, are the normal profile's and are
+    /// used there as before, and that such a version does not see another profile's.</summary>
+    [ Test ]
+    procedure OlderVersionsRecord_BelongsToTheNormalProfile;
+    /// <summary>Proves the lists in the settings file, which all profiles share, wait for the normal profile when another one
+    /// starts first.</summary>
+    [ Test ]
+    procedure OlderLists_NotTakenByAnotherProfile;
   end;
 
 implementation
@@ -102,6 +115,10 @@ uses
 const
   /// <summary>The key every test writes under, below HKCU.</summary>
   cTestRoot         = 'Software\GITLAK\DDevExtTests';
+  /// <summary>The IDE's base key, in the normal profile.</summary>
+  cNormalKey        = 'Software\Embarcadero\BDS\37.0';
+  /// <summary>The IDE's base key after <c>bds.exe -rTest</c>.</summary>
+  cTestKey          = 'Software\Embarcadero\Test\37.0';
 
 /// <summary>Makes one record.</summary>
 /// <param name="AName">The variable.</param>
@@ -356,6 +373,65 @@ begin
       FIde32.Add( Variable( 'LIBA', 'D:\A', [ ] ) );
     end, EArgumentException );
   Assert.AreEqual( '', AsText( FIde32 ) );
+end;
+
+procedure TTestCreatedVariables.OtherProfile_HasItsOwnRecord;
+begin
+  var Normal        := TCreatedVariables.CreateForIde( FKey, cNormalKey );
+  var Test          := TCreatedVariables.CreateForIde( FKey, cTestKey );
+  try
+    Normal.Add( Variable( 'LIBA', 'D:\A' ) );
+    Assert.AreEqual( '', AsText( Test ), 'not seen' );
+    Test.Forget( 'LIBA' );
+    Test.Add( Variable( 'LIBB', 'D:\B' ) );
+    Assert.AreEqual( 'LIBA=01:D:\A', AsText( Normal ), 'not dropped' );
+    Assert.AreEqual( 'LIBB=01:D:\B', AsText( Test ) );
+    Normal.Forget( 'LIBB' );
+    Assert.AreEqual( 'LIBB=01:D:\B', AsText( Test ), 'nor the other way' );
+  finally
+    Test.Free;
+    Normal.Free;
+  end;
+end;
+
+procedure TTestCreatedVariables.OlderVersionsRecord_BelongsToTheNormalProfile;
+begin
+  var Registry      := TRegistry.Create;
+  try
+    Registry.RootKey := HKEY_CURRENT_USER;
+    Assert.IsTrue( Registry.OpenKey( FKey + '\CreatedVariables', True ) );
+    Registry.WriteString( 'LIBX', '7;D:\X' );
+  finally
+    Registry.Free;
+  end;
+  var Normal        := TCreatedVariables.CreateForIde( FKey, cNormalKey );
+  var Test          := TCreatedVariables.CreateForIde( FKey, cTestKey );
+  try
+    Assert.AreEqual( '', AsText( Test ), 'another profile leaves it alone' );
+    Test.Add( Variable( 'LIBY', 'D:\Y' ) );
+    Assert.AreEqual( 'LIBX=012:D:\X', AsText( Normal ) );
+    Assert.AreEqual( 'LIBX=012:D:\X', AsText( FIde32 ), 'the older version reads the same key' );
+    Normal.Forget( 'LIBX' );
+    Assert.AreEqual( '', AsText( FIde32 ) );
+  finally
+    Test.Free;
+    Normal.Free;
+  end;
+end;
+
+procedure TTestCreatedVariables.OlderLists_NotTakenByAnotherProfile;
+begin
+  var Normal        := TCreatedVariables.CreateForIde( FKey, cNormalKey );
+  var Test          := TCreatedVariables.CreateForIde( FKey, cTestKey );
+  try
+    TakeOver( Test, Settings( 'LIBX', '', '' ) );
+    Assert.AreEqual( '', AsText( Test ) );
+    TakeOver( Normal, Settings( 'LIBX', '', '' ) );
+    Assert.AreEqual( 'LIBX=01:', AsText( Normal ) );
+  finally
+    Test.Free;
+    Normal.Free;
+  end;
 end;
 
 initialization

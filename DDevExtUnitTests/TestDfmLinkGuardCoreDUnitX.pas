@@ -95,6 +95,42 @@ type
     /// <summary>Proves the message for a gone target says so and never claims it still exists, and a deliberate removal has none.</summary>
     [ Test ]
     procedure TestMessage_TargetGone;
+    /// <summary>
+    /// Proves a link the save wrote as <c>nil</c> is reported: a descendant form whose ancestor sets the property cannot
+    /// leave it out.  The same link still held by another component was moved, and a link within the form is no loss.
+    /// </summary>
+    [ Test ]
+    procedure TestLinkWrittenAsNilIsReported;
+    /// <summary>
+    /// Proves a link lost while its component moved to another parent in the same save is reported, at the component's new
+    /// place: into a panel, out of a panel deleted in that save, and inside a panel that was renamed.
+    /// </summary>
+    [ Test ]
+    procedure TestLinkLostWithAMovedComponentIsReported;
+    /// <summary>
+    /// Proves a component that moved with its link is not reported, and that a deleted one is not taken for a component of
+    /// the same name inside a frame or of another class.
+    /// </summary>
+    [ Test ]
+    procedure TestMovedWithItsLinkOrDeletedIsNotReported;
+    /// <summary>
+    /// Proves a link that was all an inherited form or an embedded frame changed in a component is reported: the save then
+    /// writes nothing at all for the component, which read as a deleted one.
+    /// </summary>
+    [ Test ]
+    procedure TestLinkThatWasTheOnlyOverrideIsReported;
+    /// <summary>
+    /// Proves the links that went with a deleted frame, or with a component the form itself had put into an inherited panel,
+    /// are not reported, nor one that only moved.
+    /// </summary>
+    [ Test ]
+    procedure TestInheritedHolderGoneOrMovedIsNotReported;
+    /// <summary>
+    /// Proves an inherited component first written in the same save is not taken for a deleted one of its name: not for the
+    /// form's own, and not for the one in another frame, whose loss is reported in the right frame.
+    /// </summary>
+    [ Test ]
+    procedure TestInheritedComponentIsNotTakenForAnother;
   end;
 
 implementation
@@ -447,6 +483,128 @@ begin
     StringReplace( ActionForm( CSave + '      end' + #13#10 + COpen ), #13#10, #13, [ rfReplaceAll ] ),
     StringReplace( ActionForm( CEmpty + '      end' + #13#10 + COpen ), #13#10, #13, [ rfReplaceAll ] ), AlwaysExists() );
   Assert.AreEqual( 1, Integer( Length( aLinks ) ), 'lone CR line ends' );
+end;
+
+procedure TTestDfmLinkGuardCore.TestLinkWrittenAsNilIsReported;
+begin
+  var sOld          := COld.Replace( 'object frmMain', 'inherited frmMain' ).Replace( 'object ', 'inherited ' );
+  var sNil          := sOld.Replace( 'DataSource = dmMain.dsCustomers', 'DataSource = nil' );
+  var aLinks        := FindLostModuleLinks( sOld, sNil, AlwaysExists() );
+  Assert.AreEqual( 1, Integer( Length( aLinks ) ), 'one lost link' );
+  Assert.AreEqual( 'frmMain.pnlTop.grdCustomers', aLinks[ 0 ].Path, False );
+  Assert.AreEqual( 'DataSource', aLinks[ 0 ].PropName, False );
+  Assert.AreEqual( 'dmMain.dsCustomers', aLinks[ 0 ].Value, False );
+
+  var sMoved        := sNil.Replace( '    Left = 0', '    DataSource = dmMain.dsCustomers' );
+  Assert.AreEqual( 0, Integer( Length( FindLostModuleLinks( sOld, sMoved, AlwaysExists() ) ) ), 'moved to the panel' );
+  var sLocal        := sOld.Replace( 'dmMain.dsCustomers', 'dsLocal' );
+  Assert.AreEqual( 0, Integer( Length( FindLostModuleLinks( sLocal, sNil, AlwaysExists() ) ) ), 'a link within the form' );
+end;
+
+/// <summary>A component's text at any depth.</summary>
+/// <param name="Header">What follows its keyword and the keyword ( <c>object grdA: TDBGrid</c> ).</param>
+/// <param name="Body">The lines between the header and its <c>end</c>.</param>
+/// <returns>The text.</returns>
+function Comp( const Header: string; const Body: string = '' ): string;
+begin
+  Result            := Header + #13#10 + Body + 'end' + #13#10;
+end;
+
+const
+  CForm             = 'object frmMain: TfrmMain';
+  CGrid             = 'object grdA: TDBGrid';
+  CLink             = 'DataSource = dmMain.dsCustomers' + #13#10;
+
+procedure TTestDfmLinkGuardCore.TestLinkLostWithAMovedComponentIsReported;
+
+  procedure Check( const OldText, NewText, Path, Hint: string );
+  begin
+    var aLinks      := FindLostModuleLinks( OldText, NewText, AlwaysExists() );
+    Assert.AreEqual( 1, Integer( Length( aLinks ) ), Hint );
+    Assert.AreEqual( Path, aLinks[ 0 ].Path, False, Hint );
+    Assert.AreEqual( 'DataSource', aLinks[ 0 ].PropName, False, Hint );
+  end;
+
+begin
+  Check( Comp( CForm, Comp( CGrid, CLink ) + Comp( 'object pnlA: TPanel' ) ),
+    Comp( CForm, Comp( 'object pnlA: TPanel', Comp( CGrid ) ) ), 'frmMain.pnlA.grdA', 'into a panel' );
+  Check( Comp( CForm, Comp( 'object pnlA: TPanel', Comp( CGrid, CLink ) ) ), Comp( CForm, Comp( CGrid ) ), 'frmMain.grdA',
+    'out of a deleted panel' );
+  Check( Comp( CForm, Comp( 'object pnlA: TPanel', Comp( CGrid, CLink ) ) ),
+    Comp( CForm, Comp( 'object pnlB: TPanel', Comp( CGrid ) ) ), 'frmMain.pnlB.grdA', 'in a renamed panel' );
+  Check( Comp( CForm, Comp( 'inline fraA: TfraA', Comp( 'inherited grdA: TDBGrid', CLink ) ) + Comp( 'object pnlA: TPanel' ) ),
+    Comp( CForm, Comp( 'object pnlA: TPanel', Comp( 'inline fraA: TfraA', Comp( 'inherited grdA: TDBGrid' ) ) ) ),
+    'frmMain.pnlA.fraA.grdA', 'inside a moved frame' );
+end;
+
+procedure TTestDfmLinkGuardCore.TestMovedWithItsLinkOrDeletedIsNotReported;
+
+  procedure Check( const OldText, NewText, Hint: string );
+  begin
+    Assert.AreEqual( 0, Integer( Length( FindLostModuleLinks( OldText, NewText, AlwaysExists() ) ) ), Hint );
+  end;
+
+begin
+  Check( Comp( CForm, Comp( CGrid, CLink ) + Comp( 'object pnlA: TPanel' ) ),
+    Comp( CForm, Comp( 'object pnlA: TPanel', Comp( CGrid, CLink ) ) ), 'moved with its link' );
+  Check( Comp( CForm, Comp( CGrid, CLink ) + Comp( 'inline fraA: TfraA', Comp( 'inherited grdA: TDBGrid' ) ) ),
+    Comp( CForm, Comp( 'inline fraA: TfraA', Comp( 'inherited grdA: TDBGrid' ) ) ), 'deleted; the frame has one of that name' );
+  Check( Comp( CForm, Comp( CGrid, CLink ) + Comp( 'object pnlA: TPanel' ) ),
+    Comp( CForm, Comp( 'object pnlA: TPanel', Comp( 'object grdA: TLabel' ) ) ), 'deleted; a label has its name now' );
+end;
+
+const
+  CInhForm          = 'inherited frmMain: TfrmMain';
+  CInhGrid          = 'inherited grdA: TDBGrid';
+  CInhPanel         = 'inherited pnlA: TPanel';
+  CLeft             = 'Left = 1' + #13#10;
+
+procedure TTestDfmLinkGuardCore.TestLinkThatWasTheOnlyOverrideIsReported;
+
+  procedure Check( const OldText, NewText, Path, Hint: string );
+  begin
+    var aLinks      := FindLostModuleLinks( OldText, NewText, AlwaysExists() );
+    Assert.AreEqual( 1, Integer( Length( aLinks ) ), Hint );
+    Assert.AreEqual( Path, aLinks[ 0 ].Path, False, Hint );
+    Assert.AreEqual( 'DataSource', aLinks[ 0 ].PropName, False, Hint );
+    Assert.AreEqual( 'dmMain.dsCustomers', aLinks[ 0 ].Value, False, Hint );
+  end;
+
+begin
+  Check( Comp( CInhForm, Comp( CInhGrid, CLink ) ), Comp( CInhForm ), 'frmMain.grdA', 'inherited form' );
+  Check( Comp( CForm, Comp( 'inline fraA: TfraA', Comp( CInhGrid, CLink ) ) ), Comp( CForm, Comp( 'inline fraA: TfraA' ) ),
+    'frmMain.fraA.grdA', 'embedded frame' );
+  Check( Comp( CInhForm, Comp( CInhPanel, Comp( CInhGrid, CLink ) ) ), Comp( CInhForm ), 'frmMain.pnlA.grdA',
+    'in a panel with no other change' );
+end;
+
+procedure TTestDfmLinkGuardCore.TestInheritedHolderGoneOrMovedIsNotReported;
+
+  procedure Check( const OldText, NewText, Hint: string );
+  begin
+    Assert.AreEqual( 0, Integer( Length( FindLostModuleLinks( OldText, NewText, AlwaysExists() ) ) ), Hint );
+  end;
+
+begin
+  Check( Comp( CForm, Comp( 'inline fraA: TfraA', Comp( CInhGrid, CLink ) ) ), Comp( CForm ), 'frame deleted' );
+  Check( Comp( CInhForm, Comp( CInhPanel, Comp( CGrid, CLink ) ) ), Comp( CInhForm ), 'own grid in an inherited panel deleted' );
+  Check( Comp( CInhForm, Comp( CInhGrid, CLink ) + Comp( 'object pnlB: TPanel' ) ),
+    Comp( CInhForm, Comp( 'object pnlB: TPanel', Comp( CInhGrid, CLink ) ) ), 'moved with its link' );
+  Check( Comp( CInhForm, Comp( CInhGrid, CLeft ) ), Comp( CInhForm ), 'no link among the changes' );
+end;
+
+procedure TTestDfmLinkGuardCore.TestInheritedComponentIsNotTakenForAnother;
+begin
+  var aLinks        := FindLostModuleLinks( Comp( CInhForm, Comp( CGrid, CLink ) + Comp( 'inherited fraA: TfraA', CLeft ) ),
+    Comp( CInhForm, Comp( 'inherited fraA: TfraA', CLeft + Comp( CInhGrid, CLeft ) ) ), AlwaysExists() );
+  Assert.AreEqual( 0, Integer( Length( aLinks ) ), 'the form''s own grid was deleted' );
+
+  aLinks            := FindLostModuleLinks(
+    Comp( CInhForm, Comp( 'inherited fraA: TfraA', CLeft + Comp( CInhGrid, CLink ) ) + Comp( 'inherited fraB: TfraA', CLeft ) ),
+    Comp( CInhForm, Comp( 'inherited fraA: TfraA', CLeft ) + Comp( 'inherited fraB: TfraA', CLeft + Comp( CInhGrid, CLeft ) ) ),
+    AlwaysExists() );
+  Assert.AreEqual( 1, Integer( Length( aLinks ) ), 'lost in the first frame' );
+  Assert.AreEqual( 'frmMain.fraA.grdA', aLinks[ 0 ].Path, False );
 end;
 
 initialization

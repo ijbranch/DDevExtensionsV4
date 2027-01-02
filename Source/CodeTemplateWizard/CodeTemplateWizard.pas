@@ -64,8 +64,8 @@ type
     /// <exception cref="System.SysUtils.EInvalidOpException">The IDE refused the gallery item.</exception>
     procedure RegisterGallery;
     /// <summary>Adds Tools > DDevExtensions > Files > New Code Template, then Edit > Edit Code Template after Select
-    /// All; when the IDE has no Select All item or no services to add one with, the Edit item alone is left out, with a
-    /// note in the Messages view.</summary>
+    /// All.  The Tools item is left out when the DDevExtensions menu is not there, and the Edit item when the IDE has no
+    /// Select All item or no services to add one with, each with a note in the Messages view.</summary>
     procedure InstallMenus;
     /// <summary>Opens the wizard for a new template, with the author and folder last used.</summary>
     procedure NewTemplate;
@@ -128,7 +128,7 @@ uses
   System.UITypes, System.IOUtils, System.Win.ComObj,
   Vcl.Dialogs,
   ToolsAPI,
-  Main, MenuGroups, ToolsAPIHelpers, IDEDialogs, IDEModules;
+  Main, MenuGroups, ToolsAPIHelpers, IDEDialogs, IDEModules, StartParameterClasses;
 
 const
   /// <summary>The IDE menu Edit Code Template goes after on the Edit menu ( XE Plus Pack's place ).</summary>
@@ -318,8 +318,14 @@ begin
   // Tools > DDevExtensions > Files > New Code Template first: it needs no IDE anchor.  The DDevExtensions menu is
   // made before the late loaders run
   var oGroup        := DDevExtensionsMenuGroup( mgFiles );
-  if oGroup <> nil then
+  // The ways in that are there, for the notes about the Edit item
+  var sOtherWays    := 'File > New > Other works.';
+  if oGroup = nil then
+    NoteInMessages( 'Code Template Wizard: the Tools > DDevExtensions menu was not found, so Tools > DDevExtensions > ' +
+      'Files > New Code Template is left out.  File > New > Other > Code Template Wizard works.' )
+  else
   begin
+    sOtherWays      := 'File > New > Other and Tools > DDevExtensions > Files work.';
     FToolsItem      := TMenuItem.Create( nil );
     FToolsItem.FreeNotification( Self );
     FToolsItem.Caption := '&New Code Template...';
@@ -327,17 +333,17 @@ begin
     oGroup.Add( FToolsItem );
   end;
 
-  // Edit > Edit Code Template alone is left out when its place cannot be found; the gallery and Tools items work
+  // Edit > Edit Code Template alone is left out when its place cannot be found
   if not Supports( BorlandIDEServices, INTAServices, intfServices ) then
   begin
     NoteInMessages( 'Code Template Wizard: the IDE offers no services to add a main menu item with, so Edit > Edit ' +
-      'Code Template is left out.  File > New > Other and Tools > DDevExtensions > Files work.' );
+      'Code Template is left out.  ' + sOtherWays );
     Exit;
   end;
   if FindMenuItem( cSelectAllActionName ) = nil then
   begin
     NoteInMessages( 'Code Template Wizard: the IDE''s Edit > Select All item was not found, so Edit > Edit Code ' +
-      'Template, which goes after it, is left out.  File > New > Other and Tools > DDevExtensions > Files work.' );
+      'Template, which goes after it, is left out.  ' + sOtherWays );
     Exit;
   end;
 
@@ -418,6 +424,8 @@ procedure TCodeTemplateWizardConfig.EditTemplate( const AFileName: string );
 begin
 
   var rContext      := Default( TCodeTemplateWizardContext );
+  // Before the file is read, so a change that comes while it is read counts as one
+  rContext.EditedState := TFileSnapshot.Take( TPath.GetFullPath( AFileName ) );
   try
     rContext.Template := LoadCodeTemplate( AFileName, rContext.Dropped );
   except

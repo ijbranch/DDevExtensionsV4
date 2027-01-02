@@ -187,6 +187,10 @@ type
     /// taken for an enumeration.</summary>
     [ Test ]
     procedure TestEnumerationsSetsAndGenericsNeedT;
+    /// <summary>Proves the statements of an initialization and of a finalization section are no type declarations when the
+    /// unit's last declaration was a type: <c>if Foo = Bar then</c> was reported as a badly named type Foo.</summary>
+    [ Test ]
+    procedure TestTypesEndAtInitializationAndFinalization;
     /// <summary>Proves the stored text gives the same rules back, switched-off ones included, and that an empty list stays
     /// empty: stored as an empty text, it came back as the thirteen defaults.</summary>
     [ Test ]
@@ -818,6 +822,13 @@ begin
         '  TShade = ( Dark );', '  Bag<T: class, constructor> = class', '    const Mask = ( 1 + 2 );',
         '    procedure Put<K>( AKey: K );', '  end;', '  TBag<T> = class end;', '  Last = record end;', 'implementation end.' ],
       TStyleCheckOptions.Defaults, 'TypePrefix' ), False );
+end;
+
+procedure TTestCodeStyleCore.TestTypesEndAtInitializationAndFinalization;
+begin
+  for var sSection in TArray<string>.Create( 'initialization', 'finalization' ) do
+    Assert.AreEqual( 'Widget', NamesReported( [ 'implementation', 'type', '  Widget = class end;', sSection, '  if Foo = Bar then',
+          '    Beep;', 'end.' ], TStyleCheckOptions.Defaults, 'TypePrefix' ), False, sSection );
 end;
 
 procedure TTestCodeStyleCore.TestTypePrefixRulesSurviveStoring;

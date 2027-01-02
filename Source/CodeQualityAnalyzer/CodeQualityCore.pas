@@ -332,16 +332,27 @@ type
     TypeName: string;
     /// <summary>A parameter: its type counts, but the routine need not free what is assigned to it.</summary>
     IsParameter: Boolean;
+    /// <summary>A number of its own, from 1: two blocks can each declare a variable of one name.</summary>
+    Id: Integer;
   end;
 
   /// <summary>One creation that waits for what protects it.</summary>
   TQAPendingCreate = record
     /// <summary>The variable the object was assigned to.</summary>
     Name: string;
+    /// <summary>Which declaration of that name it was ( <see cref="TQALocal.Id"/> ); 0 when none is known.</summary>
+    LocalId: Integer;
     /// <summary>1-based line of the assignment.</summary>
     Line: Integer;
     /// <summary>Created with a try block open: the cleanup section of that one may free it, not only a try of its own.</summary>
     InTry: Boolean;
+    /// <summary>The object was raised, and its variable not used since: not reported.</summary>
+    Raised: Boolean;
+    /// <summary>Whether it waits for this variable.</summary>
+    /// <param name="AName">The variable's name.</param>
+    /// <param name="ALocalId">Its declaration.</param>
+    /// <returns>True when name and declaration are the same.</returns>
+    function IsOf( const AName: string; ALocalId: Integer ): Boolean;
   end;
 
   /// <summary>One run of the analyser over one unit.  Each token goes first to the trackers ( sections, blocks,
@@ -432,6 +443,8 @@ type
     /// <summary>Parameters and local variables of the open routines ( var sections and inline vars ), so a local named
     /// like a field ( FS ) is still tracked.  The innermost declaration of a name is the last one.</summary>
     FLocals: TList<TQALocal>;
+    /// <summary>The last <see cref="TQALocal.Id"/> given out.</summary>
+    FLastLocalId: Integer;
     /// <summary>Index in FLocals of the first name of the declaration being read.</summary>
     FDeclarationStart: Integer;
     /// <summary>After the colon of a local's declaration, while its type's name is read.</summary>
@@ -457,6 +470,10 @@ type
     /// <param name="AName">The variable or parameter.</param>
     /// <param name="AIsParameter">True for a parameter.</param>
     procedure AddLocal( const AName: string; AIsParameter: Boolean );
+    /// <summary>The declaration a name stands for here.</summary>
+    /// <param name="AName">The name.</param>
+    /// <returns>Its <see cref="TQALocal.Id"/>, or 0 when no open routine declares it.</returns>
+    function LocalIdOf( const AName: string ): Integer;
     /// <summary>Gives the names one declaration lists ( <c>A, B: TFoo</c> ) their type.</summary>
     /// <param name="AFirst">Index in FLocals of the first of them; the others are all that follow it.</param>
     /// <param name="ATypeName">The type's name.</param>
@@ -506,14 +523,25 @@ type
     procedure ReportPendingCreates;
     /// <summary>Drops the creations that wait for a variable.</summary>
     /// <param name="AName">The variable.</param>
+    /// <param name="ALocalId">Its declaration.</param>
     /// <param name="AInTryOnly">True to keep those made with no try block open.</param>
-    procedure DropPendingCreates( const AName: string; AInTryOnly: Boolean );
+    procedure DropPendingCreates( const AName: string; ALocalId: Integer; AInTryOnly: Boolean );
+    /// <summary>Drops the creations whose object was raised.</summary>
+    /// <param name="AName">The variable; empty: every one.</param>
+    /// <param name="ALocalId">Its declaration.</param>
+    procedure DropRaisedCreates( const AName: string = ''; ALocalId: Integer = 0 );
+    /// <summary>Notes whether the objects of a variable were raised.</summary>
+    /// <param name="AName">The variable.</param>
+    /// <param name="ALocalId">Its declaration.</param>
+    /// <param name="ARaised">True at a <c>raise</c>, False when it is used after one that did not come about.</param>
+    procedure MarkRaised( const AName: string; ALocalId: Integer; ARaised: Boolean );
     /// <summary>Whether an except or finally section is open.</summary>
     /// <returns>True also inside a statement nested in one.</returns>
     function InCleanupSection: Boolean;
-    /// <summary>At the name of a variable whose object was created inside an open try: drops the creation when it is freed in a
-    /// cleanup section, or when the object goes to somebody else ( returned, assigned, raised, a parameter ).</summary>
-    procedure TrackCreatedInTry;
+    /// <summary>At the name of a variable whose creation waits for a try: drops it when the object is raised ( and not used
+    /// again ) or frees itself ( <c>FreeOnTerminate := True</c> ).  One created inside an open try is dropped as well when it is freed in a cleanup section, or
+    /// when it goes to somebody else ( returned, assigned, a parameter ).</summary>
+    procedure TrackWaitingCreation;
     procedure TrackNesting;
     procedure TrackConstSections;
     procedure TrackTypeHeader;
@@ -913,6 +941,13 @@ begin
   Result            := FAncestors.TryGetValue( AName.TrimLeft( [ '&' ] ).ToUpper, AAncestor );
 end;
 
+{ TQAPendingCreate }
+
+function TQAPendingCreate.IsOf( const AName: string; ALocalId: Integer ): Boolean;
+begin
+  Result            := ( LocalId = ALocalId ) and SameText( Name, AName );
+end;
+
 { TCodeQualityAnalysis }
 
 constructor TCodeQualityAnalysis.Create( const AFileName: string; const AOptions: TCodeQualityOptions;
@@ -983,7 +1018,7 @@ begin
         if FOptions.CheckMissingTryFinally and FInImplementation then
         begin
           SkipOwnedCreation;
-          TrackCreatedInTry;
+          TrackWaitingCreation;
           TrackLocals;
           CheckCreations;
         end;
@@ -1523,7 +1558,17 @@ begin
   rLocal.Name       := AName;
   rLocal.TypeName   := '';
   rLocal.IsParameter := AIsParameter;
+  Inc( FLastLocalId );
+  rLocal.Id         := FLastLocalId;
   FLocals.Add( rLocal );
+end;
+
+function TCodeQualityAnalysis.LocalIdOf( const AName: string ): Integer;
+begin
+  Result            := 0;
+  for var i := FLocals.Count - 1 downto 0 do
+    if SameText( FLocals[ i ].Name, AName ) then
+      Exit( FLocals[ i ].Id );
 end;
 
 procedure TCodeQualityAnalysis.SetLocalType( AFirst: Integer; const ATypeName: string );
@@ -1767,20 +1812,39 @@ end;
 procedure TCodeQualityAnalysis.ReportPendingCreates;
 // At the end of a routine: what no try followed.
 begin
+  DropRaisedCreates;
   for var Pending in FPendingCreates do
     AddIssue( Pending.Line, 1, icMissingTryFinally, isWarning,
       Pending.Name + '.Create without try/finally/Free protection', Pending.Name + ' := ...Create' );
   FPendingCreates.Clear;
 end;
 
-procedure TCodeQualityAnalysis.DropPendingCreates( const AName: string; AInTryOnly: Boolean );
+procedure TCodeQualityAnalysis.DropPendingCreates( const AName: string; ALocalId: Integer; AInTryOnly: Boolean );
 begin
   for var i := FPendingCreates.Count - 1 downto 0 do
-    if SameText( FPendingCreates[ i ].Name, AName ) and ( FPendingCreates[ i ].InTry or not AInTryOnly ) then
+    if FPendingCreates[ i ].IsOf( AName, ALocalId ) and ( FPendingCreates[ i ].InTry or not AInTryOnly ) then
       FPendingCreates.Delete( i );
 end;
 
-procedure TCodeQualityAnalysis.TrackCreatedInTry;
+procedure TCodeQualityAnalysis.DropRaisedCreates( const AName: string; ALocalId: Integer );
+begin
+  for var i := FPendingCreates.Count - 1 downto 0 do
+    if FPendingCreates[ i ].Raised and ( ( AName = '' ) or FPendingCreates[ i ].IsOf( AName, ALocalId ) ) then
+      FPendingCreates.Delete( i );
+end;
+
+procedure TCodeQualityAnalysis.MarkRaised( const AName: string; ALocalId: Integer; ARaised: Boolean );
+begin
+  for var i := 0 to FPendingCreates.Count - 1 do
+    if FPendingCreates[ i ].IsOf( AName, ALocalId ) then
+    begin
+      var rPending  := FPendingCreates[ i ];
+      rPending.Raised := ARaised;
+      FPendingCreates[ i ] := rPending;
+    end;
+end;
+
+procedure TCodeQualityAnalysis.TrackWaitingCreation;
 begin
   if ( FPendingCreates.Count = 0 ) or ( FToken.Kind < tkIdent ) or ( FPrevToken = nil ) or ( FPrevToken.Kind = tkQualifier ) then
     Exit;
@@ -1788,9 +1852,10 @@ begin
   // "X := TFoo.Create( X )": SkipOwnedCreation has still to judge that one, and takes the last
   if ( FOwnerStep > 0 ) and SameText( FPendingCreates.Last.Name, sName ) then
     Exit;
+  var iLocalId      := LocalIdOf( sName );
   var bWaiting      := False;
   for var rPending in FPendingCreates do
-    bWaiting        := bWaiting or ( rPending.InTry and SameText( rPending.Name, sName ) );
+    bWaiting        := bWaiting or rPending.IsOf( sName, iLocalId );
   if not bWaiting then
     Exit;
 
@@ -1798,16 +1863,38 @@ begin
   if iNext < 0 then
     Exit;
 
+  var eNext         := FLexer.Tokens[ iNext ].Kind;
+  // Whatever follows it: "raise X at ReturnAddress", "raise X until".  In "raise X.Copy" another object is raised.
+  if ( FPrevToken.Kind = tkI_raise ) and ( eNext not in [ tkQualifier, tkLParan, tkLBracket ] ) then
+  begin
+    MarkRaised( sName, iLocalId, True );
+    Exit;
+  end;
+  // "X := ..." and "on X: ..." go on with another object; any other use means the raise did not come about
+  if eNext in [ tkAssign, tkColon ] then
+    DropRaisedCreates( sName, iLocalId )
+  else
+    MarkRaised( sName, iLocalId, False );
+
   var bGone         := False;
-  case FLexer.Tokens[ iNext ].Kind of
+  var bFreesItself  := False;
+  case eNext of
     tkQualifier: // X.Free
       begin
         var iMember := NextCodeToken( iNext );
         if iMember >= 0 then
         begin
           var sMember := string( FLexer.Tokens[ iMember ].Value );
-          bGone     := SameText( sMember, 'FreeOnTerminate' ) or
-            ( InCleanupSection and MatchText( sMember, [ 'Free', 'DisposeOf', 'Release', 'Destroy' ] ) );
+          if SameText( sMember, 'FreeOnTerminate' ) then
+          begin
+            var iAssign := NextCodeToken( iMember );
+            if ( iAssign >= 0 ) and ( FLexer.Tokens[ iAssign ].Kind = tkAssign ) then
+            begin
+              var iFlag := NextCodeToken( iAssign );
+              bFreesItself := ( iFlag >= 0 ) and not SameText( string( FLexer.Tokens[ iFlag ].Value ), 'False' );
+            end;
+          end;
+          bGone     := InCleanupSection and MatchText( sMember, [ 'Free', 'DisposeOf', 'Release', 'Destroy' ] );
         end;
       end;
     tkRParan, tkComma, tkRBracket, tkSemicolon, tkI_end, tkI_else, tkI_as:
@@ -1815,15 +1902,16 @@ begin
         MatchText( string( FPrevPrevToken.Value ), [ 'FreeAndNil', 'Assigned' ] ) then
         bGone       := InCleanupSection and SameText( string( FPrevPrevToken.Value ), 'FreeAndNil' )
       else
-        bGone       := FPrevToken.Kind in [ tkLParan, tkComma, tkLBracket, tkAssign, tkI_raise ];
+        bGone       := FPrevToken.Kind in [ tkLParan, tkComma, tkLBracket, tkAssign ];
     tkAssign: // "X := nil" there lets go of a counted interface
       begin
         var iValue  := NextCodeToken( iNext );
         bGone       := InCleanupSection and ( iValue >= 0 ) and ( FLexer.Tokens[ iValue ].Kind = tkI_nil );
       end;
   end;
-  if bGone then
-    DropPendingCreates( sName, True );
+  // One that frees itself is not the routine's to free, whether a try is open or not
+  if bFreesItself or bGone then
+    DropPendingCreates( sName, iLocalId, not bFreesItself );
 end;
 
 procedure TCodeQualityAnalysis.TrackAssignedValue;
@@ -2020,12 +2108,14 @@ begin
     ( FValueNesting = 0 ) and ( FOperandDepth < 0 ) then
   begin
     // A record has nothing to free.  The other branch of a conditional expression may have been noted for the same assignment already
-    var bNoted      := ( FPendingCreates.Count > 0 ) and SameText( FPendingCreates.Last.Name, FLastAssignedVar ) and
+    var bNoted      := ( FPendingCreates.Count > 0 ) and FPendingCreates.Last.IsOf( FLastAssignedVar, LocalIdOf( FLastAssignedVar ) ) and
       ( FPendingCreates.Last.Line = FLastAssignedLine );
     if not bNoted and ( DeclaredKind( FAssignedType, FAssignedOuter ) <> dtkRecord ) then
     begin
       var rPending: TQAPendingCreate;
       rPending.Name := FLastAssignedVar;
+      rPending.LocalId := LocalIdOf( FLastAssignedVar );
+      rPending.Raised := False;
       rPending.Line := FLastAssignedLine;
       rPending.InTry := FOpenTryCount > 0;
       FPendingCreates.Add( rPending );
@@ -2042,12 +2132,14 @@ begin
     // Every pending creation of that variable: "if X then A := TA.Create else A := TB.Create; try".
     // Those made inside an open try stand apart: the last one made outside is dropped as well, or a second object with
     // its own try inside would bring "A := ...; B := ...; try ... finally" back for A.
+    // An object that was raised is not the one this try is for.
+    DropRaisedCreates;
     if ( FPendingCreates.Count > 0 ) and FPendingCreates.Last.InTry then
-      DropPendingCreates( FPendingCreates.Last.Name, True );
+      DropPendingCreates( FPendingCreates.Last.Name, FPendingCreates.Last.LocalId, True );
     for var iP := FPendingCreates.Count - 1 downto 0 do
       if not FPendingCreates[ iP ].InTry then
       begin
-        DropPendingCreates( FPendingCreates[ iP ].Name, False );
+        DropPendingCreates( FPendingCreates[ iP ].Name, FPendingCreates[ iP ].LocalId, False );
         Break;
       end;
   end

@@ -137,8 +137,8 @@ type
     TransitiveCount: Integer;
     /// <summary>Risk score: 0=Safe, 1=Low, 2=Medium, 3=High.</summary>
     RiskLevel: Integer;
-    /// <summary>Returns the risk level as a human-readable string ("Safe", "Low", "Medium", "High").</summary>
-    /// <returns>"Safe", "Low", "Medium" or "High"; "Unknown" for any other level.</returns>
+    /// <summary>Returns the risk level as a human-readable string.</summary>
+    /// <returns>"Safe ( no other unit uses it )", "Low", "Medium" or "High"; "Unknown" for any other level.</returns>
     function RiskLevelText: string;
   end;
 

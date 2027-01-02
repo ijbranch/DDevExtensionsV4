@@ -357,11 +357,13 @@ const
   /// <summary>The editor tab option, as the page names it.</summary>
   cEditorTabOption  = 'Editor tab double click action';
 
+{$IFNDEF CPUX64}
 procedure OrgLoadRuntimeDesktop( Instance: TObject );
-  external coreide_bpl name '@Desktop@TDesktopStates@LoadRuntimeDesktop$qqrv'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Desktop@TDesktopStates@LoadRuntimeDesktop$qqrv';
 
 var
   HookDesktopLoadRuntimeDesktop: TRedirectCode;
+{$ENDIF CPUX64}
 
 procedure UndoEditorZoom;
 var
@@ -407,6 +409,7 @@ begin
   end;
 end;
 
+{$IFNDEF CPUX64}
 procedure DesktopLoadRuntimeDesktop( Instance: TObject );
 begin
   { Runs inside the IDE's desktop switch: failing to undo the zoom must not stop the switch itself, so the
@@ -425,6 +428,7 @@ begin
     CodeRedirect( @OrgLoadRuntimeDesktop, @DesktopLoadRuntimeDesktop, HookDesktopLoadRuntimeDesktop );
   end;
 end;
+{$ENDIF CPUX64}
 
 {
 coreide140.@Editorform@TEditWindow@TabControlDblClick$qqrp14System@TObject:
@@ -600,6 +604,7 @@ begin
     WriteTopSearchBar( GlobalBaseRegKey, Value );
 end;
 
+{$IFNDEF CPUX64}
 var
   TProcess_stopOnFirstAddrHook: TRedirectCode;
 
@@ -607,7 +612,7 @@ const
   _IDbkThread_      = '41System@%DelphiInterface$14Dbk@IDbkThread%'; // XE7+
 
 function TProcess_stopOnFirstAddr( Process: TObject; Addr: Pointer; const Intf: IInterface; var ShouldStop: LongWord ): HRESULT; stdcall;
-  external dbkdebugide_bpl name '@Debug@TProcess@stopOnFirstAddr$qqs' + _xp_ + '17Dbk@DbkProcAddr_tx' + _IDbkThread_ + 'rui'{$IFDEF WIN64} delayed{$ENDIF};
+  external dbkdebugide_bpl name '@Debug@TProcess@stopOnFirstAddr$qqs' + _xp_ + '17Dbk@DbkProcAddr_tx' + _IDbkThread_ + 'rui';
 
 function DbgStopOnFirstAddr( Process: TObject; Addr: Pointer; const Intf: IInterface; var ShouldStop: LongWord ): HRESULT; stdcall;
 begin
@@ -618,8 +623,8 @@ begin
   Result            := S_OK;
 end;
 
-/// <summary>Redirects an IDE function, and raises when that fails: <c>CodeRedirect</c> itself says nothing.  In the 64-bit
-/// IDE, where it does nothing and the options that need it are greyed out, this does nothing either.</summary>
+/// <summary>Redirects an IDE function, and raises when that fails: <c>CodeRedirect</c> itself says nothing.  For the
+/// 32-bit IDE only: in the 64-bit one the options that need it are greyed out.</summary>
 /// <param name="AProc">The function.</param>
 /// <param name="ANewProc">What replaces it.</param>
 /// <param name="AHook">The redirect's state.</param>
@@ -627,11 +632,10 @@ end;
 procedure Redirect( AProc, ANewProc: Pointer; var AHook: TRedirectCode );
 begin
   CodeRedirect( AProc, ANewProc, AHook );
-{$IFNDEF CPUX64}
   if AHook.Count = 0 then
     RaiseLastOSError;
-{$ENDIF}
 end;
+{$ENDIF CPUX64}
 
 procedure TDSUFeaturesConfig.SwitchHook( const AOption: string; AOn: Boolean; const ASwitch: TProc; const APage: string );
 begin
@@ -658,6 +662,7 @@ begin
   if Value <> FDontBreakOnSpawnedProcesses then
   begin
     FDontBreakOnSpawnedProcesses := Value;
+{$IFNDEF CPUX64}
     SwitchHook( 'Don''t break when starting spawned processes', Value,
       procedure
       begin
@@ -666,6 +671,7 @@ begin
         else
           RemoveCodeRedirect( TProcess_stopOnFirstAddrHook );
       end );
+{$ENDIF CPUX64}
   end;
 end;
 
@@ -723,17 +729,15 @@ type
     {...}
   end;
 
+{$IFNDEF CPUX64}
 var
   OrgCallOpenModuleFile: procedure( const ModuleName, EditorFileName: string );
 
 procedure OpenModuleFile( const ModuleName, EditorFileName: string );
-  external delphicoreide_bpl name '@Commonpasreg@OpenModuleFile$qqrx20System@UnicodeStringt1'{$IFDEF WIN64} delayed{$ENDIF};
+  external delphicoreide_bpl name '@Commonpasreg@OpenModuleFile$qqrx20System@UnicodeStringt1';
 
 function ExpandRootMacro( const InString: string; const AdditionalVars: TObject = nil ): string;
-  external coreide_bpl name '@Uiutils@ExpandRootMacro$qqrx20System@UnicodeString' + _xp_ + '22Codemgr@TNameValueHash'{$IFDEF WIN64} delayed{$ENDIF};
-
-procedure VarBorlandIDE;
-  external coreide_bpl name '@Ideintf@BorlandIDE'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Uiutils@ExpandRootMacro$qqrx20System@UnicodeString' + _xp_ + '22Codemgr@TNameValueHash';
 
 procedure HookedOpenModuleFile( const ModuleName, EditorFileName: string );
 const
@@ -1076,12 +1080,14 @@ begin
     OrgCallOpenModuleFile( ModuleName, EditorFileName );
   end;
 end;
+{$ENDIF CPUX64}
 
 procedure TDSUFeaturesConfig.SetReplaceOpenFileAtCursor( const Value: Boolean );
 begin
   if Value <> FReplaceOpenFileAtCursor then
   begin
     FReplaceOpenFileAtCursor := Value;
+{$IFNDEF CPUX64}
     SwitchHook( 'Replace Open File At Cursor', Value,
       procedure
       begin
@@ -1090,6 +1096,7 @@ begin
         else
           RestoreOrgCall( @OpenModuleFile, @OrgCallOpenModuleFile );
       end );
+{$ENDIF CPUX64}
   end;
 end;
 
@@ -1099,11 +1106,13 @@ var
   TDelphiProjectModuleHandler_GetFormListHook: TFullReplaceHook;
   TDelphiProjectModuleHandler_GetFormList: procedure( Instance: TObject; List: TStrings );
 
+{$IFDEF CPUX64}
+  // Looked up when the option is switched on: a static import of a name an update takes away would stop the DLL loading
+  TPascalProjectUpdater_GetFormList: procedure( Instance: TObject; List: TStrings );
+{$ELSE}
+
 procedure TPascalProjectUpdater_GetFormList( Instance: TObject; List: TStrings );
   external delphicoreide_bpl name
-{$IFDEF CPUX64}
-  '_ZN6Pasmgr21TPascalProjectUpdater11GetFormListEPN6System7Classes8TStringsE' delayed;
-{$ELSE}
   '@Pasmgr@TPascalProjectUpdater@GetFormList$qqrp' + System_Classes_TStrings;
 {$ENDIF CPUX64}
 
@@ -1147,6 +1156,7 @@ end;
 procedure TDSUFeaturesConfig.SetShowAllFrames( const Value: Boolean );
 const
 {$IFDEF CPUX64}
+  sPackageFormList  = '_ZN6Pasmgr21TPascalProjectUpdater11GetFormListEPN6System7Classes8TStringsE';
   sGetFormList      = '_ZN17Basedelphiproject27TDelphiProjectModuleHandler11GetFormListEPN6System7Classes8TStringsE';
 {$ELSE}
   sGetFormList      = '@Basedelphiproject@TDelphiProjectModuleHandler@GetFormList$qqrp' + System_Classes_TStrings;
@@ -1165,6 +1175,12 @@ begin
         end;
         if not Assigned( TDelphiProjectModuleHandler_GetFormList ) then
           TDelphiProjectModuleHandler_GetFormList := DbgStrictGetProcAddress( GetModuleHandle( delphicoreide_bpl ), PAnsiChar( sGetFormList ) );
+{$IFDEF CPUX64}
+        if not Assigned( TPascalProjectUpdater_GetFormList ) then
+          TPascalProjectUpdater_GetFormList := DbgStrictGetProcAddress( GetModuleHandle( delphicoreide_bpl ), PAnsiChar( sPackageFormList ) );
+        if not Assigned( TPascalProjectUpdater_GetFormList ) then
+          raise ENotSupportedException.Create( 'it does not have the function that lists those of a package' );
+{$ENDIF CPUX64}
         if not Assigned( TDelphiProjectModuleHandler_GetFormList ) then
           raise ENotSupportedException.Create( 'it does not have the function that lists them' );
         if not InstallFullReplaceHook( @TDelphiProjectModuleHandler_GetFormList, @HookedTDelphiProjectModuleHandler_GetFormList,
@@ -1176,8 +1192,9 @@ end;
 
 {----------------------------------------------------------------------------------}
 
+{$IFNDEF CPUX64}
 procedure TCustomEditControl_HelpKeyword( Editor: TControl );
-  external coreide_bpl name '@Editorcontrol@TCustomEditControl@HelpKeyword$qqrv'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Editorcontrol@TCustomEditControl@HelpKeyword$qqrv';
 
 var
   OrgEditorHelpKeyword: procedure( Editor: TControl );
@@ -1194,6 +1211,7 @@ begin
   end;
   OrgEditorHelpKeyword( Editor );
 end;
+{$ENDIF CPUX64}
 
 procedure TDSUFeaturesConfig.SetConfirmDlgOnDebugCtrlF1( const Value: Boolean );
 begin
@@ -1201,6 +1219,7 @@ begin
   begin
     FConfirmDlgOnDebugCtrlF1 := Value;
 
+{$IFNDEF CPUX64}
     SwitchHook( 'Show confirmation dialog for Ctrl+F1 while debugging', Value,
       procedure
       begin
@@ -1211,6 +1230,7 @@ begin
         else
           @OrgEditorHelpKeyword := RedirectOrgCall( @TCustomEditControl_HelpKeyword, @EditorHelpKeyword );
       end );
+{$ENDIF CPUX64}
   end;
 end;
 
@@ -1344,12 +1364,14 @@ end;
 procedure RemoveRedirects;
 begin
   // Each call does nothing when its redirect is not there
-  RemoveCodeRedirect( TProcess_stopOnFirstAddrHook );
   RemoveFullReplaceHook( TDelphiProjectModuleHandler_GetFormListHook );
+{$IFNDEF CPUX64}
+  RemoveCodeRedirect( TProcess_stopOnFirstAddrHook );
   // Not through EditorDblClickAction: its setter would also un-zoom the editor and rewrite the IDE's zoom mode
   RemoveCodeRedirect( HookDesktopLoadRuntimeDesktop );
   RestoreOrgCall( @OpenModuleFile, @OrgCallOpenModuleFile );
   RestoreOrgCall( @TCustomEditControl_HelpKeyword, @OrgEditorHelpKeyword );
+{$ENDIF CPUX64}
   InstallDisableAlphaSortClassCompletion( False );
 end;
 
@@ -1360,15 +1382,19 @@ begin
     if Value = ecaNone then
     begin
       UndoEditorZoom;
+{$IFNDEF CPUX64}
       RemoveCodeRedirect( HookDesktopLoadRuntimeDesktop );
+{$ENDIF CPUX64}
     end;
 
+{$IFNDEF CPUX64}
     if FEditorDblClickAction = ecaNone then
       SwitchHook( cEditorTabOption, True,
         procedure
         begin
           Redirect( @OrgLoadRuntimeDesktop, @DesktopLoadRuntimeDesktop, HookDesktopLoadRuntimeDesktop );
         end );
+{$ENDIF CPUX64}
 
     FEditorDblClickAction := Value;
     UpdateEditorDblClickAction;

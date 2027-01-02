@@ -194,7 +194,10 @@ A scan reads your project's files: a unit open in the editor is read as it is th
 saved.  Every scan can be cancelled.
 
 When a list is saved as a CSV file, a value that starts with =, +, - or @ gets an apostrophe in front, so that a
-spreadsheet shows it as text.  Numbers are not changed.
+spreadsheet shows it as text.  Numbers are not changed.  The values in the file are always separated by commas.  Where
+Windows uses another list separator, as with German or French settings, Excel may put a whole row in one column when you
+open the file by double-clicking it.  Open it from within Excel instead, with `Data > From Text/CSV`, and choose Comma as the
+delimiter.
 
 ## Code analysis
 
@@ -232,7 +235,7 @@ Scans your project for common code quality problems: commented-out code, bad exc
 
 A handler that only does some clean-up and then re-raises the error is not reported as a catch-all.
 
-A variable declared as an interface needs no clean-up, so it is not reported as Missing Try/Finally.  A variable declared without a type (`var Test := ATest;`) counts as one when it takes its value from a parameter or variable of the routine that is an interface, or from a cast with `as`; when the value comes from a function, a property or a field, write the type (`var Test: ITest := GetTest;`).  Nor does a record need a clean-up.  To tell them from objects, the scan first reads the types your project declares, and those of the libraries it uses.  A library's source must be in a folder of the project's search path, or of Delphi's library or browsing path (`Tools > Options > Language > Delphi > Library`).  Without the source, a record from that library can still be reported, and so can an interface whose name does not start with `I` and another capital letter.  The same goes for a record declared inside a class, when another class has the same name and only the short name is written (`TItem.Create` instead of `TOrder.TItem.Create`).  A component created with an owner is not reported, if the scan can tell from the declarations that its class is a component.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
+A variable declared as an interface needs no clean-up, so it is not reported as Missing Try/Finally.  A variable declared without a type (`var Test := ATest;`) counts as one when it takes its value from a parameter or variable of the routine that is an interface, or from a cast with `as`; when the value comes from a function, a property or a field, write the type (`var Test: ITest := GetTest;`).  Nor does a record need a clean-up.  To tell them from objects, the scan first reads the types your project declares, and those of the libraries it uses.  A library's source must be in a folder of the project's search path, or of Delphi's library or browsing path (`Tools > Options > Language > Delphi > Library`).  Without the source, a record from that library can still be reported, and so can an interface whose name does not start with `I` and another capital letter.  The same goes for a record declared inside a class, when another class has the same name and only the short name is written (`TItem.Create` instead of `TOrder.TItem.Create`).  A component created with an owner is not reported, if the scan can tell from the declarations that its class is a component.  Only variables of the routine itself are judged at all: an object kept in a field, a parameter or a variable of the whole unit belongs to whoever holds it.  So does an object handed straight to something else, as in `List.Add(TItem.Create)`.  An exception that the routine raises, and a thread set to free itself (`FreeOnTerminate`), are not reported either, because the routine must not free them.  An object created inside another object's `try` is reported too, unless it is freed in that `try`'s clean-up section, handed on or given an owner.
 
 The names in an `external` declaration, the text of `deprecated` and the number that identifies an interface are not reported as hard-coded strings, because nothing else can stand there.
 
@@ -490,7 +493,7 @@ Shows which units of your project use which other units, how deeply they are nes
 4. Look at the tree on the left, the impact panel at the top right and the lists below it, as described next.
 5. Click **Close** when you have finished.
 
-Only the units of your own project are read.  Delphi's own units (System, Vcl and so on) do not appear.  When a uses clause leaves out the first part of a unit's name, as in `Rules` for `App.Rules`, and your project options name that part as a unit scope name, the unit is still found.
+Only the units of your own project are read.  Delphi's own units (System, Vcl and so on) are shown only below the units that use them; what they use themselves is not shown.  When a uses clause leaves out the first part of a unit's name, as in `Rules` for `App.Rules`, and your project options name that part as a unit scope name, the unit is still found.
 
 #### The tree (left side)
 
@@ -499,7 +502,7 @@ The tree lists every unit of the project.  Open a unit with the plus sign to see
 - **Uses** shows the units that each unit needs.  Under a unit you see each unit it uses, marked `[interface]` or `[implementation]` to say which uses clause holds it.
 - **Used By** shows the opposite: the units that need each unit.  Use it to answer "what would break if I changed this unit?"
 - **Show Depth** puts a number in square brackets in front of each unit name.  `[0]` means the unit uses no other unit of the project.  A unit that uses only depth-0 units is `[1]`, and so on.  A high number is a unit at the top of a long chain.  Every unit in a circle gets the same number.
-- To open a unit in the editor, right-click it and choose **Open Unit**, or select it and press Enter.  A double-click only opens or closes its branch.
+- To open a unit in the editor, right-click it and choose **Open Unit**, or select it and press Enter.  A unit that is not in the project cannot be opened from here, and you are told so.  A double-click only opens or closes its branch.
 - `(!)` in front of a unit means it is part of at least one circle of units that use each other.
 - When you click an entry in the Circular References list, every unit of that group is drawn in bold red on a pink background, so you can see them in the tree.  The tree also jumps to the first one.  Click somewhere else in the list, or scan again, to clear the marks.
 
@@ -560,7 +563,7 @@ How to deal with a circle: start with the interface links, because they are the 
 
 1. Scan the project first.  Without a scan you are told so.
 2. Click **Export Graph...** and choose where to save the file.  It is saved as a `.dot` file; a name ending in `.png` is refused, because that name is kept for the picture.
-3. Graphviz then draws a PNG picture beside it, and the picture opens in your usual image viewer.  If a picture of that name already exists you are asked whether to replace it.  Click **Cancel Render** to stop a drawing that takes too long; drawings are stopped automatically after a time limit.
+3. Graphviz then draws a PNG picture beside it, and the picture opens in your usual image viewer.  If a picture of that name already exists you are asked whether to replace it.  Click **Cancel Render** to stop a drawing that takes too long; drawings are stopped automatically after a time limit.  A picture you already had stays as it was when the drawing is stopped or fails.
 
 In the picture:
 
@@ -719,7 +722,7 @@ The units that ought to move are in bold, and the line at the top counts them, f
 | No direct usage detected - review manually | The tool found no name from the unit.  It may really be unused or may be needed in a way a name search cannot see (registration, start-up code).  Check by hand; the unit is left where it is. |
 | Not in the exports database, so what uses it is unknown - review manually | The tool has not read this unit, so it leaves it where it is.  Move it yourself if you know it is safe. |
 | Only used in implementation section, but not moved: ... - review manually | Only the implementation needs it, but moving it could change what your code means, for the reason given: it runs start-up code, another unit declares the same name, a unit after it is not known, both declare helpers, an include file was not read, a uses clause ends differently in some builds, both units have inline routines (which might then no longer be expanded), or the unit could not be read to its end. |
-| Not moved up ( the interface may use it ): ... - review manually | The same, for a move to the interface clause.  A move that would make a circular unit reference is refused here too. |
+| Not moved up ( the interface may use it ): ... - review manually | The same, for a move to the interface clause.  A move that would make a circular unit reference is refused here too, and so is one that cannot be checked for that.  The reason then names a unit that could not be read, or not in full.  If it can be read again, click **Build Database**, then analyse.  If an include file holds a part of its uses clause, look there yourself before you move the unit. |
 
 A unit is moved up to the interface only when the interface really refers to one of its names, and neither Delphi itself (`THandle`) nor a unit already in the interface clause provides the same name.  This avoids making new circular references or changing what a name means.  A change that would leave a unit missing, or listed twice, in some builds because of a conditional block is refused, and so is one that cannot be checked because an include file may hold a part of a uses clause.  The message says why; make that change by hand.
 
@@ -734,6 +737,7 @@ A unit is moved up to the interface only when the interface really refers to one
 - **Build the exports database first (Build Database).**  Click Build Database before analysing.
 - **The exports database was built for ..., not the active project.**  Another project is active now.  Build the database again.
 - **No file open in editor** / **No source editor found.**  Open the unit you want in the editor first.
+- **Not a unit: only a unit has two uses clauses to move units between.**  The file in the editor is a project, package or include file.  Go to a unit and analyse that.
 - **The analysed file ... is no longer the active editor file.**  You switched files after analysing.  Go back or analyse again.
 - **... is read-only; no changes were made.**  Make the file writable.
 - **The unit has changed since it was analysed.**  The list is refreshed to the current state; check it and apply again.
@@ -754,7 +758,7 @@ Finds the groups of units in the active project that depend on each other, puts 
 
 #### Why groups, and why FRAGILE first
 
-Units that depend on each other form a group.  A circle through the implementation parts of units is allowed by Delphi and does no harm.  The danger is a group held together by only one implementation use, where the opposite direction is already an interface use.  One day someone needs a type in the interface, and the build stops with "Circular unit reference" (E2004) without warning.  Such a group is called **FRAGILE**, and a small FRAGILE pair is listed above a big harmless tangle.
+Units that depend on each other form a group.  A circle through the implementation parts of units is allowed by Delphi and does no harm.  The danger is a group held together by only one implementation use, where the opposite direction is already an interface use.  One day someone needs a type in the interface, and the build stops with "Circular unit reference" (F2047) without warning.  Such a group is called **FRAGILE**, and a small FRAGILE pair is listed above a big harmless tangle.
 
 #### Using it
 
@@ -1016,7 +1020,9 @@ If the component was renamed, set the property to its new name in the Object Ins
 - It only warns.  It never changes a file.
 - A link you remove yourself is not reported while its module is open and the component is still there.
 - When the other module is inherited from another form or data module, or the component is inside a frame, a missing component is not reported: its form file alone does not show whether it is gone.
-- It does not report a link that moved to another property or component, or that went with a component you deleted.
+- It does not report a link that moved to another property or component, or that went with a component you deleted.  A component you only moved, into a panel for example, is still checked.
+- In an inherited form or a frame, a link you had set on one of its components is checked too, also when it was the only thing you had changed there (but then not a link inside one of its collections, such as a grid's columns).
+- It also reports a link in an inherited form that the save replaced by "nothing" ( `nil` ), which is how Delphi writes it when the ancestor form sets that property.
 - It checks links inside collection items too, such as an action in an action list's client list.
 
 #### When something looks wrong
@@ -1055,6 +1061,7 @@ The columns are Unit, Component, Issue, PAS Type, PAS Line, DFM Type, DFM Line a
 - Not every "Missing in PAS" matters.  Input controls such as edit boxes, combo boxes, check boxes, grids and date pickers usually need a field, because the code reads their values.  Check how the code reaches them.  Passive controls such as labels, panels, group boxes, images and toolbars rarely need one.  The "Input Controls" filter shows the ones worth a look; "Passive Controls" shows the ones you can usually ignore.  The filter goes by the class name, so an input control with an unusual name can be among the passive ones.
 - A button's click still works without a field for it.  You only need the field if code refers to the button by name.
 - For "Missing in DFM", open the field, check the form really has no such component, and delete the leftover field.  Fields that are not meant to be components (string lists, bitmaps, streams, threads and similar) are left out automatically.
+- A dataset field (such as a `TStringField` added in the Fields Editor) is never listed as "Missing in PAS", because the code can reach it by its field name.  A different type, or a leftover declaration in the source, is listed.  A dataset field that the same unit creates, looks up or passes to a routine is left out.  One that only another unit fills in is listed, although it is no leftover.
 
 #### When something looks wrong
 
@@ -1124,7 +1131,7 @@ Sets the bottom margin of every new label to zero when you drop it on a form, so
 
 **Where to find it:** `Tools > Options > Third Party > DDevExtensions > Forms > Form Designer`, the box "Set TLabel.Margins.Bottom to zero".  It is on until you switch it off, and it works only while "Active" on that page is ticked.
 
-It affects only labels you create afterwards.  The zero is stored in the form, so the running program shows what the designer shows.  Labels already on a form, and labels you paste, keep their margins.
+It affects only labels you create afterwards.  The zero is stored in the form, so the running program shows what the designer shows.  Labels already on a form, labels you paste, and labels that are a built-in part of another control keep their margins.
 
 If the IDE does not let the option work, the Messages view says so once.  The same goes for the boxes that leave out Explicit properties and TextHeight.
 
@@ -1151,7 +1158,7 @@ Lets you put a frame from another package of your project group on a form.  When
 
 #### When something looks wrong
 
-A frame is missing: only packages in the open project group are searched.  Add the package that holds it to the group.
+A frame is missing: only packages in the open project group are searched.  Add the package that holds it to the group.  If the project's own frames are missing too, the project file does not say that they are forms, which can happen when it was not written by Delphi.
 
 ### Visual Forms
 
@@ -1251,6 +1258,8 @@ The name of a form that is open in the IDE is in bold.
 - The Messages view says a form's picture could not be shown.  It is too large for the memory left, mostly in the 32-bit IDE.  Capture the form again, or replace the picture with a smaller one.
 - A form's picture is old although it says nothing.  Its ancestor form, or a frame on it, has changed but the form's own file has not.  Right-click it and choose **Capture Form**.
 - **Capture Form** takes no picture of a form with changes you have not saved; the Messages view says so.  Save the form.
+- **Capture Form** is greyed out while pictures are being taken.  Stop that, or let it finish.
+- The status bar says "The picture record cannot be read", and no forms are shown.  Another program, mostly the other Delphi, holds the file with the record of the pictures, or the disk cannot be read.  It is tried again every half minute; press **F5** to try at once.
 - **Copy Form** or **Print Form** is greyed out.  The form has no picture yet: capture it first.
 - **Inherit from this Form** or **Replace Picture** does nothing while **Capture All** runs; the Messages view says so.  Stop it, or let it finish.
 - **Replace Picture** is greyed out.  There is no picture on the clipboard: copy one first, for example with PrtScn or a drawing program's Copy.
@@ -1425,7 +1434,7 @@ Adds a progress bar to the IDE's compile window, and shows the progress of the c
 
 ### Release Compiler Unit Cache
 
-Clears the compiler's memory of units from other projects, and of the other platforms of the project you compile, before each compile.  It helps with the rare case where the compiler goes on using out-of-date information about a unit.
+Clears the compiler's memory of units from other projects, and of the other platforms of the project you compile, before each compile.  It helps with the rare case where the compiler goes on using out-of-date information about a unit.  This covers the Windows platforms, 32-bit and 64-bit; what was compiled for another platform stays in memory.
 
 **Where to find it:** `Tools > Options > Third Party > DDevExtensions > Build > Compilation`.  Off until you switch it on.  32-bit IDE only: in the 64-bit IDE it is greyed, with the hint "Not available on the 64-bit IDE".
 
@@ -1599,17 +1608,22 @@ Keeps several sets of command-line parameters for a project, with a name for eac
 
 Your choice is remembered for each project, in a second file ending `.params.local`.  That file is personal: share the `.params` file with your team, and leave the `.local` one out of version control.  If both files have a set with the same name, the list shows it once.  The one declared last is used, normally yours.
 
+Picking a set changes only your choice in the `.params.local` file.  The first time, it can also add one line to the `.params` file, the one that names your `.params.local` file.  Everything else in both files stays as you typed it.
+
+A file named in a condition without its folder, such as `exists('debug.flag')`, is looked for beside the file the condition is in.
+
 **When something looks wrong:**
 
-- **The program does not get the parameters you chose.**  The toolbar must have been showing since you started Delphi: until then the program gets the ones in `Run > Parameters`.  If the list's hint says that this IDE could not hook Run, use [Run in Console](#run-in-console), which does apply your choice, and please report it.
+- **The program does not get the parameters you chose.**  The toolbar must have been showing since you started Delphi: until then the program gets the ones in `Run > Parameters`.  If the list's hint says that this IDE could not hook Run, the reason is in the Messages window; use [Run in Console](#run-in-console), which does apply your choice, and please report it.
 - **`Run > Load Process` does not use the list.**  It starts the program with the parameters you type in its own window.
 - **The list holds only <Default Start Parameters>.**  The project has no `.params` file yet, or it has no named sets.
 - **"The start-parameter selection could not be saved".**  The message gives the reason: a file has a typing error, is read-only, changed at that moment, or is open in the editor with changes you have not saved.  Nothing was overwritten.  Correct, save or close the file and pick again.
 - **"The choice was saved in ... and is used here."**  Your choice is kept.  Only the `.params` file, which is read-only or has changes you have not saved, could not be given the line that names your `.params.local` file.  You are told once; make the file writable, or save it, and pick again to add the line.
 - **A message names a file that your `.params` file includes.**  That file cannot be read, so its sets are missing from the list; all the others are there and can be picked.  Correct the file it names.  A file whose condition does not hold is not reported until it does.
-- **"(!)" stands before the choice.**  Something is wrong with the project's parameter files.  Rest the mouse on the list to read what.  An entry whose condition cannot be evaluated is left out; all the others can be used.  If it is the one you chose, the program gets the parameters in `Run > Parameters`, and you are told at each run.
+- **"(!)" stands before the choice.**  Something is wrong with the project's parameter files.  Rest the mouse on the list to read what.  The mark and the text stay until it is corrected; a message box tells you only once.  An entry whose condition cannot be evaluated is left out; all the others can be used.  If it is the one you chose, the program gets the parameters in `Run > Parameters`, and you are told at each run.
 - **The list shows <Default Start Parameters> although you picked another set.**  That set has a condition that does not hold now.  Your choice comes back when it does; picking the default forgets it.
 - **"Param-Tag is missing the "Name" attribute"** (or the same for a Macro, or "File" for an Include).  That entry is not used.  Your text stays in the file as you typed it; add the missing name.
+- **A project saved under another name has lost its sets.**  `Save As` copies the two parameter files to the new name only for a project that has been the active one while the toolbar was showing, in this session.  Otherwise copy them yourself: they stand beside the old project file, with its name.
 
 ## Files
 
@@ -1794,7 +1808,7 @@ Shows the IDE's library paths, lets you put them in order, remove the ones you n
 
 If you have not applied your arrangement, you are asked before another path type or platform is loaded and before the window closes, with **Close** or Esc.  Answer No to keep it.
 
-**Backups:** **Create Backup** makes a named backup, at any time, of the paths as they are stored at that moment (you are asked for a description).  If something else has changed them since the window loaded them, a message says so.  It is marked "(kept)" and stays until you delete it.  Of the backups made automatically, the ten newest are kept for each path type and platform.  The **Backup History** lists the backups, the newest first, each with its date and time, path type, platform and description.  Select one and click **Restore Selected**, or **Delete Backup** to remove it.  When the backup was made before a compaction, you are asked whether to restore all the backups of that compaction or only the selected one; all are written, or none.  Restoring backs up each value it replaces first, as it is at that moment, also when something else has changed it since the window opened.  After a restore, too, close and reopen Delphi.  A backup for a platform this IDE does not have is refused.  If the backup uses variables that are no longer defined, for example ones you removed with the Path Compactor, the question lists them.  A backup of a path type this version does not know is shown but cannot be restored.  The form's size and position, and the width of the two panels, are remembered.  Drag the bar between the panels, or the one above the Backup History, to resize them.  The window can be made only as low as still shows every button.
+**Backups:** A Delphi started with a profile of its own ( `bds.exe -rName` ) has its own library paths, so it lists only its own backups; those made by versions up to 4.1.5 are listed in the normal Delphi.  **Create Backup** makes a named backup, at any time, of the paths as they are stored at that moment (you are asked for a description).  If something else has changed them since the window loaded them, a message says so.  It is marked "(kept)" and stays until you delete it.  Of the backups made automatically, the ten newest are kept for each path type and platform.  The **Backup History** lists the backups, the newest first, each with its date and time, path type, platform and description.  Select one and click **Restore Selected**, or **Delete Backup** to remove it.  When the backup was made before a compaction, you are asked whether to restore all the backups of that compaction or only the selected one; all are written, or none.  Restoring backs up each value it replaces first, as it is at that moment, also when something else has changed it since the window opened.  After a restore, too, close and reopen Delphi.  A backup for a platform this IDE does not have is refused.  If the backup uses variables that are no longer defined, for example ones you removed with the Path Compactor, the question lists them.  A backup of a path type this version does not know is shown but cannot be restored.  The form's size and position, and the width of the two panels, are remembered.  Drag the bar between the panels, or the one above the Backup History, to resize them.  The window can be made only as low as still shows every button.
 
 **Options:**
 
@@ -1853,7 +1867,7 @@ If you are hitting the compiler's command-line limit, variables will not help.  
 - Entries written as relative paths are left alone.
 - An entry whose variable leads to `$(Platform)`, `$(Config)` or `$(LangDir)` is left alone, because only a build knows those values.  So is one that uses an IDE folder whose value is not known.
 
-**Remove Unused...** removes variables the Compactor created that nothing uses any more, for example after you restored a backup.  It searches the IDE's registry settings, the Windows user environment, and every open project's options, project file and option sets.  It tells you plainly that closed projects were not searched, and names any file it could not read, so check before you answer Yes.  It lists each variable with its value and says when a backup uses it: restoring that backup would need the variable again.  A variable whose value you have changed since is left alone.  Variables created in the 32-bit and in the 64-bit IDE are both remembered, also when the two run side by side.
+**Remove Unused...** removes variables the Compactor created that nothing uses any more, for example after you restored a backup.  It searches the IDE's registry settings, the Windows user environment, and every open project's options, project file and option sets.  It tells you plainly that closed projects were not searched, and names any file it could not read, so check before you answer Yes.  It lists each variable with its value and says when a backup uses it: restoring that backup would need the variable again.  A variable whose value you have changed since is left alone.  Variables created in the 32-bit and in the 64-bit IDE are both remembered, also when the two run side by side.  A Delphi started with a profile of its own ( `bds.exe -rName` ) has its own variables, so it remembers and offers only those it created; what versions up to 4.1.5 created is offered in the normal Delphi.
 
 **When something looks wrong:**
 
@@ -2020,7 +2034,7 @@ Extra keyboard shortcuts and better cursor movement for the code editor.  The sa
 | First jump to first non-whitespace char | Off | Reverses it: Home goes to the first non-blank character first, and a second press goes to the start of the line (available only when Extended HOME is on) |
 | Extended Ctrl+Left/Right | Off | Word-by-word movement that works like Visual Studio's |
 | Find declaration on Ctrl+Alt+PgUp | On | Ctrl+Alt+PgUp finds the declaration of the word under the caret |
-| Move line/block up/down | On | Moves the current line, or the selected lines, up or down without cut and paste.  The two keys are set in "Move up shortcut" and "Move down shortcut"; the defaults are Ctrl+Alt+Shift+Up and Ctrl+Alt+Shift+Down.  The last line of a file stays where it is: it does not move up, and no line moves below it |
+| Move line/block up/down | On | Moves the current line, or the selected lines, up or down without cut and paste.  The two keys are set in "Move up shortcut" and "Move down shortcut"; the defaults are Ctrl+Alt+Shift+Up and Ctrl+Alt+Shift+Down.  The last line of a file stays where it is: it does not move up, and no line moves below it.  When folded code is in the way, the first press opens it and moves nothing; press again to move |
 | Toggle interface/implementation section | Off | Jumps the caret between the unit's interface and implementation sections.  Choose the two keys in "Toggle up shortcut" and "Toggle down shortcut".  They start blank, so the IDE's own Ctrl+Shift+Up and Ctrl+Shift+Down (declaration and body) keep working until you choose keys.  With both blank the option does nothing, and a note below the boxes says so |
 
 #### Other shortcuts on this page
@@ -2041,7 +2055,7 @@ A shortcut box is greyed out when its feature has been switched off.  Every shor
 
 - **Tab indentation:** select several lines, then press Tab or Shift+Tab.  With the editor's Persistent Blocks option on, this works while the caret is on one of the selected lines; elsewhere the keys act at the caret.
 - **Extended Home:** press Home once to go to column 1, and again for the first non-blank character.  "First jump to first non-whitespace char" reverses the order.
-- **Move line/block:** put the caret on a line (or select several) and press the move keys.
+- **Move line/block:** put the caret on a line (or select several) and press the move keys.  With the editor's Persistent Blocks option on, the selected lines move only while the caret is on one of them; elsewhere the caret's own line moves.  To move a folded method as a whole, select it first, from its first line to the start of the line below it.  Breakpoints stay with their lines.  A bookmark on the line you move, or on the one it passes, can be lost or end up on another line, as when you cut and paste a line.  To undo a move, press Ctrl+Z until the text is back (once or twice), and check the breakpoints around it: undoing can remove one.
 - **Section toggle:** from anywhere in a unit, jump to the line below the interface or implementation keyword with the keys you chose.
 
 **When something looks wrong:**
@@ -2156,13 +2170,14 @@ The dialog (New Property Group or Modify Property Group) takes a **Group name** 
 #### How the values behave
 
 - Values come only from a paused program.  When nothing is paused, the window says so.
-- Each time the program pauses again, the group shown is read again, but only while its window can be seen.  Hidden behind another tab or closed, it reads nothing; when you show it again it reads the group once.  While it runs, the values of the last pause stay and the window says so.  When the program ends, the values are cleared.
+- Each time the program pauses again, the group shown is read again, but only while its window can be seen.  Hidden behind another tab or closed, it reads nothing; when you show it again it reads the group once, within about a second.  While it runs, the values of the last pause stay and the window says so.  When the program ends, the values are cleared.
 - When you change a value while the program is paused, in Evaluate/Modify or the Inspector for example, the group is read again at once.  So it is when you debug two programs and make the other paused one current.  After choosing another thread or another call in the Call Stack, click **Refresh**.
 - Reading a property can run code in your program (a getter), as a watch with function calls allowed would.
 - A value longer than the debugger can carry ends in "(cut)".
 - The box under the list shows the whole value of the row you choose.  The row and your place in the list are kept.
 - When the debugger is busy, the window tries again for about two seconds, then says so: click **Refresh**.
 - Deleting the group shown stops it and empties the list.  Groups added in another running IDE are kept.
+- If another running IDE has changed the group you are editing, you are asked before yours replaces it.  No (the default) takes you back to the dialog with what you typed.
 - An object that is more than a plain name (for example a cast) is read as a whole, so the property applies to all of it.
 - Nothing is added to the IDE's own Watches window.
 
@@ -2202,7 +2217,7 @@ Next and Back move between the pages.  A page the type you chose does not use is
 | Visualizer details | The name and description the IDE lists under `Tools > Options > Debugger > Visualizers`, an identifier prefix and identifier (keep them unique, with your company's name, say) and, for a viewer, the menu text of its command |
 | Class | The class name and the types it handles, named as the debugger names them.  Type one and click **Add** (or press Enter; Next also adds one still in the box); select one and click **Remove**.  To handle every version of a generic type, leave its parameters open, as in `TList<T>`, `TList<>` or `TDictionary<TKey, TValue>`; the last page shows which types are taken as generic.  Tick "Support all descendants of the supported types" to include descendants |
 | Value Replacer code | The code that works out the text to show, or leave it empty for the default (the value unchanged) |
-| External Viewer code | Tick "Create the viewer frame" for a window that shows the value, and "Give the frame an Evaluate method" to read more values from the paused program.  The code box is optional with the frame, and required without it |
+| External Viewer code | Tick "Create the viewer frame" for a window that shows the value, and "Give the frame an Evaluate method" to read more values from the paused program (a value longer than the debugger can carry ends in "(cut)").  The code box is optional with the frame, and required without it |
 | Output | The folder (the active project's, otherwise Delphi 13's projects folder), the file name, "Make the folder if it does not exist", "Create a design-only package holding the units", the package name and description, and "Open in the IDE when finished (the package joins the project group)" |
 | Finish the visualizer | The files to be written, and any that will be replaced.  **Finish** writes them |
 
@@ -2211,11 +2226,12 @@ The wizard lists every problem on a page before you can go on.  It refuses:
 - an output folder that is not a full path or holds a character no folder may hold;
 - a file or package name Windows keeps for a device (such as CON, NUL, COM1 or LPT1);
 - a class, file or package name the generated code uses itself;
+- a name or class name longer than 150 characters;
 - a package name when a project of that name is already in the folder without its package;
 - a package description holding a closing brace;
 - a path too long for Windows (259 characters).
 
-The files are written all or none: if one cannot be written, the folder is put back as it was.  If another program holds one of the files so that your own cannot be put back, the message names the copy yours is kept in.  Files that already exist are replaced only after you agree.  When you choose to open the result, your own projects stay open; the package joins the project group and the units open.
+The files are written all or none: if one cannot be written, the folder is put back as it was, and a folder made for them is removed again.  If another program holds one of the files so that your own cannot be put back, the message names the copy yours is kept in.  Files that already exist are replaced only after you agree.  When you choose to open the result, your own projects stay open; the package joins the project group and the units open.
 
 #### Installing the visualizer you made
 
@@ -2235,9 +2251,9 @@ Makes or edits an IDE code template (the text the IDE types for you when you ent
 
 - `File > New > Other`, category Other: **Code Template Wizard**.
 - `Edit > Edit Code Template...` (after Select All): enabled when the file in the editor is an `.xml` file.  It edits that template.
-- `Tools > DDevExtensions > Files > New Code Template...`.
+- `Tools > DDevExtensions > Files > New Code Template...`.  When the DDevExtensions menu is not there, the item is left out and the Messages view says so.
 
-When the IDE has no Select All item, only the Edit item is left out and the Messages view says so.  The other two ways still work.
+When the IDE has no Select All item, only the Edit item is left out and the Messages view says so.  The other ways still work.
 
 #### The pages
 
@@ -2261,7 +2277,7 @@ Next and Back move between the four pages.
 - The folder must be a full path (a drive or a share) with no character Windows refuses.  The file name may not hold a folder, a forbidden character, a trailing dot or space, or a device name such as CON, NUL or COM1.
 - A different file already at the target is replaced only after you say Yes (No is the default).
 - A file open in the editor with unsaved changes is not written over: save or close it first.  One open without changes is reloaded.
-- When you edit a file and save it back over itself, nothing is asked.  But if the file held parts the wizard does not keep (comments, a second template, a second text or hint of a point, unknown settings or values, a language it does not know), they are listed first, also when you save under a new name.  Nothing is saved until you say Yes.
+- When you edit a file and save it back over itself, nothing is asked, unless another program or the other IDE has changed the file since you opened it: then you are asked before that change is lost (No is the default).  But if the file held parts the wizard does not keep (comments, a second template, a second text or hint of a point, unknown settings or values, a language it does not know), they are listed first, also when you save under a new name.  Nothing is saved until you say Yes.
 - The template is written safely: a failure leaves the old file as it was, and the reason is shown (for example a read-only file or access denied).
 - The file is plain UTF-8, in the IDE's own shape.  The elements are written in a fixed order; the IDE reads them by name, so the order does not matter.
 - After a new template is written, the author and folder are remembered.  If they cannot be saved, a message says so; the template stays written.
@@ -2306,7 +2322,13 @@ now, and please [report it](#reporting-a-fault).
 
 ### "DDevExtensions could not save your settings when Delphi last ran"
 
-The message names the file and the reason.  Check the settings you changed last, and set them again if needed.
+The message names the file and the reason.  Check the settings you changed last, and set them again if needed.  When the
+Delphi that could not save them is still running, you are told only once it has closed.
+
+### "When Delphi last closed: DDevExtensions found its settings file damaged ..."
+
+The settings file was damaged when Delphi saved your settings as it closed.  The message says where the damaged file is now
+and what became of your settings.  Check them, and set again what is missing.
 
 ### A feature or menu item is missing
 

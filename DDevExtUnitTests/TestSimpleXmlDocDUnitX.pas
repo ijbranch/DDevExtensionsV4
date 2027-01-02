@@ -63,6 +63,19 @@ type
     /// </summary>
     [ Test ]
     procedure TestOptionsRoundTrip;
+    /// <summary>
+    /// Proves a character XML cannot hold never makes a file that cannot be read back, nor a save that fails: in an
+    /// attribute and in a text it is replaced, a control character by a space.  MSXML wrote it into an attribute without a
+    /// word, and the next load refused the whole file.
+    /// </summary>
+    [ Test ]
+    procedure TestForbiddenCharactersAreReplaced;
+    /// <summary>
+    /// Proves what XML does allow is left as it is: a tab, a line break, a surrogate pair, the characters at the edges of
+    /// the forbidden ranges, and values that are no text.
+    /// </summary>
+    [ Test ]
+    procedure TestAllowedCharactersStay;
   end;
 
 implementation
@@ -176,6 +189,55 @@ begin
   var oDoc          := NewXmlDocument( );
   oDoc.Options      := [ doNodeAutoCreate, doAttrNull ];
   Assert.IsTrue( oDoc.Options = [ doNodeAutoCreate, doAttrNull ], 'Options did not read back' );
+end;
+
+procedure TTestSimpleXmlDoc.TestForbiddenCharactersAreReplaced;
+const
+  cForbidden        : array[ 0..10 ] of string = ( #0, #1, #8, #11, #12, #14, #31, #$FFFE, #$FFFF, #$D83D, #$DE00 );
+begin
+  var sFile         := TPath.Combine( FDir, 'forbidden.xml' );
+  for var sBad in cForbidden do
+  begin
+    var sWhat       := Format( 'U+%.4x', [ Ord( sBad[ 1 ] ) ] );
+    var sExpected   := 'a'#$FFFD'b';
+    if sBad[ 1 ] < ' ' then
+      sExpected     := 'a b';
+    var oDoc        := NewXmlDocument;
+    oDoc.DocumentElement := oDoc.CreateElement( 'Project', '' );
+    oDoc.DocumentElement.Attributes[ 'Name' ] := 'a' + sBad + 'b';
+    oDoc.DocumentElement.AddChild( 'Value' ).NodeValue := 'a' + sBad + 'b';
+    oDoc.DocumentElement.AddChild( 'Text' ).Text := 'a' + sBad + 'b';
+    oDoc.SaveToFile( sFile );
+
+    var oRead: IXmlDocument;
+    Assert.WillNotRaiseAny(
+      procedure
+      begin
+        oRead       := LoadXmlDocument( sFile );
+      end, sWhat + ' cannot be read back' );
+    Assert.AreEqual( sExpected, string( oRead.DocumentElement.Attributes[ 'Name' ] ), False, sWhat + ' in an attribute' );
+    Assert.AreEqual( sExpected, string( oRead.DocumentElement.ChildNodes[ 0 ].NodeValue ), False, sWhat + ' in a value' );
+    Assert.AreEqual( sExpected, oRead.DocumentElement.ChildNodes[ 1 ].Text, False, sWhat + ' in a text' );
+  end;
+end;
+
+procedure TTestSimpleXmlDoc.TestAllowedCharactersStay;
+const
+  cAllowed          = 'a'#9'b'#10'c '#$D83D#$DE00' '#$D7FF#$E000#$FFFD;
+begin
+  var sFile         := TPath.Combine( FDir, 'allowed.xml' );
+  var oDoc          := NewXmlDocument;
+  oDoc.DocumentElement := oDoc.CreateElement( 'Project', '' );
+  oDoc.DocumentElement.Attributes[ 'Name' ] := cAllowed;
+  oDoc.DocumentElement.Attributes[ 'Count' ] := 7;
+  oDoc.DocumentElement.AddChild( 'Value' ).NodeValue := cAllowed;
+  oDoc.SaveToFile( sFile );
+  Assert.AreEqual( 'a'#9'b'#13#10'c'#13, XmlSafeText( 'a'#9'b'#13#10'c'#13 ), False, 'line breaks' );
+
+  var oRead         := LoadXmlDocument( sFile );
+  Assert.AreEqual( cAllowed, string( oRead.DocumentElement.Attributes[ 'Name' ] ), False, 'in an attribute' );
+  Assert.AreEqual( '7', string( oRead.DocumentElement.Attributes[ 'Count' ] ), 'a number' );
+  Assert.AreEqual( cAllowed, string( oRead.DocumentElement.ChildNodes[ 0 ].NodeValue ), False, 'in a text' );
 end;
 
 initialization

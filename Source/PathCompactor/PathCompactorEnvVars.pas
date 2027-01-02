@@ -89,6 +89,13 @@ type
 /// <returns>The 64-bit IDE's key in a Win64 build, otherwise the 32-bit IDE's key.</returns>
 function EnvironmentVariablesKey( const ABaseRegistryKey: string ): string;
 
+/// <summary>The IDE profile a base registry key belongs to: <c>bds.exe -rTest</c> keeps everything under
+/// <c>Software\Embarcadero\Test</c> in place of <c>Software\Embarcadero\BDS</c>.</summary>
+/// <param name="ABaseRegistryKey">The IDE's base registry key.</param>
+/// <returns>Empty for the normal profile; else its name, with every character that a file name or a registry key cannot
+/// hold written as <c>%</c> and its code.  A key of another form is a profile of its own.</returns>
+function IdeProfileName( const ABaseRegistryKey: string ): string;
+
 /// <summary>Registry sub-key holding the 32-bit IDE's macro overrides.</summary>
 /// <param name="ABaseRegistryKey">The IDE's base registry key.</param>
 /// <returns>ABaseRegistryKey\Environment Variables.</returns>
@@ -647,6 +654,29 @@ end;
 function EnvironmentVariablesKey32( const ABaseRegistryKey: string ): string;
 begin
   Result            := ABaseRegistryKey + '\Environment Variables';
+end;
+
+function IdeProfileName( const ABaseRegistryKey: string ): string;
+const
+  cVendorKey        = 'Software\Embarcadero\';
+  cNormal           = 'BDS';
+begin
+  var sProfile      := ABaseRegistryKey.Trim( [ '\' ] );
+  if sProfile.StartsWith( cVendorKey, True ) then
+  begin
+    sProfile        := sProfile.Substring( Length( cVendorKey ) );
+    var iVersion    := sProfile.LastIndexOf( '\' );
+    if iVersion > 0 then
+      sProfile      := sProfile.Substring( 0, iVersion );
+  end;
+  Result            := '';
+  if SameText( sProfile, cNormal ) then
+    Exit;
+  for var cChar in sProfile do
+    if ( cChar < ' ' ) or CharInSet( cChar, [ '%', '\', '/', ':', '*', '?', '"', '<', '>', '|' ] ) then
+      Result        := Result + '%' + IntToHex( Ord( cChar ), 2 )
+    else
+      Result        := Result + cChar;
 end;
 
 function EnvironmentVariablesKey64( const ABaseRegistryKey: string ): string;

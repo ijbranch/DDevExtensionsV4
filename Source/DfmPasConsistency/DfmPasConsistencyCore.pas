@@ -81,7 +81,7 @@ function IsInputControl( const TypeName: string ): Boolean;
 implementation
 
 uses
-  System.Generics.Defaults, DelphiLexer, ConditionalTokens, gllDfmCompare, DecirculariserCore;
+  System.Math, System.Generics.Defaults, DelphiLexer, ConditionalTokens, gllDfmCompare, DecirculariserCore;
 
 type
   /// <summary>One component or field: its name, type and 1-based line.</summary>
@@ -107,6 +107,31 @@ begin
   Result            := ( Length( UpperType ) > 5 ) and
     ( UpperType[ 1 ] = 'T' ) and
     ( Copy( UpperType, Length( UpperType ) - 4, 5 ) = 'FIELD' );
+end;
+
+const
+  /// <summary>What the dataset field classes are called between the <c>T</c> ( and a maker's prefix ) and <c>Field</c>, in upper
+  /// case: those of <c>Data.DB</c> a form can hold.</summary>
+  CDatasetFieldKinds: array[ 0..39 ] of string = ( 'STRING', 'WIDESTRING', 'INTEGER', 'SMALLINT', 'SHORTINT', 'BYTE', 'WORD',
+    'LONGWORD', 'LARGEINT', 'LARGEUINT', 'AUTOINC', 'UNSIGNEDAUTOINC', 'FLOAT', 'SINGLE', 'EXTENDED', 'CURRENCY', 'BCD', 'FMTBCD',
+    'BOOLEAN', 'DATE', 'TIME', 'DATETIME', 'SQLTIMESTAMP', 'SQLTIMESTAMPOFFSET', 'BINARY', 'BYTES', 'VARBYTES', 'BLOB', 'MEMO',
+    'WIDEMEMO', 'GRAPHIC', 'ADT', 'ARRAY', 'DATASET', 'REFERENCE', 'VARIANT', 'GUID', 'AGGREGATE',
+    'INTERFACE', 'IDISPATCH' );
+
+/// <summary>Tells whether a class is, by its name, a dataset field of a known kind, its maker's prefix aside: other classes end
+/// in <c>Field</c> too ( <c>TMapField</c> ).</summary>
+/// <param name="TypeName">The class name.</param>
+/// <returns>True for a name like <c>TStringField</c> or <c>TFDAutoIncField</c>.</returns>
+function IsKnownDatasetField( const TypeName: string ): Boolean;
+begin
+  if IsDatasetFieldType( TypeName ) then
+  begin
+    var sKind       := UpperCase( Copy( TypeName, 1, Length( TypeName ) - Length( 'Field' ) ) );
+    for var sKnown in CDatasetFieldKinds do
+      if sKind.EndsWith( sKnown ) then
+        Exit( True );
+  end;
+  Result            := False;
 end;
 
 const
@@ -302,9 +327,7 @@ begin
             CompInfo.TypeName := Copy( CompInfo.TypeName, 1, Pos( ' ', CompInfo.TypeName ) - 1 );
           CompInfo.LineNumber := I + 1;
 
-          // Skip dataset field types - they don't need PAS declarations
-          if not IsDatasetFieldType( CompInfo.TypeName ) then
-            DfmComponents.AddOrSetValue( UpperCase( CompInfo.Name ), CompInfo );
+          DfmComponents.AddOrSetValue( UpperCase( CompInfo.Name ), CompInfo );
         end;
       end
       else if SameText( TrimmedLine, 'end' ) then
@@ -617,6 +640,52 @@ begin
   end;
 end;
 
+/// <summary>Collects the names a unit assigns to ( <c>Name := ...</c> ) or hands to a routine as an argument of their own, which
+/// may be a <c>var</c> or <c>out</c> one, whatever they belong to.</summary>
+/// <param name="PasSource">UTF-8 text of the unit.</param>
+/// <param name="Names">Receives them in upper case.</param>
+procedure CollectSetNames( const PasSource: UTF8String; Names: TDictionary<string, Boolean> );
+var
+  Lexer             : TDelphiLexer;
+  Token             : TToken;
+begin
+  Lexer             := TDelphiLexer.Create( '', PasSource );
+  try
+    var LastName    := '';
+    var bIsArgument := False; // the name stands alone after the "(" or "," of a list
+    var PrevKind    := tkComment;
+    var iDepth      := 0;
+    while Lexer.NextToken( Token ) do
+    begin
+      if Token.Kind in [ tkComment, tkDirective ] then
+        Continue;
+      if ( LastName <> '' ) and ( ( Token.Kind = tkAssign ) or ( bIsArgument and ( Token.Kind in [ tkComma, tkRParan ] ) ) ) then
+        Names.AddOrSetValue( LastName, True );
+      case Token.Kind of
+        tkLParan: Inc( iDepth );
+        tkRParan: iDepth := Max( 0, iDepth - 1 );
+        tkSemicolon: iDepth := 0; // parentheses split over {$IFDEF} branches must not count on into the next statement
+      end;
+      if Token.Kind >= tkIdent then
+      begin
+        LastName    := UpperCase( NameOf( Token ) );
+        // "Self.Name" stays what its first part was
+        if PrevKind <> tkQualifier then
+          bIsArgument := ( iDepth > 0 ) and ( PrevKind in [ tkLParan, tkComma ] );
+      end
+      else
+      begin
+        LastName    := '';
+        if Token.Kind <> tkQualifier then
+          bIsArgument := False;
+      end;
+      PrevKind      := Token.Kind;
+    end;
+  finally
+    Lexer.Free;
+  end;
+end;
+
 /// <summary>The order of two results: those in the form first, by its lines, then those only in the unit, by theirs.</summary>
 /// <param name="Left">One result.</param>
 /// <param name="Right">The other.</param>
@@ -648,7 +717,25 @@ var
   RootType          : string;
   Key               : string;
   DfmInfo, PasInfo  : TComponentInfo;
+  { The names the unit sets; nil until a dataset field is missing in the form. }
+  SetNames          : TDictionary<string, Boolean>;
+
+  { True when a dataset field that the form does not have was one of its own: of a known kind, and not made or looked up by the
+    unit itself. }
+  function IsLeftoverDatasetField( const TypeName, UpperName: string ): Boolean;
+  begin
+    if not IsKnownDatasetField( TypeName ) then
+      Exit( False );
+    if SetNames = nil then
+    begin
+      SetNames      := TDictionary<string, Boolean>.Create;
+      CollectSetNames( PasSource, SetNames );
+    end;
+    Result          := not SetNames.ContainsKey( UpperName );
+  end;
+
 begin
+  SetNames          := nil;
   DfmComponents     := TDictionary<string, TComponentInfo>.Create;
   PasComponents     := TDictionary<string, TComponentInfo>.Create;
   Results           := TList<TInconsistencyInfo>.Create;
@@ -665,6 +752,9 @@ begin
       DfmInfo := DfmComponents[ Key ];
       if not PasComponents.TryGetValue( Key, PasInfo ) then
       begin
+        // A dataset field works without a declaration: the code can use FieldByName
+        if IsDatasetFieldType( DfmInfo.TypeName ) then
+          Continue;
         Info.UnitName := ChangeFileExt( ExtractFileName( FileName ), '' );
         Info.ComponentName := DfmInfo.Name;
         Info.DfmType := DfmInfo.TypeName;
@@ -700,11 +790,11 @@ begin
     begin
       PasInfo := PasComponents[ Key ];
       // Only check if it looks like a component type (starts with T)
-      // and is not a common non-component type or dataset field type
+      // and is not a common non-component type, nor a dataset field the code makes or looks up itself
       if ( Length( PasInfo.TypeName ) > 1 ) and ( PasInfo.TypeName[ 1 ] = 'T' ) and
         not DfmComponents.ContainsKey( Key ) and
         not IsNonComponentType( PasInfo.TypeName ) and
-        not IsDatasetFieldType( PasInfo.TypeName ) then
+        ( not IsDatasetFieldType( PasInfo.TypeName ) or IsLeftoverDatasetField( PasInfo.TypeName, Key ) ) then
       begin
         Info.UnitName := ChangeFileExt( ExtractFileName( FileName ), '' );
         Info.ComponentName := PasInfo.Name;
@@ -723,6 +813,7 @@ begin
     Results.Sort( TComparer<TInconsistencyInfo>.Construct( CompareResults ) );
     Result          := Results.ToArray;
   finally
+    SetNames.Free;
     DfmComponents.Free;
     PasComponents.Free;
     Results.Free;

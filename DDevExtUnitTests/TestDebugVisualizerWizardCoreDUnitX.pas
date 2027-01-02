@@ -149,7 +149,7 @@ type
     procedure AllVariants_GenerateAndWrite;
     /// <summary>Proves the code generated for every variant, the awkward names included, compiles with no hint or
     /// warning, by running Delphi 13's dcc64 on each package ( a <c>}</c> in the description once ended its
-    /// directive: E2029 ).  A missing compiler fails the test, naming the path looked for.</summary>
+    /// directive: E2029; a long text once made a line too long: F2069 ).  A missing compiler fails the test, naming the path looked for.</summary>
     [ Test ]
     procedure AllVariants_CompileWithDcc64;
     /// <summary>Proves only open generic types are reported as generic: empty or single-letter parameters, never a
@@ -202,6 +202,12 @@ type
     /// injected failure; <c>Assert.WillRaise</c> catches it, so it never leaves the test.</exception>
     [ Test ]
     procedure WriteFiles_NonIOFailureRestoresAll;
+    /// <summary>Proves the folders made for the files are taken out again when the writing fails, at the first temporary
+    /// or once files are in place, but never one that was there before, nor one another program has put a file in, which
+    /// the message names: a new folder stayed although the message said that nothing was changed.</summary>
+    /// <exception cref="System.SysUtils.EArgumentException">Raised on purpose by the test's own write step.</exception>
+    [ Test ]
+    procedure WriteFiles_FailureTakesOutTheNewFolders;
     /// <summary>Proves a full path that, with its temporary copy's name, passes <c>MAX_PATH</c> is refused before
     /// anything is made or written, naming the file; one character shorter is written.</summary>
     [ Test ]
@@ -345,14 +351,15 @@ begin
   Assert.AreEqual( sExpected, PascalStringExpression( 'One'#13#10'Two'#10'Three', 2 ), 'CRLF and LF' );
   Assert.AreEqual( '''A'' + sLineBreak +' + sLineBreak + '''B''', PascalStringExpression( 'A'#13'B', 0 ), 'CR' );
 
-  // 300 characters: three literals of 120, 120 and 60
-  var saPieces      := PascalStringExpression( StringOfChar( 'x', 300 ) ).Split( [ ' + ' ] );
+  // 300 characters: three literals of 120, 120 and 60, each on a source line of its own
+  const cJoin       = ' +' + sLineBreak + '    ';
+  var saPieces      := PascalStringExpression( StringOfChar( 'x', 300 ) ).Split( [ cJoin ] );
   Assert.AreEqual( 3, Integer( Length( saPieces ) ) );
   Assert.AreEqual( QuotedStr( StringOfChar( 'x', 120 ) ), saPieces[ 0 ] );
   Assert.AreEqual( QuotedStr( StringOfChar( 'x', 60 ) ), saPieces[ 2 ] );
 
   // A surrogate pair across the 120th character stays whole, in the second piece
-  saPieces          := PascalStringExpression( StringOfChar( 'y', 119 ) + #$D83D#$DE00 + 'z' ).Split( [ ' + ' ] );
+  saPieces          := PascalStringExpression( StringOfChar( 'y', 119 ) + #$D83D#$DE00 + 'z' ).Split( [ cJoin ] );
   Assert.AreEqual( 2, Integer( Length( saPieces ) ) );
   Assert.AreEqual( QuotedStr( StringOfChar( 'y', 119 ) ), saPieces[ 0 ] );
   Assert.AreEqual( QuotedStr( #$D83D#$DE00'z' ), saPieces[ 1 ] );
@@ -449,6 +456,17 @@ begin
   rSpec.Name        := 'Two'#13#10'lines';
   Assert.IsTrue( HasProblem( DebugVisualizerProblems( rSpec ), 'The visualizer''s name holds a line break',
     vsDetails ), 'line break in the name' );
+  // Both go whole on a source line ( the name escaped in a comment ), which the compiler takes up to 1023 characters
+  rSpec             := CompleteSpec( vkValueReplacer );
+  rSpec.Name        := StringOfChar( 'n', 151 );
+  rSpec.VisualizerClassName := StringOfChar( 'T', 151 );
+  Assert.IsTrue( HasProblem( DebugVisualizerProblems( rSpec ), 'The visualizer''s name is longer than 150 characters',
+    vsDetails ), 'a name over the limit' );
+  Assert.IsTrue( HasProblem( DebugVisualizerProblems( rSpec ), 'The class name is longer than 150 characters',
+    vsClass ), 'a class name over the limit' );
+  rSpec.Name        := StringOfChar( 'n', 150 );
+  rSpec.VisualizerClassName := StringOfChar( 'T', 150 );
+  Assert.AreEqual( 0, Integer( Length( DebugVisualizerProblems( rSpec ) ) ), 'both at the limit' );
   rSpec             := CompleteSpec( vkValueReplacer );
   rSpec.Description := 'Line one'#13#10'Line two';
   Assert.AreEqual( 0, Integer( Length( DebugVisualizerProblems( rSpec ) ) ), 'a description may run over lines' );
@@ -664,6 +682,11 @@ begin
   Assert.DoesNotContain( sText, 'CurrentProcess.CurrentThread', 'no chained debugger call' );
   Assert.Contains( sText, '  LProcess := LDebugger.CurrentProcess;' );
   Assert.Contains( sText, '  LThread := LProcess.CurrentThread;' );
+  // A value as long as the buffer was cut by the debugger: marked, as Watch Property Groups does
+  Assert.Contains( sText, '  cEvaluateBufferChars = 65536;' );
+  Assert.Contains( sText, '  SetLength(LBuffer, cEvaluateBufferChars);' );
+  Assert.Contains( sText, '        if Length(AValue) >= High(LBuffer) then' + sLineBreak +
+    '          AValue := AValue + sValueCut;' );
   Assert.AreEqual( 2, Integer( Length( sText.Split( [ 'Pointer(LThread) := nil;' ] ) ) ) - 1, 'dropped on both paths' );
   // The notifier is taken off however the wait ends, but never on a thread the IDE has freed
   Assert.Contains( sText, '        finally' );
@@ -839,7 +862,7 @@ function TTestDebugVisualizerCore.WriteVariants( const ARoot: string ): TArray<s
 var
   saPackages        : TArray<string>;
 
-  procedure WriteOne( const ASpec: TDebugVisualizerSpec );
+  procedure WriteOne( const ASpec: TDebugVisualizerSpec; const AMaxLine: Integer = 160 );
   begin
 
     var sFolder     := TPath.Combine( ARoot, ASpec.BaseName );
@@ -847,7 +870,8 @@ var
     // The estate's line limit holds for the generated code too
     for var rFile in raFiles do
       for var sLine in rFile.Text.Split( [ sLineBreak ] ) do
-        Assert.IsTrue( Length( sLine ) <= 160, rFile.FileName + ' has a line over 160 characters: ' + sLine );
+        Assert.IsTrue( Length( sLine ) <= AMaxLine, Format( '%s has a line over %d characters: %s', [ rFile.FileName,
+          AMaxLine, sLine ] ) );
     Assert.AreEqual( 0, Integer( Length( WriteVisualizerFiles( sFolder, raFiles, True ) ) ), 'no backup left' );
     Assert.AreEqual( Integer( Length( raFiles ) ), Integer( Length( ExistingVisualizerFiles( sFolder, raFiles ) ) ),
       ASpec.BaseName );
@@ -887,6 +911,21 @@ begin
   rSpec.PackageName := 'ZählerPackage';
   rSpec.PackageDescription := PackageDescriptionFromName( rSpec.Name );
   WriteOne( rSpec );
+
+  // Long texts: each once went whole on one source line, which the compiler refuses past 1023 characters ( F2069 ).  The
+  // names, and a name's escaped ampersands in a comment, are as long as the wizard takes
+  rSpec.Name        := StringOfChar( '&', 150 );
+  rSpec.Description := StringOfChar( 'd', 5000 ) + #13#10 + StringOfChar( '''', 2000 );
+  rSpec.MenuText    := StringOfChar( 'm', 2000 );
+  rSpec.Identifier  := StringOfChar( 'i', 1500 );
+  rSpec.VisualizerClassName := 'T' + StringOfChar( 'c', 149 );
+  rSpec.TypeNames   := [ 'TList<' + StringOfChar( 'L', 1500 ) + '>' ];
+  for var iType := 1 to 250 do
+    rSpec.TypeNames := rSpec.TypeNames + [ 'TType' + iType.ToString ];
+  rSpec.BaseName    := 'LongTexts';
+  rSpec.PackageName := 'LongTextsPackage';
+  rSpec.PackageDescription := StringOfChar( 'p', 255 );
+  WriteOne( rSpec, 1023 );
   Result            := saPackages;
 
 end;
@@ -896,8 +935,9 @@ begin
 
   var sRoot         := GetEnvironmentVariable( 'DDEVEXT_DV_KEEP' );
   if sRoot = '' then sRoot := FFolder;
-  // Replacer: frame ignored, so 3 variants each; viewer and both: no frame, frame, frame with Evaluate; one awkward
-  Assert.AreEqual( 10, Integer( Length( WriteVariants( sRoot ) ) ) );
+  // Replacer: frame ignored, so 3 variants each; viewer and both: no frame, frame, frame with Evaluate; one awkward;
+  // one of long texts
+  Assert.AreEqual( 11, Integer( Length( WriteVariants( sRoot ) ) ) );
 
 end;
 
@@ -1247,6 +1287,58 @@ begin
     Assert.AreEqual( 0, Integer( Length( TDirectory.GetFiles( FFolder, '*.dvtmp' ) ) ),
       'no temporary or backup left: ' + sFailAt );
   end;
+
+end;
+
+procedure TTestDebugVisualizerCore.WriteFiles_FailureTakesOutTheNewFolders;
+begin
+
+  var raFiles       := GenerateDebugVisualizer( CompleteSpec( vkBoth ) );
+  var sThere        := TPath.Combine( FFolder, 'there' );
+  TDirectory.CreateDirectory( sThere );
+  var sTop          := TPath.Combine( sThere, 'new' );
+  var sFolder       := TPath.Combine( sTop, 'deeper' );
+  for var sFailAt in [ '.dvtmp', '.dfm' ] do
+  begin
+    Assert.WillRaise(
+      procedure
+      begin
+        WriteVisualizerFiles( sFolder, raFiles, True,
+          procedure( const APath: string )
+          begin
+            if APath.EndsWith( sFailAt ) then raise EArgumentException.Create( 'injected' );
+          end );
+      end, EArgumentException, sFailAt );
+    Assert.IsFalse( TDirectory.Exists( sTop ), 'the new folders taken out: ' + sFailAt );
+    Assert.IsTrue( TDirectory.Exists( sThere ), 'the folder that was there stays: ' + sFailAt );
+  end;
+
+  // Another program's file in the new folder: both stay, and the message names the folder
+  var sOther        := TPath.Combine( sFolder, 'other.txt' );
+  var sMessage      := '';
+  try
+    WriteVisualizerFiles( sFolder, raFiles, True,
+      procedure( const APath: string )
+      begin
+        TFile.WriteAllText( sOther, 'theirs' );
+        raise EArgumentException.Create( 'injected' );
+      end );
+  except
+    on E: EDebugVisualizerError do sMessage := E.Message;
+  end;
+  Assert.AreEqual( 'theirs', TFile.ReadAllText( sOther ), 'their file untouched' );
+  Assert.StartsWith( 'injected.  These could not be put back: ' + sFolder + ' (', sMessage );
+
+  // A folder that cannot be made: a file has the name of one above it
+  var sFile         := TPath.Combine( sThere, 'file' );
+  TFile.WriteAllText( sFile, 'a file' );
+  sMessage          := '';
+  try
+    WriteVisualizerFiles( TPath.Combine( sFile, 'below' ), raFiles, True );
+  except
+    on E: EDebugVisualizerError do sMessage := E.Message;
+  end;
+  Assert.StartsWith( 'The folder ' + TPath.Combine( sFile, 'below' ) + ' could not be made: ', sMessage );
 
 end;
 

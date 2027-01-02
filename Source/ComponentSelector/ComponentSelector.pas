@@ -448,7 +448,6 @@ var
   Len               : Integer;
   MinLenDiff        : Integer;
   MinLenDiffIndex   : Integer;
-  Valid             : Boolean;
 begin
   FEdit.ListBox.AllowMouseExecute := False;
   if FEdit.ListBox.ItemIndex <> -1 then
@@ -511,19 +510,6 @@ begin
       end;
       if ( FEdit.ListBox.ItemIndex = -1 ) and ( List.Count > 0 ) then
       begin
-        { Is the SelText already in the list }
-        Valid       := False;
-        for i := 0 to List.Count - 1 do
-        begin
-          if Pos( AnsiLowerCase( SelText ), AnsiLowerCase( List[ i ] ) ) <> 0 then
-          begin
-            Valid   := True;
-            Break;
-          end;
-        end;
-        if not Valid then
-          SelText   := '';
-
         { Select the best fitting item }
         MinLenDiffIndex := 0;
         if FEdit.Text <> '' then

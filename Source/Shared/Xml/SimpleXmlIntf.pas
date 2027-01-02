@@ -98,7 +98,6 @@ type
     /// <summary>Replaces the inner text content.</summary>
     /// <param name="Value">New inner text.</param>
     procedure SetText( const Value: string );
-    //procedure SetNodeName(const Value: string);
     /// <summary>Stores Value as the typed (Variant) node value.</summary>
     /// <param name="Value">New node value.</param>
     procedure SetNodeValue( const Value: Variant );
@@ -109,7 +108,7 @@ type
     function AddChild( const NodeName: string ): IXmlNode;
 
     /// <summary>Element name.</summary>
-    property NodeName: string read GetNodeName {write SetNodeName};
+    property NodeName: string read GetNodeName;
     /// <summary>Typed (Variant) node value.</summary>
     property NodeValue: Variant read GetNodeValue write SetNodeValue;
     /// <summary>Inner text content.</summary>

@@ -255,6 +255,10 @@ type
     /// back, and that nothing is claimed for a project without forms or while a capture runs.</summary>
     [ Test ]
     procedure AllCurrent_SaidUntilAFormIsChosen;
+    /// <summary>Proves the status bar says that the record of the pictures cannot be read, until it can: it said that the
+    /// project has no forms.</summary>
+    [ Test ]
+    procedure UnreadableRecord_NotCalledNoForms;
     /// <summary>Proves the feature is told when the window is freed, and not once detached.</summary>
     [ Test ]
     procedure Freed_TellsTheFeature;
@@ -579,7 +583,12 @@ begin
   oMenu.OnPopup( oMenu );
   Assert.IsFalse( Item( 'Clear Replacements' ).Enabled, 'Clear, during Capture All' );
   Assert.IsFalse( Item( 'Remove Visual Forms' ).Enabled, 'Remove, during Capture All' );
+  Assert.IsFalse( Item( 'Capture Form' ).Enabled, 'Capture Form, during Capture All' );
+  Assert.IsFalse( Item( 'Capture All' ).Enabled, 'Capture All, during Capture All' );
   FFrame.ShowCapturing( 0 );
+  oMenu.OnPopup( oMenu );
+  Assert.IsTrue( Item( 'Capture Form' ).Enabled, 'Capture Form' );
+  Assert.IsTrue( Item( 'Capture All' ).Enabled, 'Capture All' );
 
   Part<TEdit>.Text  := 'nothing has this name';
   oMenu.OnPopup( oMenu );
@@ -665,11 +674,14 @@ begin
     Assert.IsFalse( oButtons[ 'Stop' ].Enabled, 'Stop, nothing running' );
     FFrame.ShowCapturing( 3 );
     Assert.IsFalse( oButtons[ 'Capture All' ].Enabled, 'Capture All, running' );
+    Assert.IsFalse( oButtons[ 'Capture Form' ].Enabled, 'Capture Form, running' );
+    Assert.IsTrue( oButtons[ 'Open' ].Enabled, 'Open, running: the feature says why it does not' );
     Assert.IsTrue( oButtons[ 'Stop' ].Enabled, 'Stop, running' );
     oButtons[ 'Stop' ].Click;
     FFrame.ShowCapturing( 0 );
     Assert.IsTrue( oButtons[ 'Capture All' ].Enabled, 'Capture All, done' );
     Assert.IsFalse( oButtons[ 'Stop' ].Enabled, 'Stop, done' );
+    Assert.IsTrue( oButtons[ 'Capture Form' ].Enabled, 'Capture Form, done' );
     oButtons[ 'Capture All' ].Click;
     oButtons[ 'Refresh' ].Click;
     Assert.AreEqual( 'stop,all,refresh', FFake.TakeAsked );
@@ -1203,6 +1215,21 @@ begin
   FFrame.ShowForms( nil );
   FFrame.ShowAllCurrent;
   Assert.AreEqual( 'The active project has no forms', Part<TStatusBar>.Panels[ 0 ].Text, 'No forms' );
+end;
+
+procedure TTestVisualFormsFrame.UnreadableRecord_NotCalledNoForms;
+begin
+  FFrame.ShowForms( nil );
+  FFrame.ShowUnreadable( True );
+  Assert.AreEqual( 'The picture record cannot be read', Part<TStatusBar>.Panels[ 0 ].Text );
+  FFrame.ShowCapturing( 0 );
+  FFrame.ShowForms( nil );
+  Assert.AreEqual( 'The picture record cannot be read', Part<TStatusBar>.Panels[ 0 ].Text, 'it stays' );
+  FFrame.ShowUnreadable( False );
+  Assert.AreEqual( 'The active project has no forms', Part<TStatusBar>.Panels[ 0 ].Text, 'readable again' );
+  FFrame.ShowUnreadable( True );
+  FFrame.ShowForms( [ FormNamed( 'Alpha' ) ] );
+  Assert.AreEqual( '1 forms', Part<TStatusBar>.Panels[ 0 ].Text, 'forms that are there are counted' );
 end;
 
 procedure TTestVisualFormsFrame.Freed_TellsTheFeature;

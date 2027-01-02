@@ -211,6 +211,9 @@ type
     procedure PopulateTree;
     /// <summary>Populates the circular-references list box and updates its header colour.</summary>
     procedure PopulateCircularRefs;
+    /// <summary>Gives a list a horizontal scroll bar when its widest row does not fit, and scrolls it to the start.</summary>
+    /// <param name="AListBox">The list, with its rows in place.</param>
+    procedure SetListScrollWidth( AListBox: TListBox );
     /// <summary>Builds <see cref="FUnitsInAnyCycle"/> from the scanner's circular references.</summary>
     procedure BuildUnitsInAnyCycleList;
     /// <summary>Auto-sizes the tree panel based on the longest top-level node caption.</summary>
@@ -283,7 +286,7 @@ implementation
 {$R *.dfm}
 
 uses
-  System.IOUtils, ToolsAPIHelpers, Main, FrmLayerConfig, Winapi.ShellAPI, IdeUnitSource, ChildProcessJob, CsvFormat;
+  System.IOUtils, ToolsAPIHelpers, Main, FrmLayerConfig, Winapi.ShellAPI, IdeUnitSource, ChildProcessJob, CsvFormat, AtomicFileReplace;
 
 class procedure TFormDependencyViewer.Execute;
 begin
@@ -363,10 +366,12 @@ begin
   FHighlightedUnits.Clear;
   FUnitsInAnyCycle.Clear;
   ListBoxCircular.Items.Clear;
+  SetListScrollWidth( ListBoxCircular );
   lblCircularRefs.Caption := 'Circular References:';
   ClearImpactSummary;
   FLayerViolations  := nil;
   ListBoxViolations.Items.Clear;
+  SetListScrollWidth( ListBoxViolations );
   lblLayerViolations.Caption := 'Layer Violations: (run Check Layers)';
 
 end;
@@ -374,7 +379,7 @@ end;
 procedure TFormDependencyViewer.FormClose( Sender: TObject; var Action: TCloseAction );
 begin
 
-  // ScannerProgress pumps messages, so a close can arrive during a scan.
+  // ScanProgress pumps messages, so a close can arrive during a scan.
   if FScanning then
   begin
     // The scan is still on the stack: freeing the form now would free it under the scan.  Stop the scan and let it
@@ -468,7 +473,7 @@ var
   Project           : IOTAProject;
 begin
 
-  // ScannerProgress pumps the message queue, so the user could click Scan again
+  // ScanProgress pumps the message queue, so the user could click Scan again
   // (clearing the scanner mid-scan) or close the form (freeing FScanner) while
   // ScanProject is still on the stack. Refuse re-entry while a scan runs.
   if FScanning then
@@ -630,6 +635,18 @@ begin
 
 end;
 
+procedure TFormDependencyViewer.SetListScrollWidth( AListBox: TListBox );
+begin
+
+  AListBox.Canvas.Font := AListBox.Font;
+  var iWidest       := 0;
+  for var I := 0 to AListBox.Items.Count - 1 do
+    iWidest         := Max( iWidest, AListBox.Canvas.TextWidth( AListBox.Items[ I ] ) );
+  AListBox.Perform( WM_HSCROLL, SB_LEFT, 0 );
+  AListBox.ScrollWidth := iWidest + AListBox.Canvas.TextWidth( 'W' );
+
+end;
+
 procedure TFormDependencyViewer.PopulateCircularRefs;
 var
   CircRef           : TCircularReference;
@@ -690,6 +707,7 @@ begin
   finally
     ListBoxCircular.Items.EndUpdate;
   end;
+  SetListScrollWidth( ListBoxCircular );
 
 end;
 
@@ -979,8 +997,12 @@ procedure TFormDependencyViewer.OpenSelectedUnit;
 begin
 
   var oNode         := TreeView.Selected;
-  if ( oNode <> nil ) and ( oNode.Data <> nil ) then
-    OpenUnitFile( TUnitInfo( oNode.Data ).Name );
+  if oNode = nil then
+    Exit;
+  if oNode.Data <> nil then
+    OpenUnitFile( TUnitInfo( oNode.Data ).Name )
+  else
+    ShowMessage( 'This unit is not one of the scanned project''s own, so the viewer does not know where its file is.' );
 
 end;
 
@@ -1325,6 +1347,7 @@ begin
   finally
     ListBoxViolations.Items.EndUpdate;
   end;
+  SetListScrollWidth( ListBoxViolations );
 
 end;
 
@@ -1452,6 +1475,9 @@ begin
   Result            := False;
   AMessage          := '';
 
+  // A render that is stopped leaves half a picture: it goes to a temporary file, and a good one only then over the old picture
+  var sTempFile     := TempFileNameFor( APngFile );
+
   // dot writes the PNG itself; what it prints is not shown, so its output goes nowhere
   var hNul          := CreateFile( 'NUL', GENERIC_READ or GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, nil,
     OPEN_EXISTING, 0, 0 );
@@ -1463,7 +1489,7 @@ begin
   try
     // In a job that ends with the IDE, so a killed IDE leaves no dot.exe running
     try
-      rChild        := StartChildInJob( '"' + ADotExe + '" -Tpng "' + ADotFile + '" -o "' + APngFile + '"', '', '',
+      rChild        := StartChildInJob( '"' + ADotExe + '" -Tpng "' + ADotFile + '" -o "' + sTempFile + '"', '', '',
         hNul, hNul, hNul );
     except
       on E: EChildProcessError do
@@ -1500,10 +1526,23 @@ begin
 
     if ( not GetExitCodeProcess( rChild.Process, ExitCode ) ) then
       ExitCode      := DWORD( -1 );
-    Result          := ( ExitCode = 0 ) and FileExists( APngFile );
+    Result          := ( ExitCode = 0 ) and FileExists( sTempFile );
     if ( not Result ) then
+    begin
       AMessage      := Format( 'Graphviz rendering failed (exit code %d).', [ ExitCode ] );
+      Exit;
+    end;
+    try
+      ReplaceFileAtomically( sTempFile, APngFile );
+    except
+      on E: EInOutError do
+      begin
+        Result      := False;
+        AMessage    := 'the picture could not be put in place: ' + E.Message;
+      end;
+    end;
   finally
+    System.SysUtils.DeleteFile( sTempFile ); // gone already after a good render
     CloseHandle( rChild.Job );
     CloseHandle( rChild.Process );
     lblProgress.Caption := '';

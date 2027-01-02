@@ -142,6 +142,25 @@ type
     /// <summary>Proves both history files are named after the Delphi version.</summary>
     [ Test ]
     procedure TestHistoryFileNames;
+    /// <summary>
+    /// Proves an IDE started with <c>-r</c> keeps its backups apart: those of the normal profile, older versions' files
+    /// included, are neither offered there nor changed, and its own are not offered in the normal profile, whose paths
+    /// they are not.
+    /// </summary>
+    [ Test ]
+    procedure TestOtherProfileHasItsOwnHistory;
+    /// <summary>
+    /// Proves a description with a character XML cannot hold is saved and the history can still be read: every stored
+    /// backup was set aside with it at the next read.
+    /// </summary>
+    [ Test ]
+    procedure TestControlCharacterInDescriptionKeepsTheHistory;
+    /// <summary>
+    /// Proves a path value with such a character is refused with its name, not saved changed: a restore would put back
+    /// another value.
+    /// </summary>
+    [ Test ]
+    procedure TestControlCharacterInPathsIsRefusedByName;
   end;
 
 implementation
@@ -604,6 +623,63 @@ procedure TTestLibraryPathBackups.TestHistoryFileNames;
 begin
   Assert.AreEqual( 'C:\X\LibraryPathBackups37.v2.xml', BackupHistoryFile( 'C:\X', '37' ) );
   Assert.AreEqual( 'C:\X\LibraryPathBackups37.xml', OlderBackupHistoryFile( 'C:\X', '37' ) );
+end;
+
+procedure TTestLibraryPathBackups.TestOtherProfileHasItsOwnHistory;
+const
+  cOlder            = '<LibraryPathBackups><Backup Id="1" PathType="Search Path" Platform="Win64" ' +
+    'Timestamp="2026-12-01T10:00:00" Description="Manual">C:\%s</Backup></LibraryPathBackups>';
+begin
+  // As the versions up to 4.1.5 left them:  no profile is named
+  TFile.WriteAllText( OlderBackupHistoryFile( FFolder, '37' ), Format( cOlder, [ 'VeryOld' ] ) );
+  var Normal        := TLibraryPathBackupManager.CreateForIde( FFolder, '37', 'Software\Embarcadero\BDS\37.0' );
+  var Test          := TLibraryPathBackupManager.CreateForIde( FFolder, '37', 'Software\Embarcadero\Test\37.0' );
+  try
+    Assert.AreEqual( BackupHistoryFile( FFolder, '37' ), Normal.BackupFilename, 'the file older versions use' );
+    Assert.AreEqual( 0, Integer( Length( Test.GetAllBackups ) ), 'the oldest file is not the other profile''s' );
+    Assert.AreEqual( 'C:\VeryOld', Normal.GetAllBackups[ 0 ].Paths );
+    var sHistory    := Format( cOlder, [ 'Old' ] );
+    TFile.WriteAllText( Normal.BackupFilename, sHistory );
+    Assert.AreEqual( 0, Integer( Length( Test.GetAllBackups ) ), 'nor is the current one' );
+
+    Assert.IsTrue( Test.CreateBackup( lptSearchPath, 'Win64', 'C:\Test', 'Manual' ), Test.LastError );
+    Assert.AreEqual( sHistory, TFile.ReadAllText( Normal.BackupFilename ), False, 'the normal history is not written' );
+    Assert.IsFalse( Test.DeleteBackup( '1' ), 'nor can one in it be deleted' );
+    Assert.AreEqual( 1, Integer( Length( Normal.GetAllBackups ) ) );
+    Assert.AreEqual( 'C:\Old', Normal.GetAllBackups[ 0 ].Paths );
+    Assert.AreEqual( 'C:\Test', Test.GetAllBackups[ 0 ].Paths );
+  finally
+    Test.Free;
+    Normal.Free;
+  end;
+end;
+
+procedure TTestLibraryPathBackups.TestControlCharacterInDescriptionKeepsTheHistory;
+begin
+  var Manager       := TLibraryPathBackupManager.Create( FFileName );
+  try
+    Assert.IsTrue( Manager.CreateBackup( lptSearchPath, 'Win64', 'C:\A', 'First' ), Manager.LastError );
+    Assert.IsTrue( Manager.CreateBackup( lptSearchPath, 'Win64', 'C:\B', 'Two'#11'lines' ), Manager.LastError );
+    var All         := Manager.GetAllBackups;
+    Assert.AreEqual( '', Manager.TakeNotice, 'the history was set aside' );
+    Assert.AreEqual( 2, Integer( Length( All ) ) );
+    Assert.AreEqual( 'Two lines', All[ 1 ].Description );
+  finally
+    Manager.Free;
+  end;
+end;
+
+procedure TTestLibraryPathBackups.TestControlCharacterInPathsIsRefusedByName;
+begin
+  var Manager       := TLibraryPathBackupManager.Create( FFileName );
+  try
+    Assert.IsFalse( Manager.CreateBackup( lptBrowsingPath, 'Win64', 'C:\A'#1';C:\B', 'x' ) );
+    Assert.Contains( Manager.LastError, lptBrowsingPath.ToDisplayName );
+    Assert.Contains( Manager.LastError, 'Win64' );
+    Assert.IsFalse( TFile.Exists( FFileName ), 'nothing is saved' );
+  finally
+    Manager.Free;
+  end;
 end;
 
 initialization

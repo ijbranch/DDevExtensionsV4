@@ -1557,7 +1557,9 @@ begin
   var iCount        : DWORD := 4;
   var iTimeout      : DWORD := INFINITE;
   while True do
-    case WaitForMultipleObjects( iCount, @ahWait, False, iTimeout ) of
+  begin
+    var iSignalled  := WaitForMultipleObjects( iCount, @ahWait, False, iTimeout );
+    case iSignalled of
       cStop: Exit( False );
       cFilled: if not DeliverPiece then Exit( False );
       cFinished:
@@ -1566,16 +1568,19 @@ begin
           FReader.DiscardRest;
           Exit( True );
         end;
-      cShellEnded:
-        begin
-          iCount    := 3;
-          iTimeout  := cWakeRetryMs;
-          FReader.ShellEnded;
-        end;
-      WAIT_TIMEOUT: FReader.ShellEnded;
+      // Dealt with below
+      cShellEnded, WAIT_TIMEOUT: ;
     else
       RaiseLastOSError;
     end;
+    // Asked after a piece too: text in every interval, from a program left behind, would hide the shell's end for good
+    if ( iCount = 4 ) and ( ( iSignalled = cShellEnded ) or ( WaitForSingleObject( FProcess, 0 ) = WAIT_OBJECT_0 ) ) then
+    begin
+      iCount        := 3;
+      iTimeout      := cWakeRetryMs;
+    end;
+    if iCount = 3 then FReader.ShellEnded;
+  end;
 
 end;
 

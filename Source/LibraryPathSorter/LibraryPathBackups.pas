@@ -17,7 +17,8 @@
 /// file, applies itself and saves, all under a named mutex, so no writer can save a
 /// stale in-memory copy over another's backups. The file is replaced atomically
 /// (temporary file, then <c>MoveFileEx</c>); a file that cannot be read is moved aside
-/// to a <c>.corrupt-*</c> copy and reported, never silently overwritten.
+/// to a <c>.corrupt-*</c> copy and reported, never silently overwritten.  A profile of the IDE ( <c>bds.exe -rTest</c> ) has
+/// library paths of its own, so it has a history file of its own.
 /// </remarks>
 unit LibraryPathBackups;
 
@@ -136,6 +137,12 @@ type
     /// one cannot damage this history, nor this one that build's.
     /// </param>
     constructor Create( const ABackupFilename: string; const ALegacyFilename: string = '' );
+    /// <summary>Creates the manager for the history of the running IDE's profile.  What older versions kept, in whatever
+    /// profile, belongs to the normal one.</summary>
+    /// <param name="AFolder">DDevExtensions' settings folder.</param>
+    /// <param name="ADelphiVersion">The Delphi version, such as 37.</param>
+    /// <param name="ABaseRegistryKey">The IDE's base registry key.</param>
+    constructor CreateForIde( const AFolder, ADelphiVersion, ABaseRegistryKey: string );
 
     /// <summary>Adds a snapshot to the history and trims the set's oldest unpinned ones beyond the cap.</summary>
     /// <param name="PathType">Path type of the snapshot.</param>
@@ -151,8 +158,8 @@ type
     /// <param name="AValues">Path type, platform and value of each; no value may be empty.</param>
     /// <param name="ADescription">Free text shown in the Restore list, the same for all.</param>
     /// <param name="APinned">True to exempt them from automatic trimming.</param>
-    /// <returns>True when they were saved, also when there are none; False when one is empty or saving failed ( see
-    /// LastError ).</returns>
+    /// <returns>True when they were saved, also when there are none; False when one is empty or holds a character XML cannot
+    /// keep, or saving failed ( see LastError ).</returns>
     function CreateBackups( const AValues: TArray<TPathBackup>; const ADescription: string; APinned: Boolean ): Boolean;
     /// <summary>Returns the snapshots for the supplied path type and platform, read fresh from the file.</summary>
     /// <param name="PathType">Path type to filter on.</param>
@@ -202,8 +209,10 @@ function NewestFirst( const ABackups: TArray<TPathBackup> ): TArray<TPathBackup>
 /// <summary>The history file this version reads and writes.</summary>
 /// <param name="AFolder">DDevExtensions' settings folder.</param>
 /// <param name="ADelphiVersion">The Delphi version, such as 37.</param>
+/// <param name="AProfile">The IDE profile ( <see cref="PathCompactorEnvVars.IdeProfileName"/> ); empty for the normal
+/// one.</param>
 /// <returns>The full path.</returns>
-function BackupHistoryFile( const AFolder, ADelphiVersion: string ): string;
+function BackupHistoryFile( const AFolder, ADelphiVersion: string; const AProfile: string = '' ): string;
 
 /// <summary>The history file builds before 3.24.16 used, which is only read.</summary>
 /// <param name="AFolder">DDevExtensions' settings folder.</param>
@@ -227,7 +236,7 @@ implementation
 
 uses
   Winapi.Windows, System.Classes, System.DateUtils, System.Hash, System.Variants, System.Win.ComObj, Xml.xmldom, Xml.XMLIntf,
-  SimpleXmlIntf, SimpleXmlImport, PluginConfigCore;
+  SimpleXmlIntf, SimpleXmlImport, SimpleXmlDoc, PluginConfigCore, PathCompactorEnvVars;
 
 const
   /// <summary>
@@ -249,9 +258,12 @@ begin
     Result          := APathType.ToRegistryValueName;
 end;
 
-function BackupHistoryFile( const AFolder, ADelphiVersion: string ): string;
+function BackupHistoryFile( const AFolder, ADelphiVersion, AProfile: string ): string;
 begin
-  Result            := AFolder + '\LibraryPathBackups' + ADelphiVersion + '.v2.xml';
+  var sProfile      := '';
+  if AProfile <> '' then
+    sProfile        := '.profile-' + AProfile;
+  Result            := AFolder + '\LibraryPathBackups' + ADelphiVersion + sProfile + '.v2.xml';
 end;
 
 function OlderBackupHistoryFile( const AFolder, ADelphiVersion: string ): string;
@@ -339,6 +351,15 @@ begin
   FBackupFilename   := ABackupFilename;
   FLegacyFilename   := ALegacyFilename;
   FMaxBackupsPerType := 10;
+end;
+
+constructor TLibraryPathBackupManager.CreateForIde( const AFolder, ADelphiVersion, ABaseRegistryKey: string );
+begin
+  var sProfile      := IdeProfileName( ABaseRegistryKey );
+  var sOlder        := '';
+  if sProfile = '' then
+    sOlder          := OlderBackupHistoryFile( AFolder, ADelphiVersion );
+  Create( BackupHistoryFile( AFolder, ADelphiVersion, sProfile ), sOlder );
 end;
 
 function TLibraryPathBackupManager.AcquireLock: THandle;
@@ -599,6 +620,13 @@ begin
     if ( Value.Paths = '' ) then
     begin
       FLastError    := 'There is nothing to back up.';
+      Exit;
+    end
+    else if XmlSafeText( Value.Paths ) <> Value.Paths then
+    begin
+      // Replaced, it would not be the value a restore has to put back
+      FLastError    := Format( 'The %s for %s holds a character that is not text, so it cannot be backed up.  Remove the ' +
+        'entry with that character first.', [ Value.PathTypeName, Value.Platform ] );
       Exit;
     end;
   if AValues = nil then

@@ -285,7 +285,8 @@ function OpenModuleNames( const APath: string ): TArray<string>;
 /// full path, with its temporary copy's name, within <c>MAX_PATH</c>; no read-only target ), before anything is made
 /// or written.  Then every file is written to a temporary file; then each is put in place, a file it replaces kept
 /// as a backup until all are in place.  On ANY failure part-way, of whatever class, the files already put in place
-/// are taken out, the backups put back and the temporaries deleted.</summary>
+/// are taken out, the backups put back, the temporaries deleted and the folders made for the files taken out again when
+/// nothing else is in them.</summary>
 /// <param name="AFolder">The folder.</param>
 /// <param name="AFiles">The files.</param>
 /// <param name="ACreateFolder">Whether a missing folder is made.</param>
@@ -320,6 +321,11 @@ const
   cWindowIdentifierPrefix = 'DDevExtVisualizer_';
   /// <summary>The longest piece of a generated string literal ( Delphi allows 255 ).</summary>
   cLiteralPiece     = 120;
+  /// <summary>The longest visualizer name and class name.  Each goes whole on a source line, and the name is escaped in a
+  /// comment, where a character can take five; the compiler refuses a line past 1023 characters ( F2069 ).</summary>
+  cMaxNameLength    = 150;
+  /// <summary>How many elements of the generic types' array go on one source line.</summary>
+  cGenericsPerLine  = 10;
   /// <summary>The longest package description: one <c>{$DESCRIPTION}</c> literal.</summary>
   cMaxPackageDescription = 255;
   /// <summary>The longest full path Windows opens without the long-path prefix ( <c>MAX_PATH</c> less the null ).
@@ -922,8 +928,8 @@ const
   cEvaluateDeclaration = '''
         /// <summary>Evaluates an expression on the paused process's current thread, waiting for a deferred result.
         /// </summary>
-        /// <returns>True with the value; False with the debugger's reason, or why it could not evaluate (no result
-        /// within cEvaluateTimeout included).</returns>
+        /// <returns>True with the value, which ends in sValueCut when the debugger cut it; False with the debugger's
+        /// reason, or why it could not evaluate (no result within cEvaluateTimeout included).</returns>
         function Evaluate(const AExpression: string; out AValue: string): Boolean;
     ''';
 
@@ -959,6 +965,8 @@ const
     const
       /// <summary>How long Evaluate waits for a deferred result, in milliseconds.</summary>
       cEvaluateTimeout = 10000;
+      /// <summary>The size of the buffer the debugger writes a value to, in characters.</summary>
+      cEvaluateBufferChars = 65536;
 
     resourcestring
       sNoProcess = 'No process is paused in the debugger.';
@@ -966,6 +974,7 @@ const
       sBusy = 'The debugger is busy with another evaluation.';
       sTimedOut = 'The evaluation gave no result within the time allowed.';
       sOtherResult = 'The debugger gave the result of another expression instead: ';
+      sValueCut = ' '#$2026'(cut)';
 
     /// <summary>Whether the debugger still has a thread, found by its process's id and its own.  The objects looked up
     /// are released inside, while they are valid.</summary>
@@ -996,7 +1005,7 @@ const
       LDebugger: IOTADebuggerServices;
       LProcess: IOTAProcess;
       LThread: IOTAThread;
-      LBuffer: array [0 .. 4095] of Char;
+      LBuffer: TArray<Char>;
       LCanModify: Boolean;
       LAddress: TOTAAddress;
       LSize, LValue: LongWord;
@@ -1015,10 +1024,10 @@ const
         Exit;
       var LProcessId := LProcess.ProcessId;
       var LThreadId := LThread.OSThreadID;
-      LBuffer[0] := #0;
+      SetLength(LBuffer, cEvaluateBufferChars);
       // The debugger pumps messages inside Evaluate, so the session can end during it
-      var LOutcome := LThread.Evaluate(AExpression, @LBuffer[0], Length(LBuffer), LCanModify, True, nil, LAddress, LSize,
-        LValue);
+      var LOutcome := LThread.Evaluate(AExpression, PChar(LBuffer), cEvaluateBufferChars, LCanModify, True, nil, LAddress,
+        LSize, LValue);
       if not DebugThreadAlive(LProcessId, LThreadId) then
       begin
         // The IDE has freed them: let go without releasing
@@ -1031,11 +1040,14 @@ const
       case LOutcome of
         erOK:
           begin
-            AValue := PChar(@LBuffer[0]);
+            AValue := PChar(LBuffer);
+            // A value that fills the buffer was cut by the debugger: marked, so it is never taken for the whole value
+            if Length(AValue) >= High(LBuffer) then
+              AValue := AValue + sValueCut;
             Result := True;
           end;
         erError:
-          AValue := PChar(@LBuffer[0]);
+          AValue := PChar(LBuffer);
         erBusy:
           AValue := sBusy;
         erDeferred:
@@ -1334,15 +1346,17 @@ end;
 function PascalStringExpression( const AText: string; const AIndent: Integer ): string;
 begin
 
+  // Each piece on a source line of its own: the compiler refuses a long one
+  var sNewLine      := sLineBreak + StringOfChar( ' ', AIndent );
   var saLines       := SplitLines( AText );
   var saParts       : TArray<string> := [ ];
   for var iI := 0 to High( saLines ) do
   begin
-    var sPart       := string.Join( ' + ', QuotedPieces( saLines[ iI ] ) );
+    var sPart       := string.Join( ' +' + sNewLine, QuotedPieces( saLines[ iI ] ) );
     if iI < High( saLines ) then sPart := sPart + ' + sLineBreak +';
     saParts         := saParts + [ sPart ];
   end;
-  Result            := string.Join( sLineBreak + StringOfChar( ' ', AIndent ), saParts );
+  Result            := string.Join( sNewLine, saParts );
 
 end;
 
@@ -1583,6 +1597,8 @@ procedure AddDetailsProblems( const ASpec: TDebugVisualizerSpec; var AProblems: 
 begin
 
   AProblems.CheckText( vsDetails, 'visualizer''s name', ASpec.Name, True );
+  if Length( Trim( ASpec.Name ) ) > cMaxNameLength then
+    AProblems.Add( vsDetails, Format( 'The visualizer''s name is longer than %d characters', [ cMaxNameLength ] ) );
   if HasControlChar( ASpec.Description, True ) then AProblems.Add( vsDetails, 'The description holds a control character' );
   AProblems.CheckText( vsDetails, 'identifier prefix', ASpec.IdentifierPrefix, False );
   AProblems.CheckText( vsDetails, 'identifier', ASpec.Identifier, True );
@@ -1601,6 +1617,8 @@ begin
   var sClass        := Trim( ASpec.VisualizerClassName );
   if sClass = '' then
     AProblems.Add( vsClass, 'Give the class name' )
+  else if Length( sClass ) > cMaxNameLength then
+    AProblems.Add( vsClass, Format( 'The class name is longer than %d characters', [ cMaxNameLength ] ) )
   else if not IsPascalIdentifier( sClass ) then
     AProblems.Add( vsClass, Format( 'The class name %s is not a Delphi identifier', [ sClass ] ) )
   else
@@ -1837,14 +1855,20 @@ end;
 
 /// <summary>Whether each supported type is an open generic type, as the constant array's elements.</summary>
 /// <param name="ASpec">The spec.</param>
-/// <returns>The elements, comma-separated.</returns>
+/// <returns>The elements, comma-separated, a few per line.</returns>
 function GenericElements( const ASpec: TDebugVisualizerSpec ): string;
 begin
 
-  var saElements    : TArray<string> := [ ];
-  for var sType in ASpec.TypeNames do
-    saElements      := saElements + [ BoolToStr( IsOpenGenericType( sType ), True ) ];
-  Result            := string.Join( ', ', saElements );
+  Result            := '';
+  for var iI := 0 to High( ASpec.TypeNames ) do
+  begin
+    if iI > 0 then
+      if iI mod cGenericsPerLine = 0 then
+        Result      := Result + ',' + sLineBreak + '    '
+      else
+        Result      := Result + ', ';
+    Result          := Result + BoolToStr( IsOpenGenericType( ASpec.TypeNames[ iI ] ), True );
+  end;
 
 end;
 
@@ -2120,6 +2144,7 @@ type
   end;
 var
   raPlaces          : TArray<TPlace>;
+  saMadeFolders     : TArray<string>; // the ones this call made, the deepest first
   bRestored         : Boolean;
 
   // Puts a backup back over what was put in its place, or takes out a new file; returns what could not be done, naming
@@ -2153,6 +2178,55 @@ var
 
   end;
 
+  // Takes out the folders this call made, each only when it is empty; returns the one that could not be, or nothing
+  function TakeOutFolders: string;
+  begin
+
+    Result          := '';
+    for var sMade in saMadeFolders do
+    begin
+      var sFolder   := sMade;
+      var iError    := ErrorAfterRetries(
+        function: Boolean
+        begin
+          Result    := RemoveDirectory( PChar( sFolder ) );
+        end );
+      // One above it holds it.  One that is gone already needs nothing
+      if ( iError <> ERROR_SUCCESS ) and ( iError <> ERROR_FILE_NOT_FOUND ) and ( iError <> ERROR_PATH_NOT_FOUND ) then
+        Exit( Format( '%s (the new folder is still there: %s)', [ sFolder, SysErrorMessage( iError ) ] ) );
+    end;
+
+  end;
+
+  // Makes the folder with every missing one above it, noting each that it made
+  procedure MakeFolder( const APath: string );
+  begin
+
+    var saMissing   : TArray<string> := [ ];
+    var sMissing    := ExcludeTrailingPathDelimiter( TPath.GetFullPath( APath ) );
+    while not TDirectory.Exists( sMissing ) do
+    begin
+      saMissing     := saMissing + [ sMissing ];
+      var sAbove    := ExtractFileDir( sMissing );
+      if ( sAbove = '' ) or ( sAbove = sMissing ) then Break;
+      sMissing      := sAbove;
+    end;
+    for var iI := High( saMissing ) downto 0 do
+      if CreateDirectory( PChar( saMissing[ iI ] ), nil ) then
+        saMadeFolders := [ saMissing[ iI ] ] + saMadeFolders
+      else
+      begin
+        var iError  := Winapi.Windows.GetLastError;
+        // Made by another program meanwhile: not this call's to take out.  A file of that name is no folder
+        if ( iError = ERROR_ALREADY_EXISTS ) and TDirectory.Exists( saMissing[ iI ] ) then Continue;
+        var sReason := Format( 'The folder %s could not be made: %s', [ APath, SysErrorMessage( iError ) ] );
+        var sLeft   := TakeOutFolders;
+        if sLeft <> '' then sReason := Format( '%s  This could not be put back: %s.', [ sReason, sLeft ] );
+        raise EDebugVisualizerError.Create( sReason );
+      end;
+
+  end;
+
   // Takes out what was put in place and puts the backups back; returns what could not be put back
   function Restore: TArray<string>;
   begin
@@ -2168,6 +2242,9 @@ var
     for var rPlace in raPlaces do
       if ( rPlace.Temporary <> '' ) and TFile.Exists( rPlace.Temporary ) then
         Winapi.Windows.DeleteFile( PChar( rPlace.Temporary ) );
+    // A file named above keeps its folder, so the folder is not named as well
+    var sLeft       := TakeOutFolders;
+    if ( sLeft <> '' ) and ( Length( Result ) = 0 ) then Result := [ sLeft ];
 
   end;
 
@@ -2269,13 +2346,12 @@ begin
   var sFolder       := Trim( AFolder );
   PlanPlaces( sFolder );
 
+  saMadeFolders     := [ ];
   if not TDirectory.Exists( sFolder ) then
   begin
     if not ACreateFolder then
       raise EDebugVisualizerError.CreateFmt( 'The folder %s does not exist', [ sFolder ] );
-    if not ForceDirectories( sFolder ) then
-      raise EDebugVisualizerError.CreateFmt( 'The folder %s could not be made: %s', [ sFolder,
-        SysErrorMessage( Winapi.Windows.GetLastError ) ] );
+    MakeFolder( sFolder );
   end;
 
   bRestored         := False;

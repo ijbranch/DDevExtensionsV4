@@ -214,6 +214,10 @@ type
     /// it.</summary>
     [Test]
     procedure Exit_EndsRunWhileProgramHoldsPipe;
+    /// <summary>Proves the run ends when the shell does although a program it left behind writes without a pause: the
+    /// session used to see only that text, and went on as if the shell ran.  The shell's own last line still arrives.</summary>
+    [Test]
+    procedure Exit_EndsRunWhileProgramKeepsWriting;
     /// <summary>Proves a session whose shell left nothing behind says so, so the Console does not warn for nothing.
     /// After a silent command the end is reported at once, while the console host, which is in the job too, still runs:
     /// it is no program the shell started.</summary>
@@ -1169,6 +1173,31 @@ begin
 
 end;
 
+procedure TTestConsoleSession.Exit_EndsRunWhileProgramKeepsWriting;
+begin
+
+  var sPath         : string;
+  Assert.IsTrue( FindShell( csCmd, sPath ), 'cmd.exe not found' );
+  var oSession      := NewSession( csCmd );
+  try
+    oSession.Start( sPath, FFolder );
+    // A step of 0: it never ends by itself
+    oSession.SendLine( 'start /b cmd /d /c "for /L %i in (1,0,2) do @echo DDevTick"' );
+    Assert.IsTrue( PumpUntil( function: Boolean begin Result := FOutput.Contains( sLineBreak + 'DDevTick' ) end ),
+      'The program did not start: ' + FOutput );
+    oSession.SendLine( 'echo DDevLast& exit 3' );
+    Assert.IsTrue( PumpUntil( function: Boolean begin Result := FEnded end, 10000 ), 'No end while the program writes' );
+    Assert.AreEqual( Cardinal( 3 ), FExitCode );
+    Assert.AreEqual( '', FProblem, False );
+    // The program's lines can stand around it, and between its characters and its line break
+    Assert.IsTrue( FOutput.LastIndexOf( 'DDevLast' ) > FOutput.IndexOf( 'DDevLast& exit' ), 'The last output is missing' );
+    Assert.IsTrue( oSession.ProgramsLeft, 'The session does not know a program is left' );
+  finally
+    oSession.Free;
+  end;
+
+end;
+
 procedure TTestConsoleSession.Exit_NothingLeft( const ACommand: string );
 begin
 
@@ -1539,7 +1568,8 @@ begin
     Assert.IsTrue( PumpUntil( function: Boolean begin Result := oSession.AtPrompt end, 30000 ),
       'The prompt in a network folder is not recognised: ' + FOutput );
     Assert.AreEqual( sShare, oSession.Folder );
-    Assert.Contains( FOutput, '\' + GetEnvironmentVariable( 'USERNAME' ) );
+    // Without case: the account can be spelt otherwise than the variable ( ian, Ian )
+    Assert.Contains( FOutput, '\' + GetEnvironmentVariable( 'USERNAME' ), True );
   finally
     oSession.Free;
   end;

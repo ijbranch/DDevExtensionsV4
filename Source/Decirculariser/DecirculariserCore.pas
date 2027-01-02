@@ -28,7 +28,7 @@
 ///   permits a cycle through <c>implementation</c> sections - that is what the two-part unit
 ///   is FOR - and such a cycle costs nothing at compile time. What bites is a group held
 ///   together by exactly ONE implementation edge: the other direction is already an interface
-///   use, so the day somebody needs that type in the interface they get <c>E2004 Circular
+///   use, so the day somebody needs that type in the interface they get <c>F2047 Circular
 ///   unit reference</c> and a hard stop, with no prior warning. Those are reported as
 ///   <c>dcgFragile</c> and sorted to the top.
 ///
@@ -74,7 +74,7 @@ type
     dcgBenign,
     /// <summary>Held together by exactly ONE implementation edge, so the opposite direction is
     /// already an interface use. Promoting that one uses clause to the interface section yields
-    /// E2004 and a hard build break, with nothing to warn you beforehand.</summary>
+    /// F2047 and a hard build break, with nothing to warn you beforehand.</summary>
     dcgFragile,
     /// <summary>Every edge in the group is an interface edge, which cannot compile. Only
     /// reachable when the analysed set is partial or the sources are inconsistent.</summary>
@@ -122,7 +122,7 @@ type
     /// changing what the program does.</summary>
     CanAutoRemove: Boolean;
     /// <summary>True when <c>Edge.ToUnit</c> already reaches <c>Edge.FromUnit</c> through interface uses alone: moving this entry
-    /// to the interface closes a circle the compiler refuses ( E2004 ).  In a fragile group it is the group's one entry; a
+    /// to the interface closes a circle the compiler refuses ( F2047 ).  In a fragile group it is the group's one entry; a
     /// benign group can hold several.</summary>
     MustStayInImplementation: Boolean;
     /// <summary>One line saying what to do about it.</summary>
@@ -135,9 +135,11 @@ type
     Units: TArray<string>;
     /// <summary>How dangerous it is.</summary>
     Kind: TDcGroupKind;
-    /// <summary>Interface-section edges wholly inside the group.</summary>
+    /// <summary>Interface-section edges wholly inside the group.  A unit named in several conditional branches of one clause is
+    /// one edge.</summary>
     InterfaceEdgeCount: Integer;
-    /// <summary>Implementation-section edges wholly inside the group.</summary>
+    /// <summary>Implementation-section edges wholly inside the group, counted in the same way; <see cref="Candidates"/> has each
+    /// place.</summary>
     ImplementationEdgeCount: Integer;
     /// <summary>The implementation edges, cheapest to break first. Interface edges are never
     /// offered: a group that compiles is always held together by implementation edges, and
@@ -1154,6 +1156,13 @@ var
   Member            : string;
   InterfaceUses     : TObjectDictionary<string, TStringList>; // each unit's, inside the group
   Reached           : TObjectDictionary<string, TDictionary<string, Boolean>>; // what Reachable has found so far
+  Counted           : TDictionary<string, Boolean>; // the edges counted so far
+
+  { True the first time an edge comes: a unit named in two conditional branches is one edge in any build. }
+  function CountsAsNew( const AEdge: TDcEdge ): Boolean;
+  begin
+    Result          := Counted.TryAdd( LowerCase( Format( '%d %s %s', [ Ord( AEdge.Section ), AEdge.FromUnit, AEdge.ToUnit ] ) ), True );
+  end;
 
   function KeepForForm( const AEdge: TDcEdge; const AFormName: string ): string;
   begin
@@ -1212,6 +1221,7 @@ begin
   Candidates        := TList<TDcBreakCandidate>.Create;
   InterfaceUses     := TObjectDictionary<string, TStringList>.Create( [ doOwnsValues ] );
   Reached           := TObjectDictionary<string, TDictionary<string, Boolean>>.Create( [ doOwnsValues ] );
+  Counted           := TDictionary<string, Boolean>.Create;
   try
     InGroup.CaseSensitive := False;
     InGroup.Sorted  := True;
@@ -1239,11 +1249,13 @@ begin
 
       if Edge.Section = usInterface then
       begin
-        Inc( Result.InterfaceEdgeCount );
+        if CountsAsNew( Edge ) then
+          Inc( Result.InterfaceEdgeCount );
         Continue;
       end;
 
-      Inc( Result.ImplementationEdgeCount );
+      if CountsAsNew( Edge ) then
+        Inc( Result.ImplementationEdgeCount );
 
       Candidate     := Default( TDcBreakCandidate );
       Candidate.Edge := Edge;
@@ -1309,7 +1321,7 @@ begin
       begin
         Candidate.MustStayInImplementation := True;
         Candidate.Advice := Candidate.Advice + Format( ' Do not move the entry to the interface: %s reaches %s through interface uses, ' +
-          'so the build would stop with E2004.', [ Edge.ToUnit, Edge.FromUnit ] );
+          'so the build would stop with F2047.', [ Edge.ToUnit, Edge.FromUnit ] );
       end;
 
       Candidates.Add( Candidate );
@@ -1339,6 +1351,7 @@ begin
     else
       Result.Kind   := dcgBenign;
   finally
+    Counted.Free;
     Reached.Free;
     InterfaceUses.Free;
     Candidates.Free;
@@ -1418,7 +1431,7 @@ begin
       sb.AppendLine;
       sb.AppendLine( 'A FRAGILE group is held together by a single implementation-section edge, so the' );
       sb.AppendLine( 'opposite direction is already an interface use. Promote that one uses clause and' );
-      sb.AppendLine( 'the build stops with E2004. Nothing warns you until it does.' );
+      sb.AppendLine( 'the build stops with F2047. Nothing warns you until it does.' );
     end;
     sb.AppendLine;
 

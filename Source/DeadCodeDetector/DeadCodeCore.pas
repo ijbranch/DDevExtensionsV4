@@ -958,6 +958,7 @@ type
     ClassName: string;
     Visibility: TVisibility;
     HasTypeSection: Boolean; // a nested "type" was read: only then can a type be declared inside
+    InConsts: Boolean; // its constants are being read: a typed one looks like a field
     HeaderIndex: Integer; // where the header of an interface stands in the text
     FirstSymbol: Integer; // the number of symbols when the body opened: its fields come after them
   end;
@@ -1146,6 +1147,14 @@ begin
           tkI_published: Body.Visibility := visPublished;
         end;
 
+      // The constants end at the next section or member; "cRun: procedure = nil" and "cRuns: array[ 0..1 ] of procedure = ..."
+      // are some of them
+      if Token.Kind = tkI_const then
+        Body.InConsts := True
+      else if ( Token.Kind in [ tkI_var, tkI_type, tkI_class, tkI_procedure, tkI_function, tkI_constructor, tkI_destructor, tkI_property,
+        tkI_strict, tkI_private, tkI_protected, tkI_public, tkI_published ] ) and ( PrevTokenKind not in [ tkColon, tkI_of ] ) then
+        Body.InConsts := False;
+
       // A property is not a field: skip the whole declaration (an indexed property's parameter
       // list may hold semicolons inside its brackets).
       if ( Body.Kind <> bkNone ) and ( Token.Kind = tkI_property ) then
@@ -1196,7 +1205,8 @@ begin
         Continue;
       end;
 
-      if FCheckFields and ( Body.Kind = bkClass ) and ( Body.Visibility not in [ visPrivate, visProtected ] ) and IsNameToken( Token ) and
+      if FCheckFields and ( Body.Kind = bkClass ) and not Body.InConsts and
+        ( Body.Visibility not in [ visPrivate, visProtected ] ) and IsNameToken( Token ) and
         ( PrevTokenKind in [ tkSemicolon, tkRBracket, tkI_class, tkI_var, tkI_public, tkI_published ] ) and
         ( PeekCodeKind( oLexer ) in [ tkColon, tkComma ] ) then
         NoteVisibleField;
@@ -1218,6 +1228,8 @@ begin
 
         if ( Token <> nil ) and ( Token.Kind = tkColon ) then
         begin
+          if Body.InConsts then
+            aNames  := nil; // not collected, but read to its end like a field
           for var oNameToken in aNames do
           begin
             var oSymbol := TSymbolInfo.Create;

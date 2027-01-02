@@ -432,6 +432,13 @@ begin
     Exit;
   end;
 
+  { Before the database is asked for: a project file's own project can look like the wrong one, and no database helps it. }
+  if not SameText( ExtractFileExt( SourceEditor.FileName ), '.pas' ) then
+  begin
+    ShowMessage( PlacementSummary( nil, False ) + '.' );
+    Exit;
+  end;
+
   if not ExportsDBFitsActiveProject( Module ) then
     Exit;
 

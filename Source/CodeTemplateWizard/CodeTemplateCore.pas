@@ -204,7 +204,9 @@ type
     /// <summary>Ask before replacing: another template file is already there.</summary>
     twdAskReplace,
     /// <summary>Ask before writing: the edited file holds things the wizard does not keep.</summary>
-    twdAskDrop );
+    twdAskDrop,
+    /// <summary>Ask before writing: the edited file has changed on disk since it was read.</summary>
+    twdAskChanged );
 
 /// <summary>Whether two templates hold the same: every field, point and script, in order.</summary>
 /// <param name="A">One template.</param>
@@ -334,17 +336,18 @@ function CodeTemplateTarget( const AInstall: Boolean; const ADocumentsFolder, AL
   AFileName: string ): string;
 
 /// <summary>What writing to a target needs first: a different file already there is replaced only when the user says
-/// so ( installing or saving alike ); the edited file is written over without asking.  When the edited file holds things
-/// the wizard does not keep, the user agrees to that first, wherever the template is written: ask, then call again.
-/// </summary>
+/// so ( installing or saving alike ); the edited file is written over without asking, unless it has changed on disk since
+/// it was read.  When the edited file holds things the wizard does not keep, the user agrees to that first, wherever the
+/// template is written: ask, then call again.</summary>
 /// <param name="ATarget">The full path to be written.</param>
 /// <param name="AEditedFile">The full path of the file being edited; empty for a new template.</param>
 /// <param name="ATargetExists">Whether a file is at <paramref name="ATarget"/>.</param>
 /// <param name="ADroppedCount">How many things the edited file holds that the wizard does not keep.</param>
 /// <param name="ADropAccepted">Whether the user has already agreed to drop them.</param>
+/// <param name="AEditedChanged">Whether the edited file has changed on disk since it was read.</param>
 /// <returns>The decision.</returns>
 function CodeTemplateWriteDecision( const ATarget, AEditedFile: string; const ATargetExists: Boolean;
-  const ADroppedCount: Integer; const ADropAccepted: Boolean ): TCodeTemplateWriteDecision;
+  const ADroppedCount: Integer; const ADropAccepted, AEditedChanged: Boolean ): TCodeTemplateWriteDecision;
 
 /// <summary>The details to remember after a template is written: only for a new template ( an edited one's author
 /// and folder, the IDE's own say, are not the user's choices ); the folder only when the template was saved to it,
@@ -788,13 +791,14 @@ begin
 end;
 
 function CodeTemplateWriteDecision( const ATarget, AEditedFile: string; const ATargetExists: Boolean;
-  const ADroppedCount: Integer; const ADropAccepted: Boolean ): TCodeTemplateWriteDecision;
+  const ADroppedCount: Integer; const ADropAccepted, AEditedChanged: Boolean ): TCodeTemplateWriteDecision;
 begin
 
   if ( ADroppedCount > 0 ) and ( not ADropAccepted ) then Exit( twdAskDrop );
 
   var bOverEdited   := ( AEditedFile <> '' ) and SameFileName( ATarget, AEditedFile );
   if ATargetExists and ( not bOverEdited ) then Exit( twdAskReplace );
+  if ATargetExists and AEditedChanged then Exit( twdAskChanged );
 
   Result            := twdWrite;
 

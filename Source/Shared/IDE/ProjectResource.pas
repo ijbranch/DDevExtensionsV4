@@ -7,9 +7,8 @@
 {******************************************************************************}
 
 /// <summary>
-/// Read/write access to a project's icon and version-info resources. On XE2+ the version data
-/// lives in IOTABuildConfiguration options; on earlier versions the data is patched directly in
-/// the IDE's TResFile structure via imported coreide bpl symbols.
+/// Read/write access to a project's icon and version information, which live in the options of its build
+/// configurations ( <c>IOTABuildConfiguration</c> ).
 /// </summary>
 unit ProjectResource;
 
@@ -418,8 +417,10 @@ begin
   end;
 end;
 
+{$IFNDEF CPUX64}
 function ExpandRootMacro( const InString: string; const AdditionalVars: TObject = nil ): string;
-  external coreide_bpl name '@Uiutils@ExpandRootMacro$qqrx20System@UnicodeString' + _xp_ + '22Codemgr@TNameValueHash'{$IFDEF WIN64} delayed{$ENDIF};
+  external coreide_bpl name '@Uiutils@ExpandRootMacro$qqrx20System@UnicodeString' + _xp_ + '22Codemgr@TNameValueHash';
+{$ENDIF CPUX64}
 
 { TIconResource }
 
@@ -433,8 +434,7 @@ begin
   if IconFileName = '' then
     Exit;
 {$IFDEF CPUX64}
-  // The 64-bit coreide does not export ExpandRootMacro: the delayed import fails when it is called
-  // ( Set Versioninfo then failed on selecting any project with an icon ).  Expand with our own macros.
+  // The 64-bit coreide does not export ExpandRootMacro under that name.  Expand with our own macros.
   IconFileName      := ExpandDirMacros( IconFileName, AProject );
 {$ELSE}
   IconFileName      := ExpandRootMacro( IconFileName );

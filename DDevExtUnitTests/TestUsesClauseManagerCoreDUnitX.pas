@@ -281,7 +281,7 @@ type
     [ Test ]
     procedure TestMoveUpThatRebindsANameIsNotRecommended;
     /// <summary>A unit whose interface uses the analysed unit, here through another one, is not moved up: that is a
-    /// circular unit reference ( E2004 ).</summary>
+    /// circular unit reference ( F2047 ).</summary>
     [ Test ]
     procedure TestMoveUpThatMakesACircleIsNotRecommended;
     /// <summary>A unit moving down and one moving up in the same analysis change places as well: with a shared name only
@@ -291,8 +291,25 @@ type
     /// <summary>A used unit edited after the database was built is judged on its current text.</summary>
     [ Test ]
     procedure TestUsedUnitEditedSinceTheBuildIsReadAgain;
+    /// <summary>The search for a circular reference judges the units behind a used one on their current text too: one that came to
+    /// use the analysed unit after the build was missed, and the move up stopped the next compile ( F2047 ).  Each is read once
+    /// in an analysis, however many units lead to it.</summary>
+    [ Test ]
+    procedure TestUnitBehindAUsedOneIsReadAgainOnce;
+    /// <summary>A unit behind a used one that can no longer be read leaves the circle open, so the move up is refused and the reason
+    /// names it.</summary>
+    [ Test ]
+    procedure TestUnitBehindAUsedOneThatCannotBeReadRefusesTheMoveUp;
+    /// <summary>A unit behind a used one whose interface uses clause may hold a unit that was not seen ( it includes a file, or the
+    /// conditions are too many to read it under each ) refuses the move up and is named: the unseen unit may
+    /// close the circle.</summary>
+    [ Test ]
+    procedure TestUnitBehindAUsedOneWithUnseenUsesRefusesTheMoveUp;
+    /// <summary>An include file outside the uses clause does not refuse a move: it holds declarations or defines.</summary>
+    [ Test ]
+    procedure TestIncludeOutsideTheUsesClauseDoesNotRefuseTheMoveUp;
     /// <summary>A hint directive in the heading ( <c>unit Foo platform;</c> ) is no part of the unit's name: with it there the
-    /// search for a circular reference found nothing, and the move up stopped the next compile ( E2004 ).</summary>
+    /// search for a circular reference found nothing, and the move up stopped the next compile ( F2047 ).</summary>
     [ Test ]
     procedure TestHeadingWithAHintIsKnownByItsName;
     /// <summary>An attribute named like a directive word ( <c>[Default( 5 )]</c> ) holds its unit in the interface: without the
@@ -1671,6 +1688,131 @@ begin
     DB.Free;
     TDirectory.Delete( sDir, True );
   end;
+end;
+
+/// <summary>Builds a database of Widgets, which uses Left and Right, which both use Behind; changes Behind; then analyses a unit
+/// that needs Widgets in its interface and has it in its implementation.</summary>
+/// <param name="ABehindNow">What the interface of Behind holds after the build; empty when Behind can no longer be read.</param>
+/// <param name="AReason">Receives the reason given for Widgets.</param>
+/// <param name="ABehindReads">Receives how often the analysis read Behind.</param>
+/// <returns>The section recommended for Widgets.</returns>
+function PlacementAfterBehindChanged( const ABehindNow: string; out AReason: string; out ABehindReads: Integer ): TUsesSection;
+var
+  Placements        : TArray<TUnitPlacement>;
+  sSubject          : string;
+begin
+  { A folder of its own: a Win32 and a Win64 run may go on at the same time. }
+  var sDir          := TPath.Combine( TPath.GetTempPath, 'UcmBehind_' + TGUID.NewGuid.ToString.Trim( [ '{', '}' ] ) );
+  TDirectory.CreateDirectory( sDir );
+  var oSources      := TStringList.Create;
+  var DB            := TUnitExportsDatabase.Create;
+  var R             := TUsesClauseRefactorer.Create( DB );
+  try
+    oSources.Values[ 'Widgets' ] := 'uses Left, Right; type TWidget = class end;';
+    oSources.Values[ 'Left' ] := 'uses Behind;';
+    oSources.Values[ 'Right' ] := 'uses Behind;';
+    oSources.Values[ 'Behind' ] := 'procedure Work;';
+    var iReads      := 0;
+    DB.OnReadSource := function( const UnitPath: string; out Source: UTF8String ): Boolean
+      begin
+        var sName   := ChangeFileExt( ExtractFileName( UnitPath ), '' );
+        if sName = 'Behind' then
+          Inc( iReads );
+        Source      := UTF8Encode( Format( 'unit %s; interface %s implementation end.', [ sName, oSources.Values[ sName ] ] ) );
+        Result      := oSources.IndexOfName( sName ) >= 0;
+      end;
+    for var I := 0 to oSources.Count - 1 do
+    begin
+      var sFile     := TPath.Combine( sDir, oSources.Names[ I ] + '.pas' );
+      TFile.WriteAllText( sFile, '' ); // it only has to be there
+      DB.ScanUnit( sFile );
+    end;
+
+    oSources.Values[ 'Behind' ] := ABehindNow; // an empty value takes the name out
+    iReads          := 0;
+    sSubject        := 'unit Subject; interface var W: TWidget; implementation uses Widgets; end.';
+    Placements      := R.Analyze( UTF8Encode( sSubject ) );
+    try
+      var P         := PlacementFor( Placements, 'Widgets' );
+      AReason       := P.Reason;
+      Result        := P.RecommendedSection;
+    finally
+      FreePlacements( Placements );
+    end;
+    ABehindReads    := iReads;
+  finally
+    R.Free;
+    DB.Free;
+    oSources.Free;
+    TDirectory.Delete( sDir, True );
+  end;
+end;
+
+procedure TTestUsesPlacementTraps.TestUnitBehindAUsedOneIsReadAgainOnce;
+var
+  sReason           : string;
+  iReads            : Integer;
+begin
+  Assert.IsTrue( PlacementAfterBehindChanged( 'uses Subject;', sReason, iReads ) = usImplementation,
+    'Behind came to use Subject after the build: ' + sReason );
+  Assert.Contains( sReason, 'circular' );
+
+  Assert.IsTrue( PlacementAfterBehindChanged( 'procedure Work; procedure More;', sReason, iReads ) = usInterface,
+    'control: a change that makes no circle: ' + sReason );
+  Assert.AreEqual( 1, iReads, 'Left and Right both lead to Behind' );
+end;
+
+procedure TTestUsesPlacementTraps.TestUnitBehindAUsedOneThatCannotBeReadRefusesTheMoveUp;
+var
+  sReason           : string;
+  iReads            : Integer;
+begin
+  Assert.IsTrue( PlacementAfterBehindChanged( '', sReason, iReads ) = usImplementation, sReason );
+  Assert.Contains( sReason, 'Behind' );
+end;
+
+/// <summary>Judges Widgets, which the analysed unit needs in its interface and which uses Middle.</summary>
+/// <param name="AMiddle">What the interface of Middle holds.</param>
+/// <param name="AReason">Receives the reason given for Widgets.</param>
+/// <returns>The section recommended for Widgets.</returns>
+function PlacementBefore( const AMiddle: string; out AReason: string ): TUsesSection;
+var
+  sUse              : string;
+begin
+  Result            := PlacementOf( [ 'Middle', AMiddle, 'Widgets', 'uses Middle; type TWidget = class end;' ],
+    [ 'unit Subject;', 'interface', 'var', '  W: TWidget;', 'implementation', 'uses Widgets;', 'end.' ], 'Widgets', AReason, sUse );
+end;
+
+/// <summary>Classes that end inside a conditional block, each of which doubles the readings the interface needs.</summary>
+/// <param name="ACount">How many.</param>
+/// <returns>The declarations.</returns>
+function ClassesEndedInBranches( ACount: Integer ): string;
+begin
+  Result            := '';
+  for var I := 1 to ACount do
+    Result          := Result + Format( 'type T%d = class {$IFDEF S%d} procedure A; end; {$ELSE} procedure B; end; {$ENDIF} ', [ I, I ] );
+end;
+
+procedure TTestUsesPlacementTraps.TestUnitBehindAUsedOneWithUnseenUsesRefusesTheMoveUp;
+var
+  sReason           : string;
+begin
+  for var sMiddle in [ 'uses Other, {$I More.inc};', 'uses {$IFDEF X} {$INCLUDE More.inc} {$ELSE} Other {$ENDIF};',
+    'uses Other {$IFDEF X} , Another; {$ELSE} , {$I More.inc}; {$ENDIF}', ClassesEndedInBranches( 12 ) ] do
+  begin
+    Assert.IsTrue( PlacementBefore( sMiddle, sReason ) = usImplementation, sMiddle + ': ' + sReason );
+    Assert.Contains( sReason, 'Middle', sMiddle );
+  end;
+end;
+
+procedure TTestUsesPlacementTraps.TestIncludeOutsideTheUsesClauseDoesNotRefuseTheMoveUp;
+var
+  sReason           : string;
+begin
+  for var sMiddle in [ 'uses Other; {$I Decls.inc}', '{$I Defines.inc} uses Other;', '{$I Defines.inc} procedure Mid;', 'procedure Mid; {$I Decls.inc}',
+    'uses {$I+} Other;',
+    'uses {$IFDEF X} Other, {$ENDIF} More; {$I Decls.inc}', ClassesEndedInBranches( 3 ) ] do
+    Assert.IsTrue( PlacementBefore( sMiddle, sReason ) = usInterface, sMiddle + ': ' + sReason );
 end;
 
 procedure TTestUsesPlacementTraps.TestHeadingWithAHintIsKnownByItsName;

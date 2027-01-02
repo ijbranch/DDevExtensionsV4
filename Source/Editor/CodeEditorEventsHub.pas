@@ -128,10 +128,17 @@ function RequestCodeEditorGutterColumn( const AClient: TCodeEditorClient; const 
 /// round.</exception>
 procedure RemoveCodeEditorGutterColumn( const AClient: TCodeEditorClient; const AColumn: Integer );
 
+/// <summary>Tells which lines of an editor are hidden in a fold.  <c>ToolsAPI</c> knows that only of the lines on
+/// screen, so the editor itself is asked.</summary>
+/// <param name="AEditor">The editor control.</param>
+/// <returns>True for a hidden line; nil when this IDE does not export the editor's method, and folds are then not
+/// allowed for.</returns>
+function HiddenLinesOf( const AEditor: TWinControl ): TFunc<Integer, Boolean>;
+
 implementation
 
 uses
-  Winapi.Windows, System.Generics.Collections, IndexedLifetime, CodeEditorFanOut;
+  Winapi.Windows, System.Generics.Collections, IndexedLifetime, CodeEditorFanOut, IDEHooks;
 
 type
   TCodeEditorHub = class;
@@ -560,14 +567,19 @@ begin
     raise ENotSupportedException.Create( 'The IDE offers no code-editor services' );
   FNotifier         := TCodeEditorHubNotifier.Create( Self );
   var intfNotifier  : INTACodeEditorEvents := FNotifier;
-  var iIndex        := intfServices.AddEditorEventsNotifier( intfNotifier );
-  if iIndex < 0 then
-  begin
-    // The local interface frees the notifier as this raise unwinds, so the destructor must not reach it
-    FNotifier.Detach;
-    FNotifier       := nil;
-    raise ENotSupportedException.Create( 'The IDE refused the code-editor notifier' );
+  var iIndex        := -1;
+  try
+    iIndex          := intfServices.AddEditorEventsNotifier( intfNotifier );
+  finally
+    if iIndex < 0 then
+    begin
+      // Refused or raised: the local interface frees the notifier on the way out, so the destructor must not reach it
+      FNotifier.Detach;
+      FNotifier     := nil;
+    end;
   end;
+  if iIndex < 0 then
+    raise ENotSupportedException.Create( 'The IDE refused the code-editor notifier' );
   FLifetime         := TIndexedLifetime.Create( intfNotifier, iIndex,
     procedure( const AIndex: Integer )
     begin
@@ -727,6 +739,31 @@ begin
       end;
   end;
   raise EInvalidOpException.CreateFmt( 'The code-editor client holds no gutter column %d', [ AColumn ] );
+
+end;
+
+function HiddenLinesOf( const AEditor: TWinControl ): TFunc<Integer, Boolean>;
+type
+  TLineIsElided     = function( AEditor: TWinControl; ALine: Integer ): Boolean;
+const
+  {$IFDEF WIN64}
+  cLineIsElided     = '_ZN13Editorcontrol18TCustomEditControl12LineIsElidedEi';
+  {$ELSE}
+  cLineIsElided     = '@Editorcontrol@TCustomEditControl@LineIsElided$qqri';
+  {$ENDIF WIN64}
+var
+  fnElided          : TLineIsElided;
+begin
+
+  Result            := nil;
+  @fnElided         := GetProcAddress( GetModuleHandle( coreide_bpl ), cLineIsElided );
+  if not Assigned( fnElided ) then
+    Exit;
+  Result            :=
+    function( ALine: Integer ): Boolean
+    begin
+      Result        := fnElided( AEditor, ALine );
+    end;
 
 end;
 

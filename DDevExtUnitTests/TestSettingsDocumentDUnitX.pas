@@ -97,6 +97,21 @@ type
     /// <param name="ASetting">The setting's node.</param>
     /// <returns>The value.</returns>
     function Stored( const AFeature, ASetting: string ): string;
+    /// <summary>Changes a setting and saves it, then changes it again in a batch whose save fails, which is noted.</summary>
+    /// <param name="ADocument">The IDE's document.</param>
+    procedure ChangeThatIsNotSaved( ADocument: TConfiguration );
+    /// <summary>Gives every note of this process another process, as the IDE that wrote it would leave it behind.</summary>
+    /// <param name="AProcessId">The id the notes name.</param>
+    /// <param name="AStart">When that process started, 16 hexadecimal digits.</param>
+    procedure GiveNotesTo( AProcessId: Cardinal; const AStart: string );
+    /// <summary>Leaves the note of a damaged file that an IDE, ended since, found as it closed.</summary>
+    /// <returns>The note.</returns>
+    function NoteOfTheClose: string;
+    /// <summary>Opens a file so that nobody else can read it.</summary>
+    /// <param name="AFileName">The file.</param>
+    /// <param name="AShare">What others may do with it.</param>
+    /// <returns>The handle, closed by the caller.</returns>
+    function Hold( const AFileName: string; AShare: Cardinal ): THandle;
   public
     /// <summary>Makes the folder.</summary>
     [ Setup ]
@@ -130,6 +145,31 @@ type
     /// may be running still, and save its change yet.</summary>
     [ Test ]
     procedure OtherIdesNote_LeftAlone;
+    /// <summary>Proves the note of an IDE of the same bitness that still runs is neither told nor deleted: it may save its
+    /// change yet, and if it is ended instead, the next start tells of it.  The second IDE told of a loss that had not
+    /// happened and deleted the note.</summary>
+    [ Test ]
+    procedure RunningIdesNote_LeftUntilItHasEnded;
+    /// <summary>Proves a note is told when its process id belongs to another process now: Windows gives the ids out
+    /// again.</summary>
+    [ Test ]
+    procedure NoteOfAReusedProcessId_Told;
+    /// <summary>Proves a note as versions up to 4.1.5 wrote it, without a process in its name, is told once and deleted.
+    /// </summary>
+    [ Test ]
+    procedure OlderVersionsNote_ToldOnce;
+    /// <summary>Proves a damaged file found while the IDE closes is told at the next start, once, with where it went, and
+    /// that it is not shown as the IDE closes.  The message was dropped, so nobody learnt of it.</summary>
+    [ Test ]
+    procedure FileDamagedAtClose_ToldAtTheNextStart;
+    /// <summary>Proves a note that can be deleted but not read is still told, once, and says where to look for the damaged
+    /// file.  It was deleted without a word.</summary>
+    [ Test ]
+    procedure UnreadableNoteOfTheClose_ToldOnce;
+    /// <summary>Proves a note another program holds, so that it can be neither read nor deleted, is not told at every start
+    /// while that lasts, but with its text once it can be read.</summary>
+    [ Test ]
+    procedure HeldNoteOfTheClose_ToldOnceItCanBeRead;
     /// <summary>Proves nothing is told at the next start when a later save wrote the change after all.</summary>
     [ Test ]
     procedure ChangeSavedLater_NotTold;
@@ -261,6 +301,12 @@ implementation
 uses
   System.IOUtils, System.Variants, System.Hash, System.SyncObjs, Winapi.Windows, SimpleXmlIntf, SimpleXmlImport;
 
+const
+  /// <summary>A process id Windows never gives out while so few processes run.</summary>
+  cNoProcess        = $7FFFFFFC;
+  /// <summary>A start time no process of today has.</summary>
+  cSomeStart        = '01D0000000000000';
+
 { TTestFeature }
 
 constructor TTestFeature.Create;
@@ -334,6 +380,30 @@ begin
     Result          := VarToStr( TConfiguration.GetNode( Document.GetNode( AFeature ), ASetting ).Attributes[ 'Value' ] );
   finally
     Document.Free;
+  end;
+end;
+
+procedure TTestSettingsDocument.ChangeThatIsNotSaved( ADocument: TConfiguration );
+begin
+  Change( ADocument, 'One', 'X', '1' );
+  Assert.IsTrue( SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_READONLY ) );
+  try
+    ADocument.BeginUpdate;
+    Change( ADocument, 'One', 'X', '2' );
+    ADocument.EndUpdate;
+  finally
+    Assert.IsTrue( SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_NORMAL ) );
+  end;
+end;
+
+procedure TTestSettingsDocument.GiveNotesTo( AProcessId: Cardinal; const AStart: string );
+begin
+  var aNotes        := TDirectory.GetFiles( FFolder, Format( '*-%d-*.txt', [ GetCurrentProcessId ] ) );
+  Assert.AreNotEqual<Integer>( 0, Length( aNotes ), 'control: a note names this process' );
+  for var sNote in aNotes do
+  begin
+    var iProcess    := sNote.LastIndexOf( Format( '-%d-', [ GetCurrentProcessId ] ) );
+    Assert.IsTrue( RenameFile( sNote, sNote.Substring( 0, iProcess ) + Format( '-%d-%s.txt', [ AProcessId, AStart ] ) ) );
   end;
 end;
 
@@ -454,19 +524,12 @@ procedure TTestSettingsDocument.ChangeNeverSaved_ToldAtTheNextStart_Once;
 begin
   var Document      := OpenDocument;
   try
-    Change( Document, 'One', 'X', '1' );
-    Assert.IsTrue( SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_READONLY ) );
-    try
-      Document.BeginUpdate;
-      Change( Document, 'One', 'X', '2' );
-      Document.EndUpdate;
-    finally
-      Assert.IsTrue( SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_NORMAL ) );
-    end;
+    ChangeThatIsNotSaved( Document );
     Assert.AreEqual( '', FReported, 'nothing is shown while a batch ends' );
   finally
     Document.Free;
   end;
+  GiveNotesTo( cNoProcess, cSomeStart );
   Assert.AreEqual( '1', Stored( 'One', 'X' ), 'control: the change is lost' );
   Assert.Contains( FReported, FFileName, 'told at the next start' );
   Assert.Contains( FReported, 'could not save' );
@@ -501,6 +564,132 @@ begin
     Document.Free;
   end;
   Assert.AreEqual( 'disk full', TFile.ReadAllText( sNote ), 'the other one is still there' );
+end;
+
+procedure TTestSettingsDocument.RunningIdesNote_LeftUntilItHasEnded;
+begin
+  var Running       := OpenDocument;
+  try
+    ChangeThatIsNotSaved( Running );
+    var Second      := OpenDocument; // this process stands for the one that runs
+    try
+      Assert.AreEqual( '', FReported, 'not told' );
+      Assert.AreEqual<Integer>( 2, Length( TDirectory.GetFiles( FFolder ) ), 'the note is there still' );
+      Change( Second, 'Two', 'X', '1' );
+      Assert.AreEqual<Integer>( 2, Length( TDirectory.GetFiles( FFolder ) ), 'a save of the second one leaves it too' );
+    finally
+      Second.Free;
+    end;
+  finally
+    Running.Free;
+  end;
+  GiveNotesTo( cNoProcess, cSomeStart );
+  OpenDocument.Free;
+  Assert.Contains( FReported, 'could not save', 'told once it has ended' );
+  Assert.AreEqual<Integer>( 1, Length( TDirectory.GetFiles( FFolder ) ), 'and deleted' );
+end;
+
+procedure TTestSettingsDocument.NoteOfAReusedProcessId_Told;
+begin
+  var Document      := OpenDocument;
+  try
+    ChangeThatIsNotSaved( Document );
+  finally
+    Document.Free;
+  end;
+  GiveNotesTo( GetCurrentProcessId, cSomeStart );
+  OpenDocument.Free;
+  Assert.Contains( FReported, 'could not save' );
+  Assert.AreEqual<Integer>( 1, Length( TDirectory.GetFiles( FFolder ) ), 'deleted' );
+end;
+
+procedure TTestSettingsDocument.OlderVersionsNote_ToldOnce;
+const
+  cThis             = {$IFDEF CPUX64} '64' {$ELSE} '32' {$ENDIF};
+begin
+  TFile.WriteAllText( FFileName + '.not-saved-' + cThis + '.txt', 'disk full', TEncoding.UTF8 );
+  OpenDocument.Free;
+  Assert.Contains( FReported, 'could not save' );
+  Assert.Contains( FReported, 'disk full', 'the reason' );
+  Assert.AreEqual<Integer>( 0, Length( TDirectory.GetFiles( FFolder ) ), 'deleted' );
+end;
+
+function TTestSettingsDocument.NoteOfTheClose: string;
+begin
+  var Document      := OpenDocument;
+  try
+    Change( Document, 'Ours', 'X', '1' );
+    TFile.WriteAllText( FFileName, '<DDevExtensions><Trunc' );
+    Document.KeepProblemsForNextStart;
+    Change( Document, 'Ours', 'X', '2' );
+  finally
+    Document.Free;
+  end;
+  GiveNotesTo( cNoProcess, cSomeStart );
+  var aNotes        := TDirectory.GetFiles( FFolder, '*.found-at-close-*' );
+  Assert.AreEqual<Integer>( 1, Length( aNotes ), 'control: there is a note' );
+  Result            := aNotes[ 0 ];
+end;
+
+function TTestSettingsDocument.Hold( const AFileName: string; AShare: Cardinal ): THandle;
+begin
+  Result            := CreateFile( PChar( AFileName ), GENERIC_READ, AShare, nil, OPEN_EXISTING, 0, 0 );
+  Assert.AreNotEqual<THandle>( INVALID_HANDLE_VALUE, Result, 'control: held' );
+end;
+
+procedure TTestSettingsDocument.UnreadableNoteOfTheClose_ToldOnce;
+begin
+  var hNote         := Hold( NoteOfTheClose, FILE_SHARE_DELETE );
+  try
+    OpenDocument.Free;
+  finally
+    CloseHandle( hNote );
+  end;
+  Assert.Contains( FReported, 'When Delphi last closed' );
+  Assert.Contains( FReported, FFileName );
+  Assert.Contains( FReported, '.corrupt-', 'where to look' );
+  FReported         := '';
+  OpenDocument.Free;
+  Assert.AreEqual( '', FReported, 'told once' );
+end;
+
+procedure TTestSettingsDocument.HeldNoteOfTheClose_ToldOnceItCanBeRead;
+begin
+  var hNote         := Hold( NoteOfTheClose, 0 );
+  try
+    OpenDocument.Free;
+    Assert.AreEqual( '', FReported, 'not while it is held' );
+  finally
+    CloseHandle( hNote );
+  end;
+  OpenDocument.Free;
+  Assert.Contains( FReported, FFileName + '.corrupt-', 'its text' );
+  FReported         := '';
+  OpenDocument.Free;
+  Assert.AreEqual( '', FReported, 'told once' );
+end;
+
+procedure TTestSettingsDocument.FileDamagedAtClose_ToldAtTheNextStart;
+begin
+  var Document      := OpenDocument;
+  try
+    Change( Document, 'Ours', 'X', '1' );
+    TFile.WriteAllText( FFileName, '<DDevExtensions><Trunc' );
+    Document.BeginUpdate;
+    Document.KeepProblemsForNextStart;
+    Change( Document, 'Ours', 'X', '2' );
+    Document.EndUpdate;
+  finally
+    Document.Free;
+  end;
+  Assert.AreEqual( '', FReported, 'nothing is shown at the close' );
+  GiveNotesTo( cNoProcess, cSomeStart );
+  Assert.AreEqual( '2', Stored( 'Ours', 'X' ), 'control: the settings took its place' );
+  Assert.Contains( FReported, 'When Delphi last closed' );
+  Assert.Contains( FReported, FFileName + '.corrupt-', 'where it went' );
+  FReported         := '';
+  OpenDocument.Free;
+  Assert.AreEqual( '', FReported, 'told once' );
 end;
 
 procedure TTestSettingsDocument.ChangeSavedLater_NotTold;

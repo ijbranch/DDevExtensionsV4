@@ -79,14 +79,14 @@ var
 implementation
 
 uses
-  System.IOUtils, System.StrUtils,
+  System.IOUtils, System.StrUtils, ToolsAPI,
   IDEUtils, ToolsAPIHelpers, MenuIcons, Main, IDEHooks, StartupNotices,
   PathCompactorCore,
   FrmPathCompactor;
 
 const
   /// <summary>Where the record of created variables is kept, under HKEY_CURRENT_USER; the IDE's version follows, as in the
-  /// name of the settings file.</summary>
+  /// name of the settings file, and a profile other than the normal one has a key of its own below it.</summary>
   cCreatedVariablesKey = 'Software\DDevExtensions\PathCompactor\';
 
 { TPathCompactorPlugin }
@@ -95,7 +95,8 @@ procedure TPathCompactorPlugin.Init;
 begin
   inherited Init;
   FWriteUserEnvironment := False;
-  FCreatedVariables := TCreatedVariables.Create( cCreatedVariablesKey + DelphiVersion );
+  FCreatedVariables := TCreatedVariables.CreateForIde( cCreatedVariablesKey + DelphiVersion,
+    ( BorlandIDEServices as IOTAServices ).GetBaseRegistryKey );
 end;
 
 constructor TPathCompactorPlugin.Create;

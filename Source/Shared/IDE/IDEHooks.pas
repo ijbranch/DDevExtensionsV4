@@ -128,9 +128,7 @@ var
 begin
   Result            := GetProcAddress( Handle, Name );
 {$IFDEF DEBUG}
-{$WARNINGS OFF}
-  if ( Result = nil ) and ( DebugHook <> 0 ) then
-{$WARNINGS ON}
+  if ( Result = nil ) and IsDebuggerPresent then
   begin
     FileName[ GetModuleFileName( Handle, FileName, Length( FileName ) ) ] := #0;
     Assert( False, 'External Symbol "' + string( AnsiString( Name ) ) + '" not found in "' + FileName + '"' );

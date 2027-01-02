@@ -122,6 +122,10 @@ type
     /// all is called undefined; without the files one nobody defines still is.</summary>
     [ Test ]
     procedure UnreadableBuildFile_LeavesNothingUndefined;
+    /// <summary>Proves the normal profile is known by its base key, in any case and with or without an outer backslash, and
+    /// that every other key gives a name of its own that a file name and a registry key can hold.</summary>
+    [ Test ]
+    procedure ProfileName_FromTheBaseKey;
   end;
 
 implementation
@@ -528,6 +532,16 @@ begin
   Assert.AreEqual( 'NOWHERE', Undefined( '$(Nowhere)\x' ), 'readable again' );
   TFile.WriteAllText( TPath.Combine( ExtractFileDir( FileName ), 'EnvOptions.proj' ), '<Project><PropertyGroup><Fro' );
   Assert.AreEqual( '', Undefined( '$(Nowhere)\x' ), 'half written' );
+end;
+
+procedure TTestPathVariables.ProfileName_FromTheBaseKey;
+begin
+  Assert.AreEqual( '', IdeProfileName( 'Software\Embarcadero\BDS\37.0' ) );
+  Assert.AreEqual( '', IdeProfileName( '\SOFTWARE\embarcadero\bds\37.0\' ) );
+  Assert.AreEqual( 'Test', IdeProfileName( 'Software\Embarcadero\Test\37.0' ) );
+  Assert.AreEqual( 'BDS2', IdeProfileName( 'Software\Embarcadero\BDS2\37.0' ) );
+  Assert.AreEqual( 'A%5CB%25', IdeProfileName( 'Software\Embarcadero\A\B%\37.0' ) );
+  Assert.AreEqual( 'Software%5COther%5CBDS%5C37.0', IdeProfileName( 'Software\Other\BDS\37.0' ), 'another form' );
 end;
 
 initialization

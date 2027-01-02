@@ -15,7 +15,7 @@ unit TestLabelMarginHelperDUnitX;
 interface
 
 uses
-  System.Classes, Vcl.StdCtrls, DUnitX.TestFramework;
+  System.Classes, Vcl.StdCtrls, Vcl.ExtCtrls, DUnitX.TestFramework;
 
 type
   /// <summary>A component being designed, as the IDE's form designer holds one.</summary>
@@ -24,6 +24,21 @@ type
     /// <summary>Creates the owner in design mode.</summary>
     /// <param name="AOwner">Its owner.</param>
     constructor Create( AOwner: TComponent ); override;
+  end;
+
+  /// <summary>A composite control, as a component package has them: it makes a plain label of its own.</summary>
+  TCompositePanel = class( TPanel )
+  private
+    /// <summary>Its label.</summary>
+    FOwnLabel: TLabel;
+  public
+    /// <summary>Creates the control with its label.</summary>
+    /// <param name="AOwner">Its owner.</param>
+    constructor Create( AOwner: TComponent ); override;
+    /// <summary>Makes the control the root of a designer, as one being designed itself is.</summary>
+    procedure DesignItself;
+    /// <summary>The label it made.</summary>
+    property OwnLabel: TLabel read FOwnLabel;
   end;
 
   /// <summary>DUnitX test fixture exercising <c>SetLabelMarginActive</c>.</summary>
@@ -66,6 +81,11 @@ type
     /// <summary>Proves a label created outside the designer keeps the VCL's margin.</summary>
     [ Test ]
     procedure TestRunTimeLabelUntouched;
+    /// <summary>Proves a label a composite control makes for itself keeps the VCL's margin in the designer: the form file
+    /// does not hold that label, so the running program showed 3 where the designer showed 0.  A label dropped on a
+    /// form, or on a control that is being designed itself, still gets the 0.</summary>
+    [ Test ]
+    procedure TestLabelOfCompositeControlUntouched;
     /// <summary>Proves the option leaves new labels alone once it is off.</summary>
     [ Test ]
     procedure TestOffRestoresDefault;
@@ -88,13 +108,29 @@ type
 implementation
 
 uses
-  System.SysUtils, Hooking, ModulePin, LabelMarginHelper;
+  System.SysUtils, Vcl.Forms, Hooking, ModulePin, LabelMarginHelper;
 
 constructor TDesignedOwner.Create( AOwner: TComponent );
 begin
   inherited Create( AOwner );
   SetDesigning( True );
 end;
+
+constructor TCompositePanel.Create( AOwner: TComponent );
+begin
+  inherited Create( AOwner );
+  FOwnLabel         := TLabel.Create( Self );
+end;
+
+procedure TCompositePanel.DesignItself;
+begin
+  SetDesigning( True );
+  SetDesignInstance( True );
+end;
+
+type
+  /// <summary>Gives access to a form's protected SetDesigning.</summary>
+  TOpenForm = class( TForm );
 
 procedure TTestLabelMarginHelper.Setup;
 begin
@@ -192,6 +228,24 @@ begin
     Assert.AreEqual( 3, Integer( oLabel.Margins.Bottom ) );
   finally
     oLabel.Free;
+  end;
+end;
+
+procedure TTestLabelMarginHelper.TestLabelOfCompositeControlUntouched;
+begin
+  var oForm         := TOpenForm.CreateNew( nil );
+  try
+    oForm.SetDesigning( True );
+    Assert.AreEqual( 0, Integer( TLabel.Create( oForm ).Margins.Bottom ), 'dropped on a form' );
+
+    var oComposite  := TCompositePanel.Create( oForm );
+    Assert.IsTrue( csDesigning in oComposite.OwnLabel.ComponentState, 'control: it is in the designer' );
+    Assert.AreEqual( 3, Integer( oComposite.OwnLabel.Margins.Bottom ), 'its own label' );
+
+    oComposite.DesignItself;
+    Assert.AreEqual( 0, Integer( TLabel.Create( oComposite ).Margins.Bottom ), 'dropped on the control being designed' );
+  finally
+    oForm.Free;
   end;
 end;
 

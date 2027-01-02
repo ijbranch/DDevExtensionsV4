@@ -98,6 +98,8 @@ type
     FIncludesFile: Boolean;
     /// <summary>Backing field for <see cref="Incomplete"/>.</summary>
     FIncomplete: Boolean;
+    /// <summary>Backing field for <see cref="HasUnseenUses"/>.</summary>
+    FHasUnseenUses: Boolean;
     /// <summary>Backing field for <see cref="DeclaresHelper"/>.</summary>
     FDeclaresHelper: Boolean;
     /// <summary>Backing field for <see cref="DeclaresInline"/>.</summary>
@@ -126,6 +128,12 @@ type
     /// <summary>True when a type or bracket of the interface does not end, or an <c>end</c> has no type, under some conditions
     /// at least, or when these are too many to read it under each: the unit may export more than was seen.</summary>
     property Incomplete: Boolean read FIncomplete;
+    /// <summary>True when the interface may use a unit that is not in <see cref="InterfaceUses"/>: its uses clause includes a file, which
+    /// is not read, or the conditions are too many to read the interface under each.</summary>
+    /// <remarks>An include anywhere else does not count, unlike for <see cref="IncludesFile"/>, though one in front of the
+    /// declarations could hold a whole clause: it nearly always holds defines, as in two units that <c>System.SysUtils</c> leads
+    /// to, and with the RTL's source in the database that would refuse nearly every move up.</remarks>
+    property HasUnseenUses: Boolean read FHasUnseenUses;
     /// <summary>True when the interface declares a class or record helper.  Of two helpers for one type only the
     /// last in scope works, and no name in the using code shows which.</summary>
     property DeclaresHelper: Boolean read FDeclaresHelper;
@@ -200,9 +208,13 @@ type
     /// unknown: until <see cref="Clear"/>, only that same file is tried again.</remarks>
     procedure ScanUnit( const UnitPath: string );
     /// <summary>Reads a unit scanned from a file again, and scans it again when its text has changed since.  A unit that
-    /// can no longer be read is forgotten: what it exports now is unknown.</summary>
+    /// can no longer be read is forgotten: what it exports now is unknown.  A unit that changed, or is forgotten, is freed.</summary>
     /// <param name="UnitName">Unit name, matched case-insensitively; one the database does not know is ignored.</param>
     procedure RefreshUnit( const UnitName: string );
+    /// <summary>True when the unit's file is known but could not be read, at the build or since: what it uses is unknown.</summary>
+    /// <param name="UnitName">Unit name, matched case-insensitively.</param>
+    /// <returns>False for a unit that was scanned, and for one the database never met.</returns>
+    function IsUnread( const UnitName: string ): Boolean;
     /// <summary>Adds the interface exports of an already-loaded unit source to the database.</summary>
     /// <param name="UnitName">Name to record the exports under, without path or extension.</param>
     /// <param name="UnitPath">Path the lexer reports in diagnostics. Any label will do when the source
@@ -803,12 +815,20 @@ begin
     Exit;
   var sFileName     := oUnit.FFileName;
   if not ReadUnit( sFileName, Source ) then
-    RemoveUnit( oUnit )
+  begin
+    FUnreadUnits.AddOrSetValue( LowerCase( oUnit.Name ), sFileName );
+    RemoveUnit( oUnit );
+  end
   else if THashBobJenkins.GetHashValue( PAnsiChar( Source )^, Length( Source ), 0 ) <> oUnit.FSourceHash then
   begin
     RemoveUnit( oUnit );
     ScanFile( ChangeFileExt( ExtractFileName( sFileName ), '' ), sFileName, Source );
   end;
+end;
+
+function TUnitExportsDatabase.IsUnread( const UnitName: string ): Boolean;
+begin
+  Result            := FUnreadUnits.ContainsKey( LowerCase( UnitName ) );
 end;
 
 procedure TUnitExportsDatabase.RemoveUnit( AUnit: TScannedUnit );
@@ -1469,6 +1489,7 @@ begin
       InInterface   := False;
       var iDepth    := 0;
       var bIsElse: Boolean;
+      var iUsesDepth := -1; // the conditional depth of the uses clause the token is in; -1 outside one
       while Lexer.NextToken( Token ) and not ( ( Token.Kind = tkI_implementation ) and ( iDepth <= 0 ) ) do
       begin
         if Token.Kind = tkComment then
@@ -1477,8 +1498,16 @@ begin
         if Token.Kind = tkDirective then
         begin
           Inc( iDepth, DirectiveNesting( Token.Value, bIsElse ) );
-          Whole.FIncludesFile := Whole.FIncludesFile or InInterface and IsIncludeDirective( Token.Value );
-        end;
+          if InInterface and IsIncludeDirective( Token.Value ) then
+          begin
+            Whole.FIncludesFile := True;
+            Whole.FHasUnseenUses := Whole.FHasUnseenUses or ( iUsesDepth >= 0 );
+          end;
+        end
+        else if Token.Kind = tkI_uses then
+          iUsesDepth := iDepth
+        else if ( Token.Kind = tkSemicolon ) and ( iDepth <= iUsesDepth ) then // one in a branch ends the clause there only
+          iUsesDepth := -1;
         InInterface := InInterface or ( Token.Kind = tkI_interface );
         Whole.FDeclaresInline := Whole.FDeclaresInline or InInterface and ( Token.Kind = tkI_inline );
       end;
@@ -1491,6 +1520,7 @@ begin
           sOpen     := Scan( oWalk.Choices );
         until not oWalk.Next( sOpen );
         Whole.FIncomplete := Whole.FIncomplete or oWalk.TooMany;
+        Whole.FHasUnseenUses := Whole.FHasUnseenUses or oWalk.TooMany;
       finally
         oWalk.Free;
       end;
@@ -2216,6 +2246,18 @@ var
   InterfaceUnits, ImplementationUnits: TArray<TUsedUnitInfo>;
   Placements        : TArray<TUnitPlacement>; // The interface clause's units, then the implementation clause's.
   Checked           : TStringList;
+  Refreshed         : TStringList; // the units read again by this analysis
+  sUnseen           : string; // a unit on the way of which not every used unit is known
+
+  { Brings a unit up to date, once in an analysis: a second time would cost another read, and could free a unit that
+    InterfaceReaches is going through. }
+  procedure RefreshOnce( const AUnitName: string );
+  begin
+    if Refreshed.IndexOf( AUnitName ) >= 0 then
+      Exit;
+    Refreshed.Add( AUnitName );
+    FExportsDB.RefreshUnit( AUnitName );
+  end;
 
   { What is known of a used unit, only when that is everything it exports; nil otherwise. }
   function KnownUnit( const AUnitName: string ): TScannedUnit;
@@ -2267,14 +2309,18 @@ var
       end;
   end;
 
-  { True when the interface of AUnit uses ATarget, directly or through the interfaces of other units. }
+  { True when the interface of AUnit uses ATarget, directly or through the interfaces of other units, as they are now.
+    sUnseen receives one of those units of which not every used unit is known. }
   function InterfaceReaches( const AUnit, ATarget: string ): Boolean;
   begin
     Result          := False;
     if Checked.IndexOf( AUnit ) >= 0 then
       Exit;
     Checked.Add( AUnit );
+    RefreshOnce( AUnit );
     var oUnit       := FExportsDB.FindUnit( AUnit );
+    if FExportsDB.IsUnread( AUnit ) or ( oUnit <> nil ) and oUnit.HasUnseenUses then
+      sUnseen       := AUnit;
     if oUnit <> nil then
       for var sUsed in oUnit.InterfaceUses do
         if SameText( sUsed, ATarget ) or InterfaceReaches( sUsed, ATarget ) then
@@ -2291,8 +2337,12 @@ var
     if FUsageAnalyzer.HasUnseenUnits then
       Exit( UNSEEN_UNITS );
     Checked.Clear;
+    sUnseen         := '';
     if ( FUsageAnalyzer.AnalysedUnit <> '' ) and InterfaceReaches( sUnitName, FUsageAnalyzer.AnalysedUnit ) then
       Exit( 'its interface uses this unit, so moving it up would make a circular unit reference' );
+    if sUnseen <> '' then
+      Exit( Format( 'its interface uses %0:s, itself or through other units, and %0:s could not be read, or not in full ( an include file ' +
+        'can hold a part of its uses clause ), so moving it up might make a circular unit reference', [ sUnseen ] ) );
     for var Item in oUnit.ExportList do
       if FUsageAnalyzer.InterfaceConditionNames.IndexOf( Item.Identifier ) >= 0 then
         Exit( Format( 'a compiler directive of the interface asks for %s, and would then find it', [ Item.Identifier ] ) )
@@ -2364,8 +2414,6 @@ begin
   FUsageAnalyzer.Analyze( Source );
   InterfaceUnits    := FUsageAnalyzer.InterfaceUsedUnits.ToArray;
   ImplementationUnits := FUsageAnalyzer.ImplementationUsedUnits.ToArray;
-  for var Used in InterfaceUnits + ImplementationUnits do
-    FExportsDB.RefreshUnit( Used.UnitName );
 
   SetLength( Placements, Length( InterfaceUnits ) + Length( ImplementationUnits ) );
   for var I := 0 to High( Placements ) do
@@ -2383,7 +2431,11 @@ begin
   end;
 
   Checked           := CreateNameList;
+  Refreshed         := CreateNameList;
   try
+    for var Used in InterfaceUnits + ImplementationUnits do
+      RefreshOnce( Used.UnitName );
+
     { The implementation clause first: a unit that moves up is one more a unit moving down passes.  A unit is needed by the
       interface only for names the interface references, never one it declares, that neither System nor a unit of its own
       clause provides. }
@@ -2446,6 +2498,7 @@ begin
       end;
     end;
   finally
+    Refreshed.Free;
     Checked.Free;
   end;
   Result            := Placements;

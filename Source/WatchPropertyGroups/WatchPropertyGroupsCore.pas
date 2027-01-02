@@ -29,6 +29,14 @@ const
   cWatchSettingsNode = 'WatchPropertyGroups';
   /// <summary>How many times running a row asks a busy debugger before the run gives up.</summary>
   cWatchBusyTries   = 10;
+  /// <summary>How long until a busy debugger, or a window that cannot be seen, is looked at again, in milliseconds.
+  /// </summary>
+  cWatchRetryMs     = 200;
+  /// <summary>How many looks at a hidden window come <c>cWatchRetryMs</c> apart before they slow down.</summary>
+  cWatchQuickLooks  = 10;
+  /// <summary>How long until a window that stays hidden is looked at again, in milliseconds: the longest its values can
+  /// be late once it is shown.</summary>
+  cWatchSlowRetryMs = 1000;
   /// <summary>The object watched when the object box is blank ( XE Plus Pack's rule ).</summary>
   cDefaultWatchObject = 'Self';
   /// <summary>The Modify Property Group dialog's client width when none is stored.</summary>
@@ -245,9 +253,10 @@ type
     /// <returns>True when the values read are another process's; False when nothing was evaluated yet or no process is
     /// current.</returns>
     function ProcessSwitched: Boolean;
-    /// <summary>Asks for one call of <c>TWatchGroupRun.Retry</c> in a moment, because the debugger was busy or the
-    /// window cannot be seen.</summary>
-    procedure RetryLater;
+    /// <summary>Asks for one call of <c>TWatchGroupRun.Retry</c>, because the debugger was busy or the window cannot be
+    /// seen.</summary>
+    /// <param name="ADelayMs">How long until then, in milliseconds.</param>
+    procedure RetryLater( const ADelayMs: Cardinal );
     /// <summary>Takes back <c>RetryLater</c>.  Does nothing when no retry is due.</summary>
     procedure StopRetry;
   end;
@@ -276,8 +285,9 @@ type
   /// evaluation that leaves the process somewhere else ( <c>weoHalted</c>: a getter reached a breakpoint ) stops the
   /// run, and the group is not evaluated by itself again until the user's Refresh or a group shown, so a breakpoint in
   /// a getter cannot trap the user.  While the window cannot be seen nothing is evaluated: every evaluation can run
-  /// code in the process debugged.  A pause it missed is taken up once it can be seen again ( looked at every moment,
-  /// since no message tells a control that a window around it was hidden or shown ).  A busy debugger is asked again a
+  /// code in the process debugged.  A pause it missed is taken up once it can be seen again ( looked at every
+  /// <c>cWatchRetryMs</c>, and after <c>cWatchQuickLooks</c> looks every <c>cWatchSlowRetryMs</c>, since no message tells
+  /// a control that a window around it was hidden or shown ).  A busy debugger is asked again a
   /// few times ( <c>cWatchBusyTries</c> ).
   /// </summary>
   TWatchGroupRun = class
@@ -323,6 +333,8 @@ type
     /// <summary>While <c>FRetrying</c>: the process paused, or rows were left, while the window could not be seen.
     /// </summary>
     FMissed: Boolean;
+    /// <summary>How many looks running found the window still hidden.</summary>
+    FHiddenLooks: Integer;
     /// <summary>How many times running row <c>FNext</c> found the debugger busy.</summary>
     FBusyTries: Integer;
     /// <summary>Evaluates rows from <c>FNext</c> until the last or a deferred one.</summary>
@@ -441,6 +453,16 @@ function WithGroup( const AGroups: TWatchPropertyGroups; const AOriginalName: st
 /// <param name="AName">The name of the group deleted.</param>
 /// <returns>The other groups, in their order; all of them when none has the name.</returns>
 function WithoutGroup( const AGroups: TWatchPropertyGroups; const AName: string ): TWatchPropertyGroups;
+
+/// <summary>Whether storing an edited group would undo a change another IDE stored while it was edited.</summary>
+/// <param name="AGroups">The groups stored now.</param>
+/// <param name="ABefore">The group as the edit started from it; a blank name for a new one.</param>
+/// <param name="AEdited">The group as edited.</param>
+/// <param name="AStored">The group as it is stored now, when the result is True; otherwise undefined.</param>
+/// <returns>True when the stored group is neither the one the edit started from nor the edited one; False when it has
+/// gone too, because nothing is undone by storing it again.</returns>
+function EditUndoesStored( const AGroups: TWatchPropertyGroups; const ABefore, AEdited: TWatchPropertyGroup;
+  out AStored: TWatchPropertyGroup ): Boolean;
 
 /// <summary>The store after the settings file was read again.  What this IDE changed since it last read or wrote the
 /// groups, which is so only when a save failed, is applied to what the file holds now, so neither this IDE's nor the
@@ -1012,6 +1034,18 @@ begin
 
 end;
 
+function EditUndoesStored( const AGroups: TWatchPropertyGroups; const ABefore, AEdited: TWatchPropertyGroup;
+  out AStored: TWatchPropertyGroup ): Boolean;
+begin
+
+  var iStored       := IndexOfGroup( AGroups, ABefore.Name );
+  Result            := iStored >= 0;
+  if not Result then Exit;
+  AStored           := AGroups[ iStored ];
+  Result            := not SameGroup( AStored, ABefore ) and not SameGroup( AStored, AEdited );
+
+end;
+
 function MergedGroupStore( const ABaseText: string; const AOurs: TWatchGroupStore;
   const AStoredText: string ): TWatchGroupStore;
 begin
@@ -1155,6 +1189,7 @@ begin
   if not FRetrying then Exit;
   FRetrying         := False;
   FMissed           := False;
+  FHiddenLooks      := 0;
   FEvaluator.StopRetry;
 
 end;
@@ -1306,7 +1341,7 @@ begin
       FStatus       := '';
     Changed;
     // After the notice, so the window's buttons are back even when no retry can be started
-    if FRetrying then FEvaluator.RetryLater;
+    if FRetrying then FEvaluator.RetryLater( cWatchRetryMs );
   end;
 
 end;
@@ -1357,7 +1392,14 @@ begin
     if FEvaluator.CanBeSeen then
       Refresh
     else
-      FEvaluator.RetryLater;
+    begin
+      // The program can stay paused for hours behind another tab: fewer looks then, but never none
+      if FHiddenLooks < cWatchQuickLooks then Inc( FHiddenLooks );
+      if FHiddenLooks < cWatchQuickLooks then
+        FEvaluator.RetryLater( cWatchRetryMs )
+      else
+        FEvaluator.RetryLater( cWatchSlowRetryMs );
+    end;
     Exit;
   end;
   FRetrying         := False;
@@ -1498,7 +1540,7 @@ begin
           if not FRetrying then
           begin
             FRetrying := True;
-            FEvaluator.RetryLater;
+            FEvaluator.RetryLater( cWatchRetryMs );
           end;
         end;
       end;

@@ -292,6 +292,15 @@ type
     [ Test ]
     procedure TestACreationInsideAnotherObjectsTry;
     /// <summary>
+    /// Proves an object the routine must not free is left out with no try around it too: a thread that frees itself and an
+    /// exception that is raised.  Following the advice would free them twice.  One returned or passed on stays reported:
+    /// it leaks when something raises before the hand-over.  So does a thread whose <c>FreeOnTerminate</c> is only read or
+    /// set to False, an exception still used after a <c>raise</c> that did not come about, and another variable of the
+    /// same name in a block of its own.
+    /// </summary>
+    [ Test ]
+    procedure TestACreationOutsideATryThatFreesItselfOrIsRaised;
+    /// <summary>
     /// Proves the texts no resource string can take the place of are not hard-coded strings: the library and entry names of
     /// an <c>external</c> declaration, the text of <c>deprecated</c> and an interface's GUID.  The statements after them
     /// are checked as ever.
@@ -1282,6 +1291,41 @@ begin
       'try X := TFoo.Create( S, 1 ); L := TBar.Create( X, 1 ); X.Go; finally L.Free; end;',
       'X := TFoo.Create; L := TFoo.Create; try I := 0; var N := TFoo.Create; try N.Go; finally N.Free; end; finally L.Free; X.Free; end;' ) do
     Assert.AreEqual( '', CreationsOf( sStatement ), sStatement );
+end;
+
+procedure TTestCodeQualityCore.TestACreationOutsideATryThatFreesItselfOrIsRaised;
+begin
+  for var sStatement in TArray<string>.Create(
+      'X := TThread.Create( True ); X.FreeOnTerminate := True; X.Start;',
+      'X := EFoo.Create( S ); X.ErrorCode := 5; raise X;',
+      'X := EFoo.Create( S ); if I = 0 then begin X.ErrorCode := 5; raise X end;',
+      'X := EFoo.Create( S ); raise X at ReturnAddress;',
+      'X := EFoo.Create( S ); repeat raise X until I = 0;',
+      'X := EFoo.Create( S ); if I = 0 then begin X.ErrorCode := 5; raise X end else begin X.ErrorCode := 6; raise X; end;',
+      'if I = 0 then begin X := EFoo.Create( S ); raise X; end; X := EBar.Create( S ); X.ErrorCode := 5; raise X;',
+      'try X := EFoo.Create( S ); raise X; except on X: Exception do Log( X ); end;',
+      'L := TList.Create; if I = 0 then begin X := EFoo.Create( S ); raise X; end; try L.Go; finally L.Free; end;',
+      'X := TFoo.Create; if I = 0 then raise X; try X.Go; finally X.Free; end;',
+      'if I = 0 then X := TFoo.Create( True ) else X := TBar.Create( True ); X.FreeOnTerminate := True; X.Start;' ) do
+    Assert.AreEqual( '', CreationsOf( sStatement ), sStatement );
+
+  for var sStatement in TArray<string>.Create(
+      'X := TFoo.Create; X.Go; Result := X;',
+      'X := TFoo.Create; L.Add( X );',
+      'X := TFoo.Create; X.Go; X.Free;',
+      'X := TFoo.Create; X.Go; raise EFoo.Create( S );',
+      'X := TFoo.Create; L.FreeOnTerminate := True;',
+      'X := TThread.Create( True ); X.FreeOnTerminate := False; X.Start;',
+      'X := TThread.Create( True ); if X.FreeOnTerminate then Beep;',
+      'try X := TWorker.Create; X.FreeOnTerminate := False; X.Start; except Beep; end;',
+      'X := EFoo.Create( S ); if I = 0 then raise X; X.Go; X.Free;',
+      'X := EFoo.Create( S ); raise X.Copy;',
+      'X := EFoo.Create( S ); raise EFoo.Create( X );' ) do
+    Assert.AreEqual( 'X|', CreationsOf( sStatement ), sStatement );
+
+  for var sEnd in TArray<string>.Create( 'W.FreeOnTerminate := True; W.Start;', 'raise W;', 'try W.Go; finally W.Free; end;' ) do
+    Assert.AreEqual( 'W|', CreationsOf( 'if I = 0 then begin var W := TFoo.Create; W.Go; end else begin var W := TBar.Create( True ); ' +
+        sEnd + ' end;' ), 'two blocks: ' + sEnd );
 end;
 
 procedure TTestCodeQualityCore.TestACreationInsideTheValueIsNotTheVariables;

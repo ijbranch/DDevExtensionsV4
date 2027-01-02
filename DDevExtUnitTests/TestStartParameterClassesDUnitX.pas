@@ -236,6 +236,40 @@ type
     /// expression as it stands.</summary>
     [ Test ]
     procedure TestApostropheInAPathAndMacroOutsideQuotes;
+    /// <summary>A file named in <c>exists()</c> without a folder is looked for beside the file the Condition is in, also in an
+    /// included file of another folder; a full name, written out or from a macro, is looked for as it is.  Relative names
+    /// were looked for in the IDE's current folder, which every file dialog changes.</summary>
+    [ Test ]
+    procedure TestExistsLooksBesideItsOwnFile;
+    /// <summary>A problem inside a file is raised at every <c>Reload</c> while it lasts, although nothing is read again, and
+    /// no more once the file is corrected.  It was raised only when the file was read, so the mark and the reason in the
+    /// toolbar went at the next look.</summary>
+    /// <param name="AItem">The bad entry.</param>
+    /// <param name="AReason">Part of the message about it.</param>
+    [ Test ]
+    [ NamedTestCase( 'param', '<Param>-x</Param>|Param-Tag is missing', '|' ) ]
+    [ NamedTestCase( 'forced', '<Include File="nowhere.params" Force="true"/>|File not found', '|' ) ]
+    procedure TestAProblemLastsUntilItIsCorrected( const AItem, AReason: string );
+    /// <summary>A problem in an included file is not raised while the Include's Condition does not hold, also when it was
+    /// raised before.</summary>
+    [ Test ]
+    procedure TestAProblemGoesWithTheConditionOfItsInclude;
+    /// <summary>A bad entry and a Condition that cannot be evaluated are told together: the first would otherwise hide the
+    /// second for as long as it lasts.</summary>
+    [ Test ]
+    procedure TestAProblemDoesNotHideABadCondition;
+    /// <summary>A save waits for a program that holds the file for a moment, and then changes only the choice.  The file was
+    /// written anew, without its formatting, when it could not be read at the first try.</summary>
+    [ Test ]
+    procedure TestSaveWaitsForAFileThatIsHeld;
+    /// <summary>A file that can be replaced but not read is left as it is and the save raises: its text cannot be kept.
+    /// </summary>
+    [ Test ]
+    procedure TestSaveLeavesAFileItCannotRead;
+    /// <summary>A file this cannot change as text, UTF-16 without a byte-order mark, is written anew and reads back with the choice
+    /// and its entries.</summary>
+    [ Test ]
+    procedure TestAFileWrittenAnewKeepsItsEntries;
   end;
 
   /// <summary>Tests that a pick never costs the user a <c>.params.local</c> file.</summary>
@@ -250,6 +284,9 @@ type
     /// <summary>The text of the <c>.params.local</c> file.</summary>
     /// <returns>The text.</returns>
     function LocalText: string;
+    /// <summary>Refreshes, and returns what is wrong.</summary>
+    /// <returns>The message raised; empty when none was.</returns>
+    function RefreshProblem: string;
   public
     /// <summary>Creates the folder and the object under test.</summary>
     [ Setup ]
@@ -310,6 +347,54 @@ type
     /// the root, an element or an attribute this version does not know.  It was deleted, comments and all.</summary>
     [ Test ]
     procedure TestPickingNoneKeepsWhatIsNoEntry;
+    /// <summary>The first pick adds one line, the <c>Include</c> of the personal file, to a <c>.params</c> file written by hand, and every
+    /// other byte stays: indentation, blank lines, attributes on lines of their own, comments, the kind of line end and the
+    /// encoding.  The whole file was written anew, a difference in every line for version control.</summary>
+    /// <param name="AEncoding">The code page of the file.</param>
+    /// <param name="ALineEnd">1 for CRLF, 2 for LF alone.</param>
+    [ Test ]
+    [ NamedTestCase( 'UTF-8, CRLF', '65001,1' ) ]
+    [ NamedTestCase( 'UTF-8, LF', '65001,2' ) ]
+    [ NamedTestCase( 'Windows-1252, CRLF', '1252,1' ) ]
+    [ NamedTestCase( 'UTF-16, LF', '1200,2' ) ]
+    [ NamedTestCase( 'UTF-16 big-endian, CRLF', '1201,1' ) ]
+    procedure TestFirstPickAddsOneLineToAParamsFile( const AEncoding, ALineEnd: Integer );
+    /// <summary>The Include is added as well where there is no line for it: to a root without content, with and without an
+    /// end tag, and to a file on one line.  What was there stays, and the file reads back with the Include.</summary>
+    /// <param name="AContent">The .params file.</param>
+    /// <param name="AExpected">The file after the pick; <c>~</c> stands for a line break.</param>
+    [ Test ]
+    [ NamedTestCase( 'no content', '<StartParameters />|' +
+      '<StartParameters>~  <Include File="$(ParamFileName).local"/>~</StartParameters>', '|' ) ]
+    [ NamedTestCase( 'end tag', '<StartParameters></StartParameters>|' +
+      '<StartParameters>~  <Include File="$(ParamFileName).local"/>~</StartParameters>', '|' ) ]
+    [ NamedTestCase( 'one line', '<startparameters><!-- </StartParameters> --><Macro Name="a>b">x</Macro></startparameters><!-- end -->|' +
+      '<startparameters><!-- </StartParameters> --><Macro Name="a>b">x</Macro>~' +
+      '  <Include File="$(ParamFileName).local"/>~</startparameters><!-- end -->', '|' ) ]
+    procedure TestIncludeIsAddedToAFileWithNoLineForIt( const AContent, AExpected: string );
+    /// <summary>A pick changes only the <c>ActiveParam</c> in a <c>.params.local</c> written by hand, and picking none takes it out
+    /// again, leaving the file as it was.  Names with XML characters, and ones the file's code page lacks, read back.
+    /// </summary>
+    /// <param name="AEncoding">The code page of the file.</param>
+    [ Test ]
+    [ NamedTestCase( 'UTF-8', '65001' ) ]
+    [ NamedTestCase( 'Windows-1252', '1252' ) ]
+    procedure TestPickChangesOnlyTheChoiceInALocalFile( const AEncoding: Integer );
+    /// <summary>An <c>Include</c> that could not be saved the first time, the file being read-only, is written once it can be.</summary>
+    [ Test ]
+    procedure TestIncludeIsWrittenOnceTheFileCanBe;
+    /// <summary>A problem beside the <c>.params.local</c> is raised at each refresh with the same message, so it is shown once, and it
+    /// does not stop a pick, a first one included.</summary>
+    [ Test ]
+    procedure TestALastingProblemIsToldOnceAndDoesNotStopAPick;
+    /// <summary>A problem in a <c>.params.local</c> the <c>.params</c> file does not include gives the same message at the first refresh
+    /// and the next: another message would be shown in another box.</summary>
+    [ Test ]
+    procedure TestAProblemInALocalFileWithoutAnIncludeKeepsItsMessage;
+    /// <summary>A forced <c>.params.local</c> is missing until a pick writes it, and again once picking none has deleted it: the
+    /// problem goes and comes with the file, although nothing is read again.</summary>
+    [ Test ]
+    procedure TestAForcedLocalFileIsMissingOnlyWhileItIs;
     /// <summary>A choice whose <c>Condition</c> does not hold for a while is the choice again once it does: it was forgotten
     /// at the first look, although no file had changed.</summary>
     [ Test ]
@@ -1200,6 +1285,17 @@ begin
   Result            := TFile.ReadAllText( LocalFileName );
 end;
 
+function TTestProjectStartParams.RefreshProblem: string;
+begin
+  Result            := '';
+  try
+    FProject.Refresh( FFileName );
+  except
+    on E: EStartParameterError do
+      Result        := E.Message;
+  end;
+end;
+
 procedure TTestProjectStartParams.TestPickKeepsALocalFileCreatedLater;
 begin
   WriteParamsFile( '  <Param Name="Shared">-s</Param>'#13#10'  <Include File="$(ParamFileName).local"/>' );
@@ -1503,6 +1599,333 @@ begin
   end;
   Assert.Contains( LocalText, 'ActiveParam="Other"', False );
   Assert.AreEqual( sBefore, ParamsFileText, False );
+end;
+
+procedure TTestStartParameterClasses.TestExistsLooksBesideItsOwnFile;
+begin
+  TDirectory.CreateDirectory( InFolder( 'sub' ) );
+  TFile.WriteAllText( InFolder( 'here.txt' ), '' );
+  TFile.WriteAllText( InFolder( 'sub\there.txt' ), '' );
+  WriteParamsFile( '  <Param Name="A" Condition="exists(''here.txt'')">-a</Param>'#13#10 +
+    '  <Param Name="B" Condition="exists(''sub\there.txt'')">-b</Param>'#13#10 +
+    '  <Param Name="Not1" Condition="exists(''there.txt'')">-n</Param>'#13#10 +
+    '  <Param Name="C" Condition="exists(''' + InFolder( 'here.txt' ) + ''')">-c</Param>'#13#10 +
+    '  <Param Name="D" Condition="exists(''$(ParamFilePath)here.txt'')">-d</Param>'#13#10 +
+    '  <Param Name="Not2" Condition="exists('''')">-n</Param>'#13#10'  <Include File="sub\other.params"/>' );
+  WriteInclude( 'sub\other.params', '  <Param Name="E" Condition="exists(''there.txt'')">-e</Param>'#13#10 +
+    '  <Param Name="F" Condition="exists(''..\here.txt'')">-f</Param>'#13#10 +
+    '  <Param Name="Not3" Condition="exists(''here.txt'')">-n</Param>' );
+  var List          := TStartParamList.Create( nil );
+  try
+    List.LoadFromFile( FFileName );
+    Assert.AreEqual( 'A,B,C,D,E,F', OfferedNames( List ), False );
+  finally
+    List.Free;
+  end;
+end;
+
+procedure TTestStartParameterClasses.TestAProblemLastsUntilItIsCorrected( const AItem, AReason: string );
+begin
+  WriteInclude( 'Project.params', '  <Param Name="P">-p</Param>'#13#10'  ' + AItem );
+  var List          := TStartParamList.Create( nil );
+  try
+    var fnProblem: TFunc<string> := function: string
+      begin
+        Result      := '';
+        try
+          List.Reload;
+        except
+          on E: EStartParameterError do
+            Result  := E.Message;
+        end;
+      end;
+    try
+      List.LoadFromFile( FFileName );
+    except
+      on EStartParameterError do ; // the first report, as before
+    end;
+    var sFirst      := fnProblem( );
+    Assert.Contains( sFirst, AReason, False, 'the file was not read again' );
+    Assert.AreEqual( sFirst, fnProblem( ), False, 'and again' );
+    Assert.AreEqual( 'P', OfferedNames( List ), False );
+    WriteInclude( 'Project.params', '  <Param Name="P">-p</Param>' );
+    Assert.AreEqual( '', fnProblem( ), False, 'corrected' );
+  finally
+    List.Free;
+  end;
+end;
+
+procedure TTestStartParameterClasses.TestAProblemGoesWithTheConditionOfItsInclude;
+begin
+  WriteParamsFile( '  <Include File="mine.params" Condition="exists(''flag'')"/>' );
+  WriteInclude( 'mine.params', '  <Param>-x</Param>' );
+  TFile.WriteAllText( InFolder( 'flag' ), '' );
+  var List          := TStartParamList.Create( nil );
+  try
+    Assert.WillRaise(
+      procedure
+      begin
+        List.LoadFromFile( FFileName );
+      end, EStartParameterError, 'in use' );
+    TFile.Delete( InFolder( 'flag' ) );
+    Assert.WillNotRaise(
+      procedure
+      begin
+        List.Reload;
+      end, nil, 'not in use' );
+    TFile.WriteAllText( InFolder( 'flag' ), '' );
+    Assert.WillRaise(
+      procedure
+      begin
+        List.Reload;
+      end, EStartParameterError, 'in use again' );
+  finally
+    List.Free;
+  end;
+end;
+
+procedure TTestStartParameterClasses.TestAProblemDoesNotHideABadCondition;
+begin
+  WriteParamsFile( '  <Param>-x</Param>'#13#10'  <Param Name="Bad" Condition="(">-b</Param>' );
+  var List          := TStartParamList.Create( nil );
+  try
+    var sMessage    := '';
+    try
+      List.LoadFromFile( FFileName );
+    except
+      on E: EStartParameterError do
+        sMessage    := E.Message;
+    end;
+    Assert.Contains( sMessage, 'Param-Tag is missing', False );
+    Assert.Contains( sMessage, 'Param "Bad"', False );
+  finally
+    List.Free;
+  end;
+end;
+
+procedure TTestStartParameterClasses.TestSaveWaitsForAFileThatIsHeld;
+begin
+  WriteParamsFile( '      <Param   Name="A">-a</Param>' );
+  var sBefore       := ParamsFileText;
+  var List          := TStartParamList.Create( nil );
+  try
+    List.LoadFromFile( FFileName );
+    List.ActiveParamName := 'A';
+    var oHolder     := TFileStream.Create( FFileName, fmOpenRead or fmShareExclusive );
+    var oThread     := TThread.CreateAnonymousThread(
+      procedure
+      begin
+        Sleep( 100 );
+        oHolder.Free;
+      end );
+    oThread.FreeOnTerminate := False;
+    try
+      oThread.Start;
+      List.Save;
+    finally
+      oThread.WaitFor;
+      oThread.Free;
+    end;
+  finally
+    List.Free;
+  end;
+  Assert.AreEqual( sBefore.Replace( '<StartParameters>', '<StartParameters ActiveParam="A">' ), ParamsFileText, False );
+end;
+
+procedure TTestStartParameterClasses.TestSaveLeavesAFileItCannotRead;
+begin
+  WriteParamsFile( '      <Param   Name="A">-a</Param>' );
+  var sBefore       := ParamsFileText;
+  var List          := TStartParamList.Create( nil );
+  try
+    List.LoadFromFile( FFileName );
+    List.ActiveParamName := 'A';
+    // Shares deletion, so the file can be replaced, but not reading
+    var hFile       := CreateFile( PChar( FFileName ), GENERIC_READ, FILE_SHARE_DELETE, nil, OPEN_EXISTING, 0, 0 );
+    Assert.IsTrue( hFile <> INVALID_HANDLE_VALUE, 'held' );
+    try
+      Assert.WillRaise(
+        procedure
+        begin
+          List.Save;
+        end, EInOutError );
+    finally
+      CloseHandle( hFile );
+    end;
+    Assert.IsTrue( List.Modified, 'still to be saved' );
+  finally
+    List.Free;
+  end;
+  Assert.AreEqual( sBefore, ParamsFileText, False );
+  Assert.AreEqual<Integer>( 1, Length( TDirectory.GetFiles( FFolder ) ), 'only the .params file is there' );
+end;
+
+procedure TTestStartParameterClasses.TestAFileWrittenAnewKeepsItsEntries;
+begin
+  TFile.WriteAllBytes( FFileName, TEncoding.Unicode.GetBytes( '<?xml version="1.0" encoding="utf-16"?>'#13#10 +
+    '<StartParameters>'#13#10'      <Param Name="A">-a</Param>'#13#10'</StartParameters>' ) );
+  var List          := TStartParamList.Create( nil );
+  try
+    List.LoadFromFile( FFileName );
+    List.ActiveParamName := 'A';
+    List.Save;
+    List.LoadFromFile( FFileName );
+    Assert.AreEqual( 'A', List.ActiveParamName, False );
+    Assert.AreEqual( '-a', List.FindParam( 'A' ).Value, False );
+  finally
+    List.Free;
+  end;
+  var aBytes        := TFile.ReadAllBytes( FFileName );
+  Assert.AreEqual( $FEFF, Integer( PWord( @aBytes[ 0 ] )^ ), 'written anew, now with a byte-order mark' );
+end;
+
+procedure TTestProjectStartParams.TestFirstPickAddsOneLineToAParamsFile( const AEncoding, ALineEnd: Integer );
+const
+  cDeclared         : array[ Boolean ] of string = ( 'utf-8', 'windows-1252' );
+begin
+  var oEncoding     := TEncoding.GetEncoding( AEncoding );
+  try
+    var sDeclared   := cDeclared[ AEncoding = 1252 ];
+    if ( AEncoding = 1200 ) or ( AEncoding = 1201 ) then
+      sDeclared     := 'utf-16';
+    var sBefore     := '<?xml version="1.0" encoding="' + sDeclared + '"?>'#10'<!-- team file, caf'#$E9' -->'#10 +
+      '<StartParameters'#10'    Note="x">'#10#10'    <Param'#10'        Name="A"'#10'        Condition="true">-a'#9'&#65;</Param>'#10#10 +
+      '      <!-- odd  indent -->'#10'    <Macro Name=''M''>1 &gt; 0</Macro>   '#10'    <Param Name="Gr'#$FC'n" ></Param>'#10#10;
+    var sAfter      := '</StartParameters>'#10'<!-- the end -->';
+    var sInclude    := '    <Include File="$(ParamFileName).local"/>'#10;
+    if ALineEnd = 1 then
+    begin
+      sBefore       := sBefore.Replace( #10, #13#10 );
+      sAfter        := sAfter.Replace( #10, #13#10 );
+      sInclude      := sInclude.Replace( #10, #13#10 );
+    end;
+    TFile.WriteAllText( FFileName, sBefore + sAfter, oEncoding );
+
+    FProject.Select( FFileName, 'A' );
+    var aExpected   := oEncoding.GetPreamble + oEncoding.GetBytes( sBefore + sInclude + sAfter );
+    var aActual     := TFile.ReadAllBytes( FFileName );
+    Assert.AreEqual( oEncoding.GetString( aExpected ), oEncoding.GetString( aActual ), False );
+    Assert.AreEqual<Integer>( Length( aExpected ), Length( aActual ), 'byte-order mark' );
+    Assert.Contains( LocalText, 'ActiveParam="A"', False );
+
+    var oFresh      := TProjectStartParams.Create;
+    try
+      oFresh.Refresh( FFileName );
+      Assert.AreEqual( 'A', oFresh.SelectedName, False );
+      Assert.AreEqual( 'A,Gr'#$FC'n', OfferedNames( oFresh.Parameters ), False );
+      Assert.AreEqual( 4, oFresh.Parameters.Count, 'no second Include' );
+    finally
+      oFresh.Free;
+    end;
+  finally
+    oEncoding.Free;
+  end;
+end;
+
+procedure TTestProjectStartParams.TestIncludeIsAddedToAFileWithNoLineForIt( const AContent, AExpected: string );
+begin
+  TFile.WriteAllText( FFileName, AContent );
+  WriteInclude( cLocal, '  <Param Name="Mine">-m</Param>' );
+  FProject.Select( FFileName, 'Mine' );
+  Assert.AreEqual( AExpected.Replace( '~', sLineBreak ), ParamsFileText, False );
+  var oFresh        := TStartParamList.Create( nil );
+  try
+    oFresh.LoadFromFile( FFileName );
+    Assert.AreEqual( 'Mine', OfferedNames( oFresh ), False );
+  finally
+    oFresh.Free;
+  end;
+end;
+
+procedure TTestProjectStartParams.TestPickChangesOnlyTheChoiceInALocalFile( const AEncoding: Integer );
+const
+  cCopyright        = #$A9;
+  cOmega            = #$3A9;
+  cNames            : array[ 0..3 ] of string = ( 'Plain', 'a & <b> "c" ''d''', 'caf' + #$E9 + ' ' + cOmega + ' ' + #$D83D#$DE00, 'Plain' );
+begin
+  WriteParamsFile( '  <Param Name="Plain">-1</Param>'#13#10'  <Param Name="a &amp; &lt;b> &quot;c&quot; ''d''">-2</Param>'#13#10 +
+    '  <Param Name="caf&#xE9; &#x3A9; &#x1F600;">-3</Param>'#13#10'  <Include File="$(ParamFileName).local"/>' );
+  var oEncoding     := TEncoding.GetEncoding( AEncoding );
+  try
+    var sDeclared   := 'utf-8';
+    if AEncoding = 1252 then
+      sDeclared     := 'windows-1252';
+    var sText       := '<?xml version="1.0" encoding="' + sDeclared + '"?>'#10'<StartParameters>'#10#10'      <!-- ' + cCopyright +
+      ' mine -->'#10'  <Param'#10'    Name="Mine" >-m</Param>'#10'</StartParameters>';
+    var aBytes      := oEncoding.GetBytes( sText );
+    TFile.WriteAllBytes( LocalFileName, aBytes );
+    for var sName in cNames do
+    begin
+      FProject.Select( FFileName, sName );
+      var oFresh    := TProjectStartParams.Create;
+      try
+        oFresh.Refresh( FFileName );
+        Assert.AreEqual( sName, oFresh.SelectedName, False );
+      finally
+        oFresh.Free;
+      end;
+      var sNow      := oEncoding.GetString( TFile.ReadAllBytes( LocalFileName ) );
+      Assert.StartsWith( sText.Substring( 0, sText.IndexOf( '>'#10#10 ) ) + ' ActiveParam=', sNow, False );
+      Assert.EndsWith( sText.Substring( sText.IndexOf( '>'#10#10 ) ), sNow, False );
+    end;
+    FProject.Select( FFileName, '' );
+    Assert.AreEqual( aBytes, TFile.ReadAllBytes( LocalFileName ), 'as it was' );
+  finally
+    oEncoding.Free;
+  end;
+end;
+
+procedure TTestProjectStartParams.TestIncludeIsWrittenOnceTheFileCanBe;
+begin
+  WriteParamsFile( '  <Param Name="A">-a</Param>'#13#10'  <Param Name="B">-b</Param>' );
+  Assert.IsTrue( SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_READONLY ), 'made read-only' );
+  try
+    Assert.WillRaise(
+      procedure
+      begin
+        FProject.Select( FFileName, 'A' );
+      end, EStartParameterIncludeError );
+  finally
+    SetFileAttributes( PChar( FFileName ), FILE_ATTRIBUTE_NORMAL );
+  end;
+  FProject.Select( FFileName, 'B' );
+  Assert.Contains( ParamsFileText, '<Include File="$(ParamFileName).local"', False );
+end;
+
+procedure TTestProjectStartParams.TestALastingProblemIsToldOnceAndDoesNotStopAPick;
+begin
+  WriteParamsFile( '  <Param>-x</Param>'#13#10'  <Param Name="A">-a</Param>'#13#10'  <Param Name="B">-b</Param>' );
+  FProject.Select( FFileName, 'A' );
+  Assert.Contains( LocalText, 'ActiveParam="A"', False, 'a first pick, before any refresh' );
+  var sProblem      := RefreshProblem;
+  Assert.Contains( sProblem, 'Param-Tag is missing', False );
+  Assert.IsTrue( FProject.IsNewProblem( sProblem ), 'told' );
+  Assert.AreEqual( sProblem, RefreshProblem, False, 'it lasts' );
+  Assert.IsFalse( FProject.IsNewProblem( RefreshProblem ), 'told once' );
+  FProject.Select( FFileName, 'B' );
+  Assert.Contains( LocalText, 'ActiveParam="B"', False );
+  Assert.IsFalse( FProject.IsNewProblem( RefreshProblem ), 'nor again after a pick' );
+end;
+
+procedure TTestProjectStartParams.TestAProblemInALocalFileWithoutAnIncludeKeepsItsMessage;
+begin
+  WriteParamsFile( '  <Param Name="A">-a</Param>' );
+  WriteInclude( cLocal, '  <Param>-x</Param>' );
+  var sFirst        := RefreshProblem;
+  Assert.Contains( sFirst, 'Param-Tag is missing', False );
+  Assert.AreEqual( sFirst, RefreshProblem, False );
+end;
+
+procedure TTestProjectStartParams.TestAForcedLocalFileIsMissingOnlyWhileItIs;
+begin
+  WriteParamsFile( '  <Param Name="A">-a</Param>'#13#10'  <Include File="$(ParamFileName).local" Force="true"/>' );
+  Assert.Contains( RefreshProblem, 'File not found', False, 'not there yet' );
+  FProject.Select( FFileName, 'A' );
+  Assert.IsTrue( FileExists( LocalFileName ), 'written by the pick' );
+  Assert.AreEqual( '', RefreshProblem, False, 'there' );
+  FProject.Select( FFileName, '' );
+  Assert.IsFalse( FileExists( LocalFileName ), 'deleted by picking none' );
+  Assert.Contains( RefreshProblem, 'File not found', False, 'gone again' );
 end;
 
 initialization

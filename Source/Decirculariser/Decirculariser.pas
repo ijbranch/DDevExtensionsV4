@@ -132,33 +132,18 @@ begin
     end;
 
     { An open unit is read from the editor, so the analysis sees what the user sees, and is what a
-      removal edits; ReadUnitFormText gives the form ( the open designer's, else the .dfm ).  The
+      removal edits; TryReadFormText gives the form ( the open designer's, else the .dfm ).  The
       form's words count as references: the designer adds a data module to a form's uses clause for
       a link its code never names. }
-    sFormText       := '';
-    try
-      if ( not ReadUnitSource( sFile, Source ) ) then
-      begin
-        Inc( ASkipped );
-        Continue;
-      end;
-      { A corrupt binary form: what it links to is unknown, so none of the unit's entries is
-        offered for removal. }
-      bFormReadable := ReadUnitFormText( sFile, sFormText );
-    except
-      { One unreadable unit should not cost the whole analysis: a locked or vanished file. }
-      on EInOutError do
-      begin
-        Inc( ASkipped );
-        Continue;
-      end;
-      { A damaged one too: a byte-order mark, and bytes its encoding does not have. }
-      on EEncodingError do
-      begin
-        Inc( ASkipped );
-        Continue;
-      end;
+    { One unreadable unit should not cost the whole analysis. }
+    if not TryReadSource( sFile, Source ) then
+    begin
+      Inc( ASkipped );
+      Continue;
     end;
+    { A form that cannot be read: what it links to is unknown, so none of the unit's entries is
+      offered for removal. }
+    bFormReadable   := TryReadFormText( sFile, sFormText );
 
     sUnit           := ChangeFileExt( ExtractFileName( sFile ), '' );
     AAnalyser.AddUnit( sUnit, Source, sFormText, bFormReadable );

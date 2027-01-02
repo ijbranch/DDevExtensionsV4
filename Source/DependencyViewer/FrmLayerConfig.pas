@@ -99,7 +99,16 @@ type
     /// <param name="CanSelect">False for the headers.</param>
     procedure StringGridRulesSelectCell( Sender: TObject; ACol, ARow: Integer;
       var CanSelect: Boolean );
-    /// <summary>Toggles the rule under the mouse when a data cell is clicked.</summary>
+    /// <summary>Remembers the cell the left button is pressed on.</summary>
+    /// <param name="Sender">The grid.</param>
+    /// <param name="Button">The mouse button pressed.</param>
+    /// <param name="Shift">Modifier keys.</param>
+    /// <param name="X">Horizontal position in the grid.</param>
+    /// <param name="Y">Vertical position in the grid.</param>
+    procedure StringGridRulesMouseDown( Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+      X, Y: Integer );
+    /// <summary>Toggles the rule of the pressed cell when the button is released on it; released on another, it toggles nothing.
+    /// </summary>
     /// <param name="Sender">The grid.</param>
     /// <param name="Button">The mouse button released.</param>
     /// <param name="Shift">Modifier keys.</param>
@@ -116,6 +125,11 @@ type
     FLayerConfig: TLayerConfig;
     /// <summary>Matrix backing the allowed-dependency rules grid.</summary>
     FRulesMatrix: TBoolMatrix;
+    /// <summary>The cell the left button was pressed on ( column, row ); a header or ( -1, -1 ) toggles nothing.</summary>
+    FPressedCell: TPoint;
+    /// <summary>The cell under the mouse once the press was handled: another one when the grid scrolled the pressed cell into
+    /// view.</summary>
+    FCellUnderPress: TPoint;
     /// <summary>Re-entrancy guard while loading data into controls.</summary>
     FUpdating: Boolean;
     /// <summary>Loads layers, patterns and rules into the UI.</summary>
@@ -173,6 +187,7 @@ procedure TFormLayerConfig.FormCreate( Sender: TObject );
 begin
 
   FUpdating         := False;
+  FPressedCell      := Point( -1, -1 );
 
 end;
 
@@ -648,6 +663,21 @@ begin
 
 end;
 
+procedure TFormLayerConfig.StringGridRulesMouseDown( Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer );
+begin
+
+  if ( Button <> mbLeft ) then
+    Exit;
+  StringGridRules.MouseToCell( X, Y, FCellUnderPress.X, FCellUnderPress.Y );
+  // The grid has already selected the pressed cell, and may have scrolled it into view; a press on a header selects nothing
+  if ( FCellUnderPress.X > 0 ) and ( FCellUnderPress.Y > 0 ) then
+    FPressedCell    := Point( StringGridRules.Col, StringGridRules.Row )
+  else
+    FPressedCell    := Point( -1, -1 );
+
+end;
+
 procedure TFormLayerConfig.StringGridRulesMouseUp( Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer );
 var
@@ -657,7 +687,9 @@ begin
   if ( Button <> mbLeft ) then
     Exit;
   StringGridRules.MouseToCell( X, Y, iCol, iRow );
-  ToggleRule( iCol, iRow );
+  if Point( iCol, iRow ) = FCellUnderPress then
+    ToggleRule( FPressedCell.X, FPressedCell.Y );
+  FPressedCell      := Point( -1, -1 );
 
 end;
 
